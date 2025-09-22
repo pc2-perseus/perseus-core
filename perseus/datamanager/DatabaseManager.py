@@ -1,0 +1,527 @@
+import os
+import pathlib
+from datetime import datetime, timezone
+from typing import IO, TypeVar
+import shutil
+import importlib
+import gridfs
+from bson import ObjectId, BSON
+from bson.errors import InvalidId
+from pymongo import MongoClient, database
+from pymongo.errors import ConnectionFailure, ExecutionTimeout, PyMongoError
+
+from perseus.config import (
+    MONGODB_URI,
+    MONGODB_DATABASE_NAME,
+    MONGODB_DATABASE_GRID_FS_NAME,
+)
+from perseus.logger import development_logger, production_logger
+
+from .DatabaseItem import DatabaseItem
+from .kwargs_by_dataclass import kwargs_by_dataclass
+
+S = TypeVar("S")
+T = TypeVar("T")
+U = TypeVar("U")
+
+
+class DatabaseManager:
+    """
+    The database manager handles all request to the MongoDB instance connected to PERSEUS.
+    It also creates all necessary connections between files and entities.
+    The connected MongoDB instance is specified in the config of PERSEUS.
+    """
+
+    _client: MongoClient
+    _db: database
+    _files: gridfs.GridFS
+
+    def __init__(self):
+        self._client = MongoClient(MONGODB_URI, tz_aware=True)
+        self._db = self._client[MONGODB_DATABASE_NAME]
+        self._files = gridfs.GridFS(self._client[MONGODB_DATABASE_GRID_FS_NAME])
+
+    def __get_items(
+        self,
+        class_name: str,
+        search_filter: dict | None = None,
+        module_name: str | None = None,
+        sort_by: dict[str, int] | None = None,
+        page: int | None = None,
+        size: int | None = None,
+    ) -> list | None:
+        if search_filter is None:
+            search_filter = {}
+        try:
+            cursor = self._db[class_name].find(search_filter)
+            if sort_by is not None:
+                cursor.sort([(k, sort_by[k]) for k in sort_by])
+            if page is not None and size is not None:
+                cursor.skip((page - 1) * size)
+            if size is not None:
+                cursor.limit(size)
+            db_items: list[dict] = list(cursor)
+            if module_name is not None:
+                module = importlib.import_module(module_name)
+                cls = getattr(module, class_name)
+            else:
+                cls = globals()[class_name]
+            return [
+                cls.load(**kwargs_by_dataclass(cls, **db_item)) for db_item in db_items
+            ]
+        except ConnectionFailure as exception:  # pragma: no cover
+            production_logger.critical(
+                "PERSEUS lost the connection to the database while trying to fetch an object from type %s. "
+                + "It will try to reconnect on the next query.",
+                class_name,
+            )
+            development_logger.critical(exception, exc_info=True)
+        except ExecutionTimeout as exception:  # pragma: no cover
+            production_logger.error(
+                "PERSEUS could not finish to fetch items because of a database timeout."
+            )
+            development_logger.error(exception, exc_info=True)
+        except PyMongoError as exception:  # pragma: no cover
+            production_logger.critical(
+                "PERSEUS faced an unknown database error while trying to fetch items. "
+                + "Please check the development logs for more detail."
+            )
+            development_logger.critical(exception, exc_info=True)
+        except KeyError as exception:  # pragma: no cover
+            production_logger.critical(
+                "PERSEUS could not fetch the class named %s. "
+                + "Please check the development logs for more detail.",
+                class_name,
+            )
+            development_logger.critical(exception, exc_info=True)
+        except TypeError as exception:  # pragma: no cover
+            production_logger.critical(
+                "PERSEUS could not initialize objects of type %s. "
+                + "Please check the development logs for more detail.",
+                class_name,
+            )
+            development_logger.critical(exception, exc_info=True)
+        return None  # pragma: no cover
+
+    def __get_item(
+        self,
+        class_name: str,
+        search_filter: dict | None = None,
+        module_name: str | None = None,
+    ):
+        if search_filter is None:
+            search_filter = {}
+        try:
+            db_item = self._db[class_name].find_one(search_filter)
+            if db_item is None:
+                return None
+            if module_name is not None:
+                module = importlib.import_module(module_name)
+                cls = getattr(module, class_name)
+            else:
+                cls = globals()[class_name]
+            return cls.load(**kwargs_by_dataclass(cls, **db_item))
+        except ConnectionFailure as exception:  # pragma: no cover
+            production_logger.critical(
+                "PERSEUS lost the connection to the database while trying to fetch an object from type %s. "
+                + "It will try to reconnect on the next query.",
+                class_name,
+            )
+            development_logger.critical(exception, exc_info=True)
+        except ExecutionTimeout as exception:  # pragma: no cover
+            production_logger.error(
+                "PERSEUS could not finish to fetch an item because of a database timeout."
+            )
+            development_logger.error(exception, exc_info=True)
+        except PyMongoError as exception:  # pragma: no cover
+            production_logger.critical(
+                "PERSEUS faced an unknown database error while trying to fetch an item. "
+                + "Please check the development logs for more detail."
+            )
+            development_logger.critical(exception, exc_info=True)
+        except KeyError as exception:  # pragma: no cover
+            production_logger.critical(
+                "PERSEUS could not fetch the class named %s. "
+                + "Please check the development logs for more detail.",
+                class_name,
+            )
+            development_logger.critical(exception, exc_info=True)
+        except TypeError as exception:  # pragma: no cover
+            production_logger.critical(
+                "PERSEUS could not initialize an object of type %s. "
+                + "Please check the development logs for more detail.",
+                class_name,
+            )
+            development_logger.critical(exception, exc_info=True)
+        return None  # pragma: no cover
+
+    def __add_file(self, file: IO) -> ObjectId | None:
+        try:
+            return self._files.put(file.read(), filename=os.path.basename(file.name))
+        except gridfs.errors.FileExists as exception:  # pragma: no cover
+            production_logger.error(
+                "PERSEUS could not add a file because it already existed in the database. "
+                + "If you want to update a file, please delete the old version first."
+            )
+            development_logger.critical(exception, exc_info=True)
+        except ConnectionFailure as exception:  # pragma: no cover
+            production_logger.critical(
+                "PERSEUS lost the connection to the database while trying to add a file. "
+                + "It will try to reconnect on the next query."
+            )
+            development_logger.critical(exception, exc_info=True)
+        except ExecutionTimeout as exception:  # pragma: no cover
+            production_logger.error(
+                "PERSEUS could not finish to add a file because of a database timeout."
+            )
+            development_logger.error(exception, exc_info=True)
+        except PyMongoError as exception:  # pragma: no cover
+            production_logger.critical(
+                "PERSEUS faced an unknown database error while trying to add a file. "
+                + "Please check the development logs for more detail."
+            )
+            development_logger.critical(exception, exc_info=True)
+        return None  # pragma: no cover
+
+    def add_item(self, item: DatabaseItem) -> ObjectId | None:
+        """
+        Adds a new item to the database or updates an existing one.
+
+        :param item: The item to add or update
+        :type item: DatabaseItem
+        :return: The given ObjectId or None if error occurred
+        :rtype: ObjectId | None
+        """
+        # pylint: disable=W0212
+        object_id: ObjectId | None = item.db_id
+        object_dict: dict = item.db_repr().copy()
+        del object_dict[
+            "_id"
+        ]  # remove potential _id field from database item so MongoDB will set it automatically
+        try:
+            if (
+                object_id is not None
+                and self._db[type(item).__name__].count_documents(
+                    {"_id": ObjectId(str(object_id))}
+                )
+                > 0
+            ):  # if entry already exists in database
+                self._db[type(item).__name__].replace_one(
+                    {"_id": ObjectId(str(object_id))}, object_dict
+                )
+                return object_id
+            returned_id = (
+                self._db[type(item).__name__].insert_one(object_dict).inserted_id
+            )
+            item._id = returned_id
+            return returned_id
+        except ConnectionFailure as exception:  # pragma: no cover
+            production_logger.critical(
+                "PERSEUS lost the connection to the database while trying to insert an object. "
+                + "It will try to reconnect on the next query."
+            )
+            development_logger.critical(exception, exc_info=True)
+        except ExecutionTimeout as exception:  # pragma: no cover
+            production_logger.error(
+                "PERSEUS could not finish to add an item because of a database timeout."
+            )
+            development_logger.error(exception, exc_info=True)
+        except PyMongoError as exception:  # pragma: no cover
+            production_logger.critical(
+                "PERSEUS faced an unknown database error while trying to add an item. "
+                + "Please check the development logs for more detail."
+            )
+            development_logger.critical(exception, exc_info=True)
+        return None  # pragma: no cover
+
+    def get_items(
+        self,
+        cls: type[T],
+        search_filter: dict | None = None,
+        sort_by: dict[str, int] | None = None,
+        page: int | None = None,
+        size: int | None = None,
+    ) -> list[T] | None:
+        """
+        Fetches a list of all instances for a certain class from the database.
+
+        :param cls: The class to fetch instances for
+        :type cls: type[T]
+        :param search_filter: A mongodb search filter
+        :type search_filter: dict | None
+        :param sort_by: A mongodb sort dictionary
+        :type sort_by: dict[str, int] | None
+        :param page: Which page to return
+        :type page: int | None
+        :param size: Size of the (page) limit
+        :type size: int | None
+        :return: A list of all instances or None if an error occurred
+        :rtype: list[T] | None
+        """
+        return self.__get_items(
+            cls.__name__,
+            search_filter=search_filter,
+            module_name=cls.__module__,
+            sort_by=sort_by,
+            page=page,
+            size=size,
+        )
+
+    def get_item(
+        self,
+        cls: type[S],
+        oid: str | ObjectId | None = None,
+        search_filter: dict | None = None,
+    ) -> S | None:
+        """
+        Fetches the first instance for a certain class from the database.
+
+        :param cls: The class to fetch the instance for
+        :type cls: type[T]
+        :param oid: The ObjectId of the object to fetch as string
+        :type oid: str | ObjectId | None
+        :param search_filter: A mongodb search filter
+        :type search_filter: dict | None
+        :return: The instance or None if an error occurred
+        :rtype: S | None
+        """
+        if oid is not None:
+            if search_filter is None:
+                search_filter = {}
+            if isinstance(oid, ObjectId):
+                search_filter["_id"] = oid
+            if isinstance(oid, str):
+                try:
+                    search_filter["_id"] = ObjectId(oid)
+                except InvalidId:
+                    return None
+        return self.__get_item(cls.__name__, search_filter, module_name=cls.__module__)
+
+    def delete_item(self, item: DatabaseItem) -> bool | None:
+        """
+        Removes an item from the database.
+
+        :param item: The item to remove
+        :type item: DatabaseItem
+        :return: If the deletion was successful or None if error occurred
+        :rtype: bool | None
+        """
+        class_name = type(item).__name__
+        try:
+            result = self._db[class_name].delete_one({"_id": ObjectId(str(item.db_id))})
+            return result.deleted_count > 0
+        except ConnectionFailure as exception:  # pragma: no cover
+            production_logger.critical(
+                "PERSEUS lost the connection to the database while trying to delete an object from type %s. "
+                + "It will try to reconnect on the next query.",
+                class_name,
+            )
+            development_logger.critical(exception, exc_info=True)
+        except ExecutionTimeout as exception:  # pragma: no cover
+            production_logger.error(
+                "PERSEUS could not finish to delete items because of a database timeout."
+            )
+            development_logger.error(exception, exc_info=True)
+        except PyMongoError as exception:  # pragma: no cover
+            production_logger.critical(
+                "PERSEUS faced an unknown database error while trying to delete items. "
+                + "Please check the development logs for more detail."
+            )
+            development_logger.critical(exception, exc_info=True)
+        return None  # pragma: no cover
+
+    def get_distinct_values(
+        self, cls: type[S], attribute: str, attribute_type: type[U], allow_none=True
+    ) -> list[U]:
+        """
+        Returns a list of all distinct values for an attribute of a certain class.
+
+        :param cls: The class to search for
+        :param attribute: The attribute to search for
+        :param attribute_type: The type of the attribute
+        :param allow_none: If the list should return None in case a class holds this value
+        :return: Returns a list of all distinct values found
+        :rtype: list[Any]
+        """
+        class_name = cls.__name__
+        try:
+            values = self._db[class_name].aggregate(
+                [
+                    {"$match": {attribute: ({"$exists": True})}},
+                    {"$group": {"_id": f"${attribute}"}},
+                ]
+            )
+            if values is None:
+                return []
+            return [
+                item["_id"]
+                for item in list(values)
+                if allow_none or item["_id"] is not None
+            ]
+        except ConnectionFailure as exception:  # pragma: no cover
+            production_logger.critical(
+                "PERSEUS lost the connection to the database while trying to fetch an object from type %s. "
+                + "It will try to reconnect on the next query.",
+                class_name,
+            )
+            development_logger.critical(exception, exc_info=True)
+        except ExecutionTimeout as exception:  # pragma: no cover
+            production_logger.error(
+                "PERSEUS could not finish to fetch an item because of a database timeout."
+            )
+            development_logger.error(exception, exc_info=True)
+        except PyMongoError as exception:  # pragma: no cover
+            production_logger.critical(
+                "PERSEUS faced an unknown database error while trying to fetch an item. "
+                + "Please check the development logs for more detail."
+            )
+            development_logger.critical(exception, exc_info=True)
+        except KeyError as exception:  # pragma: no cover
+            production_logger.critical(
+                "PERSEUS could not fetch the class named %s. "
+                + "Please check the development logs for more detail.",
+                class_name,
+            )
+            development_logger.critical(exception, exc_info=True)
+        return []  # pragma: no cover
+
+    def add_associated_file(
+        self,
+        item: DatabaseItem,
+        file: IO,
+        identifier: str | None = None,
+        tags: str | list[str] | None = None,
+    ) -> ObjectId | None:
+        """
+        Add a file to the database and connect it to a database item.
+        This function also adds / updates the given database item.
+
+        :param item: The database item with which the file is associated
+        :type item: DatabaseItem
+        :param file: A file-like python object that has been opened in binary mode
+        :type file: IO
+        :param identifier: An identifier for referencing to the uploaded file (becomes the filename if None is given)
+        :type identifier: str | None
+        :param tags: One or more tags associated with the file
+        :type tags: str | list[str] | None
+        :return: The object id of the uploaded file
+        :rtype: ObjectId
+        """
+        if identifier is None:
+            identifier = os.path.basename(file.name)
+        if identifier in item.files and self._files.exists(item.files[identifier]):
+            self._files.delete(item.files[identifier])
+        file_oid = self.__add_file(file)
+        item.files[identifier] = file_oid
+        if tags is None:
+            item.file_tags[identifier] = []
+        elif isinstance(tags, str):
+            item.file_tags[identifier] = [tags]
+        elif isinstance(tags, list):
+            item.file_tags[identifier] = tags
+        self.add_item(item)
+        if file_oid is None:  # pragma: no cover
+            return None
+        return file_oid
+
+    def get_file(self, file_id: ObjectId) -> gridfs.GridOut:
+        """
+        Retrieves a certain file from the database.
+
+        :param file_id: The object id of the file
+        :type file_id: ObjectId
+        :return: A file-like object in binary mode
+        :rtype: gridfs.GridOut
+        """
+        return self._files.get(file_id)
+
+    def execute_backup(self):
+        """
+        Produces a backup of the current state of the database.
+        """
+        # pylint: disable=W0212,W0718
+        try:
+            path = f"{pathlib.Path(__file__).parent.resolve()}/../backups/"
+            dt = (
+                datetime.now(tz=timezone.utc)
+                .replace(microsecond=0)
+                .isoformat()
+                .replace(":", "_")
+            )
+            path += dt
+            os.mkdir(path)
+            for collection in self._db.list_collections():
+                with open(f"{path}/{collection["name"]}.bson", "wb") as f:
+                    for document in self._db[collection["name"]].find():
+                        f.write(BSON.encode(document))
+
+            os.mkdir(path + "/files")
+            for db_file in self._files.find():
+                file = self.get_file(db_file._id)
+                with open(
+                    f"{path}/files/{str(db_file._id)}-{file.filename}", "wb"
+                ) as f:
+                    f.write(file.read())
+            shutil.make_archive(path, "tar", path)
+            shutil.rmtree(path)
+            production_logger.info("Created backup %s at %s.tar", dt, path)
+        except Exception as e:
+            production_logger.error("Could not finish backup")
+            production_logger.error(e, exc_info=True)
+
+    def restore_from_backup(self, backup_id: str):
+        """
+        Deletes the current database and restores it by using a backup.
+
+        :param backup_id: The id (time code) of the backup to restore
+        :type backup_id: str
+        """
+        # pylint: disable=W0212,W0718
+        try:
+            for collection in self._db.list_collections():
+                self._db[collection["name"]].drop()
+            for db_file in self._files.find():
+                self._files.delete(db_file._id)
+            path = f"{pathlib.Path(__file__).parent.resolve()}/../backups/{backup_id}"
+            if not os.path.isfile(f"{path}.tar"):
+                production_logger.warning(
+                    "Cannot open backup - no file '%s.tar' found", backup_id
+                )
+                return
+            if os.path.exists(path):
+                shutil.rmtree(path)
+            os.mkdir(path)
+            shutil.unpack_archive(f"{path}.tar", path)
+
+            for file in os.listdir(path):
+                if file.endswith(".bson"):
+                    with open(f"{path}/{file}", "rb") as f:
+                        while True:
+                            length_bytes = f.read(4)
+                            if len(length_bytes) == 0:
+                                break
+                            doc = BSON(
+                                length_bytes
+                                + f.read(
+                                    int.from_bytes(length_bytes, byteorder="little") - 4
+                                )
+                            ).decode()
+                            self._db[file.split(".")[0]].insert_one(doc)
+
+            for file in os.listdir(f"{path}/files"):
+                oid, filename = file.split("-", 1)
+                with open(f"{path}/files/{file}", "rb") as f:
+                    self._files.put(
+                        f.read(), filename=os.path.basename(filename), _id=ObjectId(oid)
+                    )
+
+            shutil.rmtree(path)
+
+            production_logger.info(
+                "Successfully restored from backup '%s.tar'", backup_id
+            )
+        except Exception as e:
+            production_logger.critical(
+                "Could not finish restoring from backup '%s.tar'", backup_id
+            )
+            production_logger.critical(e, exc_info=True)

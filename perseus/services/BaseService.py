@@ -1,0 +1,228 @@
+from abc import ABC, abstractmethod
+from typing import Any
+import json
+from fastapi import status
+
+from perseus.datamanager import (
+    DatabaseManager,
+    FrontendMenuItem,
+    FrontendMenuItemIcon,
+    OpenapiDatabaseItem,
+    OpenapiDatabaseItemMethod,
+    Role,
+    PersistentServiceStorage,
+)
+from perseus.security import CoreRoleName
+from perseus.documentation import EndpointDocumentation
+
+
+class BaseService(ABC):
+
+    @classmethod
+    @abstractmethod
+    def initialize(cls):
+        """
+        Initializes the service.
+        """
+
+    @classmethod
+    def add_permission(cls, role: CoreRoleName | str) -> bool:
+        """
+        Adds the permissions to use the service to a certain role.
+
+        :param role: The role
+        :type role: CoreRoleName | str
+        :return: Whether the permission was successfully added or not
+        """
+        db_manager = DatabaseManager()
+        role = db_manager.get_item(
+            Role,
+            search_filter={
+                "name": role.value if isinstance(role, CoreRoleName) else role
+            },
+        )
+        if role is None:
+            return False
+        role.add_permission("GET", f"/service/{cls.__name__}/*")
+        role.add_permission("POST", f"/service/{cls.__name__}/*")
+        role.add_permission("DELETE", f"/service/{cls.__name__}/*")
+        oid = db_manager.add_item(role)
+        return oid is not None
+
+    @classmethod
+    def add_frontend_menu_item(
+        cls, name: str, icon: FrontendMenuItemIcon | None = None
+    ) -> bool:
+        """
+        Adds a frontend menu item for this service.
+
+        :param name: The displayed name
+        :type name: str
+        :param icon: The icon to display
+        :type icon: FrontendMenuItemIcon | None
+        :return: Whether the item was successfully added or not
+        """
+        db_manager = DatabaseManager()
+        items = db_manager.get_items(FrontendMenuItem)
+        if items is None:
+            return False
+        if cls.__name__ not in [item.id for item in items]:
+            new_item = FrontendMenuItem(
+                id=cls.__name__, name=name, icon=icon, keyword=f"service"
+            )
+            new_item.add_required_permission("GET", f"/service/{cls.__name__}/*")
+            new_item.add_required_permission("POST", f"/service/{cls.__name__}/*")
+            new_item.add_required_permission("DELETE", f"/service/{cls.__name__}/*")
+            oid = db_manager.add_item(new_item)
+            return oid is not None
+        return True
+
+    @classmethod
+    def __add_api_documentation(
+        cls,
+        http_method: OpenapiDatabaseItemMethod,
+        documentation: EndpointDocumentation,
+        description: str | None = None,
+    ) -> bool:
+        documentation.add_response(status.HTTP_404_NOT_FOUND, "Could not find service")
+        specification = documentation.to_openapi()
+        specification["tags"] = [f"Services - {cls.__name__}"]
+        if description is not None:
+            specification["description"] = description
+        specification["operationId"] = (
+            f"service_{cls.__name__}_{http_method}_{documentation.endpoint}"
+        )
+        db_manager = DatabaseManager()
+        oid = db_manager.add_item(
+            OpenapiDatabaseItem(
+                endpoint=f"/service/{cls.__name__}/{documentation.endpoint}",
+                http_method=http_method,
+                openapi_specification=json.loads(json.dumps(specification)),
+            )
+        )
+        return oid is not None
+
+    @classmethod
+    def add_get_documentation(
+        cls, documentation: EndpointDocumentation, description: str | None = None
+    ) -> bool:
+        """
+        Adds an OpenAPI documentation for a GET endpoint on this service.
+
+        :param documentation: The OpenAPI documentation
+        :type documentation: EndpointDocumentation
+        :param description: A description to add to the documentation
+        :type description: str | None
+        :return: If the documentation was successfully added
+        :rtype: bool
+        """
+        return cls.__add_api_documentation("get", documentation, description)
+
+    @classmethod
+    def add_post_documentation(
+        cls, documentation: EndpointDocumentation, description: str | None = None
+    ) -> bool:
+        """
+        Adds an OpenAPI documentation for a POST endpoint on this service.
+
+        :param documentation: The OpenAPI documentation
+        :type documentation: EndpointDocumentation
+        :param description: A description to add to the documentation
+        :type description: str | None
+        :return: If the documentation was successfully added
+        :rtype: bool
+        """
+        return cls.__add_api_documentation("post", documentation, description)
+
+    @classmethod
+    def add_delete_documentation(
+        cls, documentation: EndpointDocumentation, description: str | None = None
+    ) -> bool:
+        """
+        Adds an OpenAPI documentation for a DELETE endpoint on this service.
+
+        :param documentation: The OpenAPI documentation
+        :type documentation: EndpointDocumentation
+        :param description: A description to add to the documentation
+        :type description: str | None
+        :return: If the documentation was successfully added
+        :rtype: bool
+        """
+        return cls.__add_api_documentation("delete", documentation, description)
+
+    @classmethod
+    def handle_get(cls, path: str, **kwargs) -> dict[str, Any]:
+        """
+        Handles incoming GET requests to this service.
+
+        :param path: The sub path of the request
+        :type path: str
+        :return: The content to be sent back
+        :rtype: dict[str, Any]
+        """
+        # pylint: disable=W0613
+        return {}
+
+    @classmethod
+    def handle_post(cls, path: str, **kwargs) -> dict[str, Any]:
+        """
+        Handles incoming POST requests to this service.
+
+        :param path: The sub path of the request
+        :type path: str
+        :return: The content to be sent back
+        :rtype: dict[str, Any]
+        """
+        # pylint: disable=W0613
+        return {}
+
+    @classmethod
+    def handle_delete(cls, path: str, **kwargs) -> dict[str, Any]:
+        """
+        Handles incoming DELETE requests to this service.
+
+        :param path: The sub path of the request
+        :type path: str
+        :return: The content to be sent back
+        :rtype: dict[str, Any]
+        """
+        # pylint: disable=W0613
+        return {}
+
+    @classmethod
+    def get_persistent_storage(cls) -> dict[str, Any]:
+        """
+        Fetches the persistent storage of the state.
+
+        :return: The persistent storage
+        :rtype: dict[str, Any]
+        """
+        db_manager = DatabaseManager()
+        fetched_storage = db_manager.get_item(
+            PersistentServiceStorage, search_filter={"service_id": cls.__name__}
+        )
+        if fetched_storage is None:
+            return {}
+        return fetched_storage.content
+
+    @classmethod
+    def set_persistent_storage(cls, content: dict[str, Any]) -> bool:
+        """
+        Updates the persistent storage of the state.
+
+        :param content: The persistent storage content
+        :type content: dict[str, Any]
+        :return: If the persistent storage was updated successfully or not
+        :rtype: bool
+        """
+        db_manager = DatabaseManager()
+        fetched_storage = db_manager.get_item(
+            PersistentServiceStorage, search_filter={"service_id": cls.__name__}
+        )
+        if fetched_storage is None:
+            fetched_storage = PersistentServiceStorage(
+                service_id=cls.__name__, content={}
+            )
+        fetched_storage.content = content.copy()
+        oid = db_manager.add_item(fetched_storage)
+        return oid is not None

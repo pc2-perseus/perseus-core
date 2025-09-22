@@ -1,0 +1,14 @@
+[MASTER]
+disable=
+    C0103,  # invalid-name
+    C0114,  # missing-module-docstring
+    C0115,  # missing-class-docstring
+    R0801,  # duplicate-code
+ignore-paths=
+    perseus/import.py,
+    perseus/services/custom/Template.py,
+    perseus/states/custom/TemplateBasic.py,
+    perseus/states/custom/TemplatePush.py,
+
+[FORMAT]
+max-line-length=125

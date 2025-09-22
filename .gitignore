@@ -1,0 +1,37 @@
+### General ###
+
+# macos specific
+.DS_Store
+
+# IDE specific
+.idea
+
+#logs
+logs/*.log
+
+#test coverage files
+coverage
+
+# files generated while testing
+tests/files
+
+# import scripts
+perseus/import.py
+
+# temp files
+perseus/temp/*
+!perseus/temp/.gitkeep
+
+# backups
+perseus/backups/*
+!perseus/backups/.gitkeep
+
+# dev environment files
+.env
+
+### Python ###
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class

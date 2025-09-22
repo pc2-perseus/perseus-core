@@ -1,0 +1,3638 @@
+[
+    {
+        "name": "Universität Heidelberg",
+        "location": {
+            "street": "Im Neuenheimer Feld 328",
+            "postal_code": "69120",
+            "city": "Heidelberg",
+            "state": "BW",
+            "country": "DE"
+        },
+        "institutions": [
+            "Biochemistry Center (BZH)",
+            "Astronomisches Rechen-Institut",
+            "EMBL Heidelberg",
+            "Institute of Computer Engineering at Heidelberg University (ZITI)",
+            "Institut für Mathematik",
+            "Institut für Theoretische Astrophysik",
+            "Institut für Theoretische Astrophysik",
+            "Institut für Theoretische Physik",
+            "Institut für Umweltphysik",
+            "Interdisziplinäres Zentrum für Wissenschaftliches Rechnen (IWR)",
+            "Kirchhoff-Institut für Physik",
+            "Physikalisch-Chemisches Institut, Theoretische Chemie"
+        ]
+    },
+    {
+        "name": "Helmholtz-Zentrum Dresden-Rossendorf",
+        "location": {
+            "street": "Bautzner Landstraße 400",
+            "postal_code": "01328",
+            "city": "Dresden",
+            "state": "SN",
+            "country": "DE"
+        },
+        "institutions": [
+            "Department of Information Services and Computing",
+            "Center for Advanced Systems Understanding (CASUS)",
+            "IT-Infrastructure",
+            "Institute of Fluid Dynamics",
+            "Institute of Ion Beam Physics and Materials Research",
+            "Institute of Radiation Physics",
+            "Institute of Resource Ecology"
+        ]
+    },
+    {
+        "name": "Deutsches Krebsforschungszentrum",
+        "location": {
+            "street": "Im Neuenheimer Feld 280",
+            "postal_code": "69120",
+            "city": "Heidelberg",
+            "state": "BW",
+            "country": "DE"
+        },
+        "institutions": [
+            "Division of Cancer Epigenomics",
+            "Computer-assistierte Medizinische Interventionen",
+            "Interactive Machine Learning Group",
+            "Medizinische Bildverarbeitung"
+        ]
+    },
+    {
+        "name": "Frankfurt Institute for Advanced Studies",
+        "location": {
+            "street": "Ruth-Moufang-Straße 1",
+            "postal_code": "60438",
+            "city": "Frankfurt am Main",
+            "state": "HE",
+            "country": "DE"
+        },
+        "institutions": [
+            "FIAS-CMMS",
+            "Frankfurt Institute for Advanced Studies"
+        ]
+    },
+    {
+        "name": "Technische Universität München",
+        "location": {
+            "street": "Lichtenbergstraße 4",
+            "postal_code": "85748",
+            "city": "Garching",
+            "state": "BY",
+            "country": "DE"
+        },
+        "institutions": [
+            "Fakultät für Chemie, Physikalische Chemie",
+            "Fakultät für Luftfahrt, Raumfahrt und Geodäsie, Lehrstuhl für Luftfahrtsysteme",
+            "Fakultät für Luftfahrt, Raumfahrt und Geodäsie, Professur für Sustainable Future Mobility",
+            "Fakultät für Physik, Walter-Schottky Insitut",
+            "Klinik und Poliklinik für Dermatologie und Allergologie",
+            "School of Engineering and Design, Lehrstuhl für Aerodynamik und Strömungsmechanik",
+            "School of Engineering and Design, Lehrstuhl für Luftfahrtsysteme",
+            "TUM School of Engineering and Design, Lehrstuhl für Aerodynamik und Strömungsmechanik",
+            "TUM School of Life Sciences, Lehrstuhl für Brau- und Getränketechnologie",
+            "Walter-Schottky-Institute",
+            "Campus Straubing für Biotechnologie und Nachhaltigkeit, Chemische und Thermische Verfahrenstechnik",
+            "Department Physik, Lehrstuhl für Theoretische Festkörperphysik",
+            "Fakultät für Chemie, Computergestützte Biokatalyse",
+            "Fakultät für Chemie, Festkörper-NMR-Spektroskopie",
+            "Fakultät für Chemie, Technische Chemie II",
+            "Fakultät für Chemie, Theoretische Chemie",
+            "Fakultät für Elektrotechnik und Informationstechnik, Methoden der Signalverarbeitung",
+            "Fakultät für Informatik, Datenbanksysteme",
+            "Fakultät für Informatik, Lehrstuhl für Computational Mathematics (Heilbronn)",
+            "Fakultät für Informatik, Rechnerarchitektur und Parallele Systeme",
+            "Fakultät für Informatik, Rechnergestützte molekulare Medizin",
+            "Fakultät für Informatik, Wissenschaftliches Rechnen",
+            "Fakultät für Luftfahrt, Raumfahrt u. Geodäsie, Lehrstuhl für Astronomische u. Physikalische Geodäsie",
+            "Fakultät für Luftfahrt, Raumfahrt u. Geodäsie, Lehrstuhl für Raumfahrtantriebe",
+            "Fakultät für Luftfahrt, Raumfahrt u. Geodäsie, Professur für Big Geospatial Data Management",
+            "Fakultät für Luftfahrt, Raumfahrt und Geodäsie, Lehrstuhl für Hubschraubertechnologie",
+            "Fakultät für Maschinenwesen, Aerodynamik und Strömungsmechanik",
+            "Fakultät für Maschinenwesen, Anlagen und Prozesstechnik",
+            "Fakultät für Maschinenwesen, Bioverfahrenstechnik",
+            "Fakultät für Maschinenwesen, Maschinenelemente",
+            "Fakultät für Maschinenwesen, Mechanik auf Höchstleistungsrechnern",
+            "Fakultät für Maschinenwesen, Numerische Mechanik",
+            "Fakultät für Maschinenwesen, Strömungsbeeinflussung und Aeroakustik",
+            "Fakultät für Maschinenwesen, Thermodynamik",
+            "Fakultät für Maschinenwesen, Thermofluiddynamik",
+            "Fakultät für Maschinenwesen, Turbomaschinen und Flugantriebe",
+            "Fakultät für Maschinenwesen, Werkzeugmaschinen und Fertigungstechnik",
+            "Fakultät für Maschinenwesen, Windenergie",
+            "Fakultät für Mathematik, Numerische Mathematik",
+            "Fakultät für Mathematik, Numerische Methoden der Plasmaphysik",
+            "Fakultät für Medizin, Institut für Diagnostische und Interventionelle Radiologie",
+            "Fakultät für Physik, Theoretische Biophysik - Molekulardynamik",
+            "Fakultät für Physik, Theoretische Teilchen- und Kernphysik",
+            "Fakultät für Physik, Theorie funktionaler Energiematerialien",
+            "Ingenieurfakultät Bau Geo Umwelt, Computation in Engineering",
+            "Ingenieurfakultät Bau Geo Umwelt, Hydrogeologie",
+            "Ingenieurfakultät Bau Geo Umwelt, Hydrologie und Flussgebietsmanagement",
+            "Ingenieurfakultät Bau Geo Umwelt, Hydromechanik",
+            "Ingenieurfakultät Bau Geo Umwelt, Methodik der Fernerkundung",
+            "Ingenieurfakultät Bau Geo Umwelt, Signalverarbeitung in der Erdbeobachtung",
+            "Ingenieurfakultät Bau Geo Umwelt, Statik",
+            "Ingenieurfakultät Bau Geo Umwelt, Wasserbau und Wasserwirtschaft",
+            "Leibniz-Institut für Lebensmittel-Systembiologie",
+            "School for Engineering and Design, Lehrstuhl für Hydrogeologie",
+            "School of Engineering and Design, Lehrstuhl für Nukleartechnik",
+            "School of Governance",
+            "TUM School of Computation, Information and Technology",
+            "TUM School of Natural Sciences, Institut für Siliciumchemie",
+            "Wissenschaftszentrum Weihenstephan für Ernährung, Landnutzung und Umwelt, Systemverfahrenstechnik"
+        ]
+    },
+    {
+        "name": "Universität Frankfurt",
+        "location": {
+            "street": "Ruth-Moufang-Straße 1",
+            "postal_code": "60438",
+            "city": "Frankfurt am Main",
+            "state": "HE",
+            "country": "DE"
+        },
+        "institutions": [
+            "Frankfurt Institute for Advanced Studies",
+            "Chair of Public Finance and Macroeconomic Dynamics",
+            "Chair of Public Finance and Macroeconomic Dynamics",
+            "Computer Science",
+            "Department of Psychology",
+            "Frankfurt Institute for Advanced Studies",
+            "Goethe-Zentrum für Wissenschaftliches Rechnen",
+            "Institute for Inorganic and Analytical Chemistry",
+            "Institute for Theoretical Physics",
+            "Institute of Medical Informatics",
+            "Institute of Medical Psychology",
+            "Institute of Medical Psychology",
+            "Institute of Molecular Biosciences",
+            "Institut für Anorganische und Analytische Chemie",
+            "Institut für Atmosphäre und Umwelt",
+            "Lehrstuhl für Investment, Portfolio Management und Alterssicherung",
+            "Neurologisches Institut (Edinger-Institut)"
+        ]
+    },
+    {
+        "name": "Humboldt-Universität zu Berlin",
+        "location": {
+            "street": "Hahn-Meitner-Platz 1",
+            "postal_code": "14109",
+            "city": "Berlin",
+            "state": "BE",
+            "country": "DE"
+        },
+        "institutions": [
+            "Helmholtz-Zentrum Berlin für Materialien und Energie",
+            "Institut für Chemie",
+            "Lebens­wissenschaft­liche Fakultät, Institut für Biologie",
+            "Mathematisch-Naturwissenschaftliche Fakultät, IRIS Adlershof",
+            "Mathematisch-Naturwissenschaftliche Fakultät, Institut für Informatik",
+            "Mathematisch-Naturwissenschaftliche Fakultät, Institut für Physik",
+            "Mathematisch-Naturwissen­schaft­liche Fakultät, Institut für Chemie",
+            "Mathematisch-Naturwissen­schaft­liche Fakultät, Institut für Mathematik",
+            "Wirtschaftswissenschaftliche Fakultät"
+        ]
+    },
+    {
+        "name": "Freie Universität Berlin",
+        "location": {
+            "street": "Arnimallee 22",
+            "postal_code": "14195",
+            "city": "Berlin",
+            "state": "BE",
+            "country": "DE"
+        },
+        "institutions": [
+            "Institute of Chemistry and Biochemistry",
+            "Department of Chemistry, Physical and Theoretical Chemistry",
+            "Department of Earth Sciences",
+            "Fachbereich Physik, Dahlem Center für komplexe Quantensysteme",
+            "Institut für Chemie und Biochemie",
+            "Institut für Experimentalphysik",
+            "Institut für Mathematik, Artificial intelligence for the Sciences",
+            "Institut für Mathematik, Computational Statistical and Biological Physics",
+            "Institut für Mathematik, Geophysical Fluid Dynamics",
+            "Institut für Mathematik, Multiscale Modeling of Biophysical Systems",
+            "Institut für Meteorologie",
+            "Institut für Pharmazie",
+            "Institut für Theoretische Physik, Theoretical and Computational Biophysics",
+            "Institut für Theoretische Physik, Theorie biologischer Soft-Matter-Systeme"
+        ]
+    },
+    {
+        "name": "Universität Stuttgart",
+        "location": {
+            "street": "Pfaffenwaldring 47",
+            "postal_code": "70569",
+            "city": "Stuttgart",
+            "state": "BW",
+            "country": "DE"
+        },
+        "institutions": [
+            "Institute of Communication Networks and Computer Engineering (IKR)",
+            "Fakultät 2 Bau- und Umweltingenieurwissenschaften",
+            "Höchstleistungsrechenzentrum Stuttgart (HLRS)",
+            "Institute for Artificial Intelligence (KI) Machine Learning for Simulation Science",
+            "Institute for Reactive Flows (IRST)",
+            "Institute of Applied Analysis and Numerical Simulation",
+            "Institut für Aerodynamik und Gasdynamik (IAG)",
+            "Institut für Anorganische Chemie",
+            "Institut für Architektur von Anwendungssystemen (IAAS)",
+            "Institut für Baustatik und Baudynamik",
+            "Institut für Bioverfahrenstechnik",
+            "Institut für Chemische Verfahrenstechnik",
+            "Institut für Computerphysik",
+            "Institut für Feuerungs- und Kraftwerkstechnik",
+            "Institut für Flugzeugbau",
+            "Institut für Funktionelle Materie und Quantentechnologien",
+            "Institut für Gebäudeenergetik, Thermotechnik und Energiespeicherung",
+            "Institut für Grenzflächenverfahrenstechnik",
+            "Institut für Grenzflächenverfahrenstechnik und Plasmatechnologie",
+            "Institut für Industrielle Fertigung und Fabrikbetrieb (IFF),  Lehrstuhl für Industrielle Fertigung und Fabrikbetrieb",
+            "Institut für Kernenergetik und Energiesysteme (IKE)",
+            "Institut für Konstruktionstechnik und Technisches Design",
+            "Institut für Kunststofftechnik",
+            "Institut für Künstliche Intelligenz (KI)",
+            "Institut für Materialprüfung,Werkstoffkunde und Festigkeitslehre (IMWF)",
+            "Institut für Materialwissenschaft",
+            "Institut für Mechanik  (Bauwesen)",
+            "Institut für Mechanische Verfahrenstechnik (IMVT)",
+            "Institut für Modellierung und Simulation Biomechanischer Systeme",
+            "Institut für Parallele und Verteilte Systeme (IPVS)",
+            "Institut für Parallele und Verteilte Systeme (IPVS)",
+            "Institut für Photovoltaik (IPV)",
+            "Institut für Raumfahrtsysteme",
+            "Institut für Sport- und Bewegungswissenschaft",
+            "Institut für Strömungsmechanik Hydraulische Strömungsmaschinen (IHS)",
+            "Institut für Systemdynamik",
+            "Institut für Technische Biochemie(itb)",
+            "Institut für Technische Chemie",
+            "Institut für Technische Thermodynamik und Thermische Verfahrenstechnik (ITT)",
+            "Institut für Technische Verbrennung",
+            "Institut für Technische Verbrennung",
+            "Institut für Technische und Numerische Mechanik (ITM)",
+            "Institut für Theoretische Chemie",
+            "Institut für Theoretische Physik III (ITP3)",
+            "Institut für Theoretische Physik IV",
+            "Institut für Theoretische und Angewandte Physik (ITAP)",
+            "Institut für Theorie der Elektrotechnik (ITE)",
+            "Institut für Thermische Strömungsmaschinen und Maschinenlaboratorium (ITSM)",
+            "Institut für Thermodynamik der Luft- und Raumfahrt (ITLR)",
+            "Institut für Umformtechnik",
+            "Institut für Verbrennungsmotoren und Kraftfahrwesen (IVK)",
+            "Institut für Verbrennungstechnik der Luft- und Raumfahrt",
+            "Institut für Wasser- und Umweltsystemmodellierung (IWS)",
+            "Institut für Werkzeugmaschinen",
+            "Institut of Applied Mechanics, SimTech Research Group Continuum Biomechanics and Mechanobiology,",
+            "Lehrstuhl für Bauphysik",
+            "Materialprüfungsanstalt der Universität Stuttgart (MPA)",
+            "Stuttgart Center for Simulation Science",
+            "Visualisierungsinstitut der Universität Stuttgart (VISUS)"
+        ]
+    },
+    {
+        "name": "Ruhr-Universität Bochum",
+        "location": {
+            "street": "Ruhr-Universitaet Bochum",
+            "postal_code": "44780",
+            "city": "Bochum",
+            "state": "NW",
+            "country": "DE"
+        },
+        "institutions": [
+            "Institut fuer Theoretische Physik II",
+            "Center for Protein Diagnostics (ProDi), Biospectroscopy / Department of Biophysics",
+            "Fakultät für Bau- und Umweltwissenschaften,  High Perfomance Computing in the Engineering Sciences",
+            "Fakultät für Bau- und Umweltwissenschaften,  Institute for Structural Mechanics",
+            "Fakultät für Chemie, ZEMOS",
+            "Fakultät für Geowissenschaften, Geographisches Institut",
+            "Fakultät für Geowissenschaften, Institut für Geologie, Mineralogie und Geophysik",
+            "Fakultät für Informatik",
+            "Fakultät für Informatik, Institut für Neuroinformatik",
+            "Fakultät für Maschinenbau, Hydraulische Strömungsmaschinen",
+            "Fakultät für Maschinenbau, Institut für Energietechnik",
+            "Fakultät für Maschinenbau, Institut für Thermo- und Fluiddynamik",
+            "Fakultät für Philologie, Sprachwissenschaftliches Institut",
+            "Fakultät für Physik und Astronomie, Institut für Theoretische Physik I",
+            "Fakultät für Physik und Astronomie, Institut für Theoretische Physik II",
+            "Fakultät für Physik und Astronomie, Institut für Theoretische Physik III",
+            "Fakultät für Physik und Astronomie, Institut für Theoretische Physik IV",
+            "Fa­kul­tät für Elek­tro­tech­nik und In­for­ma­ti­ons­tech­nik",
+            "Interdisciplinary Centre for Advanced Materials Simulation (ICAMS)",
+            "Lehrstuhl Carbon Sources and Conversion",
+            "Lehrstuhl für Kontinuumsmechanik"
+        ]
+    },
+    {
+        "name": "Karlsruher Institut für Technologie (KIT)",
+        "location": {
+            "street": "Vincenz-Prießnitz-Straße 1",
+            "postal_code": "76131",
+            "city": "Karlsruhe",
+            "state": "BW",
+            "country": "DE"
+        },
+        "institutions": [
+            "Institut für Telematik",
+            "Engler-Bunte-Institut, Verbrennungstechnik",
+            "Fachgebiet Strömungsmaschinen",
+            "Geophysikalisches Institut",
+            "Helmholtz Institute Ulm",
+            "Institute for Advanced Membrane Technology (IAMT)",
+            "Institute for Anthropomatics and Robotics, Artificial Intelligence for Language Technologies (AI4LT)",
+            "Institute for Anthropomatics and Robotics, Autonomous Learning Robots (ALR)",
+            "Institute for Anthropomatics and Robotics, Computer Vision for Human-Computer Interaction (cvhci)",
+            "Institute for Anthropomatics and Robotics, High Performance Humanoid Technologies (H2T)",
+            "Institute for Anthropomatics and Robotics, Interactive Systems Lab (ISL)",
+            "Institute for Anthropomatics and Robotics, Intuitive Robots Lab (IRL)",
+            "Institute for Applied Geosciences",
+            "Institute for Applied Informatics and formal description method",
+            "Institute for Applied and Numerical Mathematics",
+            "Institute for Applied and Numerical Mathematics 3, Scientific Computing",
+            "Institute for Applied and Numerical Mathematics 4, Inverse Problems",
+            "Institute for Applied and Numerical Mathematics 5, Computational Science and Mathematical Methods",
+            "Institute for Astroparticle Physics",
+            "Institute for Automation and Applied Informatics",
+            "Institute for Beam Physics and Technology",
+            "Institute for Hydromechanics",
+            "Institute for Micro Process Engineering",
+            "Institute for Pulsed Power and Microwave Technology",
+            "Institute for Theoretical Informatics (ITI), Algorithm Engineering",
+            "Institute for Theoretical Physics (ITP)",
+            "Institute for Water and Environment - Hydraulic Engineering and Water Resources Management",
+            "Institute for Water and Environment - Numerical Fluid Mechanics Group",
+            "Institute of Fluid Mechanics",
+            "Institut für Angewandte - Werkstoffkunde (IAM-WK)",
+            "Institut für Angewandte Materialien,  Computational Materials Science (IAM-CMS)",
+            "Institut für Angewandte Materialien, Elektrochemische Technologien (IAM-ET)",
+            "Institut für Angewandte Materialien, Mikrostruktur-Modellierung und Simulation (IAM-MMS)",
+            "Institut für Angewandte Materialien - Zuverlässigkeit und Mikrostruktur (IAM-ZM)",
+            "Institut für Biologische Grenzflächen (IBG-5)",
+            "Institut für Biomedizinische Technik",
+            "Institut für Experimentelle Teilchenphysik",
+            "Institut für Finanzwirtschaft, Banken und Versicherungen (FBV)",
+            "Institut für Funktionelle Grenzflächen (IFG)",
+            "Institut für Fördertechnik und Logistiksysteme (IFL)",
+            "Institut für Hochleistungsimpuls- und Mikrowellentechnik",
+            "Institut für Katalyseforschung und -technologie  (IKFT)",
+            "Institut für Kolbenmaschinen",
+            "Institut für Mechanik",
+            "Institut für Mechanische Verfahrenstechnik und Mechanik",
+            "Institut für Mess- und Regelungstechnik (MRT)",
+            "Institut für Meteorologie und Klimaforschung, Atmosphärische Spurengase und Fernerkundung (ASF)",
+            "Institut für Meteorologie und Klimaforschung ,  Atmosphärische  Umweltforschung",
+            "Institut für Meteorologie und Klimaforschung, Troposphärenforschung (TRO)",
+            "Institut für Nanotechnologie",
+            "Institut für Neutronenphysik und Reaktortechnik",
+            "Institut für Operations Research (IOR)",
+            "Institut für Philosophie",
+            "Institut für Photogrammetrie und Fernerkundung",
+            "Institut für Produktentwicklung (IPEK)",
+            "Institut für Technische Informatik",
+            "Institut für Technische Physik (ITEP)",
+            "Institut für Technische Thermodynamik",
+            "Institut für Telematik",
+            "Institut für Theoretische Festkörperphysik",
+            "Institut für Theoretische Informatik",
+            "Institut für Theoretische Informatik, Algorithmik 2",
+            "Institut für Theoretische Informatik, Lehrstuhl KI in den Klima- und Umweltwissenschaften",
+            "Institut für Theoretische Teilchenphysik (TTP)",
+            "Institut für Theorie der Kondensierten Materie",
+            "Institut für Thermische Energietechnik und Sicherheit",
+            "Institut für Thermische Strömungsmaschinen",
+            "Institut für Thermische Verfahrenstechnik",
+            "Institut für Wirtschaftsinformatik",
+            "KASTEL",
+            "Scientific Computing Center"
+        ]
+    },
+    {
+        "name": "Universität Hannover",
+        "location": {
+            "street": "An der Universität 1, Gebäude 8141",
+            "postal_code": "30823",
+            "city": "Garbsen",
+            "state": "NI",
+            "country": "DE"
+        },
+        "institutions": [
+            "Institüt für Turbomaschinen und Fluid-Dynamik",
+            "Hannoversches Zentrum für Optische Technologien (HOT)",
+            "Institut für Anorganische Chemie",
+            "Institut für Baumechanik und Numerische Mechanik",
+            "Institut für Kontinuumsmechanik  ",
+            "Institut für Künstliche Intelligenz",
+            "Institut für Meteorologie und Klimatologie",
+            "Institut für Photonik",
+            "Institut für Physikalische Chemie und Elektrochemie",
+            "Institut für Strömungsmechanik und Umweltphysik im Bauwesen",
+            "Institut für Turbomaschinen und Fluid-Dynamik",
+            "Instituts für Strömungsmechanik und Umweltphysik im Bauwesen",
+            "Technical Information Library"
+        ]
+    },
+    {
+        "name": "Deutsches Zentrum für Luft- und Raumfahrt (DLR)",
+        "location": {
+            "street": "Walther-Pauer-Straße 5",
+            "postal_code": "03046",
+            "city": "Cottbus",
+            "state": "BB",
+            "country": "DE"
+        },
+        "institutions": [
+            "In­sti­tute of Low-car­bon In­dus­tri­al Pro­cess­es",
+            "Deutsches Fernerkundungsdatenzentrum (DFD)",
+            "Earth Observation Center",
+            "Institut für Aerodynamik und Strömungstechnik (IAS)",
+            "Institut für Datenwissenschaften",
+            "Institut für Methodik der Fernerkundung",
+            "Institut für Physik der Atmosphäre",
+            "Institut für Raumfahrtantriebe",
+            "Institut für Technische Thermodynamik, Computergestützte Elektrochemie",
+            "Institut für Verbrennungstechnik",
+            "Institut für Werkstoff-Forschung"
+        ]
+    },
+    {
+        "name": "RWTH Aachen University",
+        "location": {
+            "street": "Schinkelstrasse 8",
+            "postal_code": "52064",
+            "city": "Aachen",
+            "state": "NW",
+            "country": "DE"
+        },
+        "institutions": [
+            "Juniorprofessorship for Multiscale Modelling of Heterogeneous Catalysis in Energy Systems",
+            "PEM Instiute",
+            "Aachen Institute for Advanced Study in Computational Engineering Science (AICES)",
+            "Aerodynamisches Institut",
+            "Chair for Wind Power Drives",
+            "DLR - Institut für Solarforschung, Lehrstuhl für Solartechnik",
+            "DLR - Institut für Solarforschung, Lehrstuhl für Solartechnik",
+            "Department of Diagnostic and Interventional Radiology",
+            "Deutsche Post Lehrstuhl für Optimierung von Distributionsnetzwerken",
+            "E.ON Energy Research Center",
+            "Ecurie Aix - Formula Student Team RWTH Aachen e.V.",
+            "Experimentelle Innere Medizin und Systembiologie",
+            "FIR - Forschungsinstitut für Rationalisierung e. V.",
+            "Fachschaft Mathematik, Physik, Informatik",
+            "Gemeinschaftslabor für Elektronenmikroskopie",
+            "Geodätisches Institut",
+            "Geologisches Institut",
+            "Gießerei-Institut",
+            "HCI-Center",
+            "I. Physikalisches Institut A",
+            "I. Physikalisches Institut B",
+            "II. Physikalisches Institut",
+            "II. Physikalisches Institut C",
+            "III. Physikalisches Institut",
+            "III. Physikalisches Institut A",
+            "III. Physikalisches Institut B",
+            "INM-10 - JARA-Institut Brain structure-function relationships",
+            "INM-11 - JARA Institut Molecular neuroscience and neuroimaging",
+            "IT Center",
+            "Institute for Advanced Study in Computational Engineering Science (AICES)",
+            "Institute for Automation of Complex Power Systems",
+            "Institute for Future Energy Consumer Needs and Behavior",
+            "Institute for welding and Joining",
+            "Institute for welding and Joining",
+            "Institut für Allgemeine Konstruktionstechnik des Maschinenbaus",
+            "Institut für Allgemeine Mechanik",
+            "Institut für Anatomie und Zellbiologie",
+            "Institut für Angewandte Mechanik",
+            "Institut für Angewandte Medizintechnik",
+            "Institut für Angewandte Mikrobiologie (Biologie IV)",
+            "Institut für Anorganische Chemie",
+            "Institut für Arbeits-, Sozial- und Umweltmedizin",
+            "Institut für Arbeitswissenschaft",
+            "Institut für Aufbereitung, Kokerei und Brikettierung",
+            "Institut für Baubetrieb und Projektmanagement",
+            "Institut für Baustoffforschung",
+            "Institut für Bildsame Formgebung",
+            "Institut für Biochemie",
+            "Institut für Biochemie und Molekularbiologie",
+            "Institut für Biochemie und Molekulare Immunologie",
+            "Institut für Biotechnologie (Biologie VI)",
+            "Institut für Botanik (Biologie I)",
+            "Institut für Brennstoffchemie und physikalisch-chemische Verfahrenstechnik",
+            "Institut für Brennstoffchemie und physikalisch-chemische Verfahrenstechnik",
+            "Institut für Computational Biomedicine & Disease Modelling",
+            "Institut für Computational Biomedicine I",
+            "Institut für Computational Biomedicine II",
+            "Institut für Computational Genomics",
+            "Institut für Dampf- und Gasturbinen",
+            "Institut für Eisenhüttenkunde",
+            "Institut für Elektrische Anlagen und Energiewirtschaft",
+            "Institut für Elektrische Maschinen",
+            "Institut für Experimentelle Molekulare Bildgebung",
+            "Institut für Flugsystemdynamik",
+            "Institut für Geometrie und Praktische Mathematik",
+            "Institut für Geschichte, Theorie und Ethik der Medizin",
+            "Institut für Gesteinshüttenkunde",
+            "Institut für Getriebetechnik, Maschinendynamik und Robotik",
+            "Institut für Grundbau, Bodenmechanik, Felsmechanik und Verkehrswasserbau",
+            "Institut für Halbleitertechnik",
+            "Institut für Hochfrequenztechnik",
+            "Institut für Hochspannungstechnik",
+            "Institut für Humangenetik",
+            "Institut für Immunologie",
+            "Institut für Industrieofenbau und Wärmetechnik",
+            "Institut für Klinische Pharmakologie",
+            "Institut für Kommunikationssysteme",
+            "Institut für Kraftfahrzeuge",
+            "Institut für Kristallographie",
+            "Institut für Luft- und Raumfahrtsysteme",
+            "Institut für Makromolekulare Materialien und Systeme",
+            "Institut für Markscheidewesen, Bergschadenkunde und Geophysik im Bergbau",
+            "Institut für Maschinenelemente und Systementwicklung",
+            "Institut für Massivbau",
+            "Institut für Medizinische Informatik",
+            "Institut für Medizinische Mikrobiologie",
+            "Institut für Medizinische Psychologie und Medizinische Soziologie",
+            "Institut für Medizinische Statistik",
+            "Institut für Mensch-Maschine-Interaktion",
+            "Institut für Metallhüttenkunde und Elektrometallurgie",
+            "Institut für Metallkunde und Materialphysik",
+            "Institut für Molekulare Herz-Kreislaufforschung",
+            "Institut für Molekulare Medizin",
+            "Institut für Molekulare Pathobiochemie, experimentelle Gentherapie und klinische Chemie",
+            "Institut für Molekulare und Zelluläre Anatomie",
+            "Institut für Nachrichtentechnik",
+            "Institut für Neuropathologie",
+            "Institut für Oberflächentechnik im Maschinenbau",
+            "Institut für Organische Chemie",
+            "Institut für Pathologie",
+            "Institut für Pflanzenphysiologie (Biologie III)",
+            "Institut für Physikalische Chemie",
+            "Institut für Physikalische Chemie",
+            "Institut für Physiologie",
+            "Institut für Quanteninformation",
+            "Institut für Regelungstechnik",
+            "Institut für Rohstoffingenieurwesen",
+            "Institut für Schienenfahrzeuge und Transportsysteme",
+            "Institut für Schweißtechnik und Fügetechnik",
+            "Institut für Siedlungswasserwirtschaft",
+            "Institut für Stadtbauwesen und Stadtverkehr",
+            "Institut für Stahlbau",
+            "Institut für Statistik und Wirtschaftsmathematik",
+            "Institut für Strahlantriebe und Turbomaschinen",
+            "Institut für Straßenwesen",
+            "Institut für Stromrichtertechnik und Elektrische Antriebe",
+            "Institut für Stromrichtertechnik und Elektrische Antriebe",
+            "Institut für Strukturmechanik und Leichtbau",
+            "Institut für Technische Akustik",
+            "Institut für Technische Verbrennung",
+            "Institut für Technische und Makromolekulare Chemie",
+            "Institut für Textiltechnik",
+            "Institut für Theoretische Elektrotechnik",
+            "Institut für Theoretische Festkörperphysik",
+            "Institut für Theoretische Informationstechnik",
+            "Institut für Theoretische Teilchenphysik und Kosmologie",
+            "Institut für Theorie der Statistischen Physik",
+            "Institut für Thermodynamik",
+            "Institut für Umweltforschung (Biologie V)",
+            "Institut für Verfahrenstechnik",
+            "Institut für Vernetzte Systeme",
+            "Institut für Versuchstierkunde",
+            "Institut für Wasserbau und Wasserwirtschaft",
+            "Institut für Werkstoffanwendungen im Maschinenbau",
+            "Institut für Werkstoffe der Elektrotechnik",
+            "Institut für Werkstoffe der Elektrotechnik 1 (IWE 1)",
+            "Institut für Werkstoffe der Elektrotechnik 2 (IWE 2)",
+            "Institut für Zell- und Molekularbiologie an Grenzflächen",
+            "Institut für Zellbiologie",
+            "Institut für Zoologie (Biologie II)",
+            "Institut für fluidtechnische Antriebe und Systeme",
+            "Institut für fluidtechnische Antriebe und Systeme",
+            "Institut und Lehrstuhl für Experimentelle Innere Medizin und Systembiologie",
+            "Juniorprofessur für Computational Network Science",
+            "Juniorprofessur für Multi-Scale Modeling of Heterogenous Catalysis in Energy Systems",
+            "Klinik für Psychiatrie, Psychosomatik und Psychotherapie des Kindes- und Jugendalters",
+            "Klinik für Psychiatrie, Psychotherapie und Psychosomatik",
+            "Lehr- und Forschungsgebiet Computational Biotechnology",
+            "Lehr- und Forschungsgebiet Funktionelle Mikrobiomforschung",
+            "Lehr- und Forschungsgebiet IT-Sicherheit",
+            "Lehr- und Forschungsgebiet Informatik 5 (Wissensbasierte Systeme)",
+            "Lehr- und Forschungsgebiet Informatik 9 (Lerntechnologien)",
+            "Lehr- und Forschungsgebiet Informatik 12 (Software und Werkzeuge für Computational Engineering)",
+            "Lehr- und Forschungsgebiet Kombinatorische Optimierung",
+            "Lehr- und Forschungsgebiet Kontinuumsmechanik",
+            "Lehr- und Forschungsgebiet Mechatronik in mobilen Antrieben",
+            "Lehr- und Forschungsgebiet Mobile Communications and Computing",
+            "Lehr- und Forschungsgebiet Stammzellbiologie",
+            "Lehr- und Forschungsgebiet Technologie der Energierohstoffe",
+            "Lehr- und Forschungsgebiet Theoretische Informatik",
+            "Lehr- und Forschungsgebiet Theorie Hybrider Systeme",
+            "Lehr- und Forschungsgebiet Virtuelle Realität und Immersive Visualisierung",
+            "Lehr- und Forschungsgebiet für Informationstheorie und Systematischer Entwurf von Kommunikationssyst",
+            "Lehr- und Forschungsgebiet für Medizinische Akustik",
+            "Lehrstuhl II für Mathematik",
+            "Lehrstuhl fuer Heterogene Katalyse und Technische Chemie",
+            "Lehrstuhl für Allgemein-, Viszeral- und Transplantationschirurgie",
+            "Lehrstuhl für Angewandte Geophysik 1: Computational Geoscience, Geothermie und Reservoirgeophysik",
+            "Lehrstuhl für Angewandte und Computergestützte Mathematik",
+            "Lehrstuhl für Betriebswirtschaftslehre, insbes. Betriebliche Finanzwirtschaft",
+            "Lehrstuhl für Bildverarbeitung",
+            "Lehrstuhl für Data Science im Maschinenbau",
+            "Lehrstuhl für Digitale Additive Produktion",
+            "Lehrstuhl für Elektronische Bauelemente",
+            "Lehrstuhl für Energieeffizientes Bauen",
+            "Lehrstuhl für Energiesystemökonomik",
+            "Lehrstuhl für Gebäude- und Raumklimatechnik",
+            "Lehrstuhl für Geologie, Geochemie und Lagerstätten des Erdöls und der Kohle",
+            "Lehrstuhl für Heterogene Katalyse und Technische Chemie",
+            "Lehrstuhl für Heterogene Katalyse und Technische Chemie",
+            "Lehrstuhl für Heterogene Katalyse und Technische Chemie",
+            "Lehrstuhl für Hochdruck-Gasdynamik",
+            "Lehrstuhl für Individualisierte Bauproduktion",
+            "Lehrstuhl für Informatik 1 (Algorithmen und Komplexität)",
+            "Lehrstuhl für Informatik 2 (Softwaremodellierung und Verifikation)",
+            "Lehrstuhl für Informatik 3 (Software Engineering)",
+            "Lehrstuhl für Informatik 4 (Kommunikation und verteilte Systeme)",
+            "Lehrstuhl für Informatik 5 (Informationssysteme und Datenbanken)",
+            "Lehrstuhl für Informatik 6 (Maschinelles Lernen)",
+            "Lehrstuhl für Informatik 7 (Logik und Theorie diskreter Systeme)",
+            "Lehrstuhl für Informatik 8 (Computergraphik und Multimedia)",
+            "Lehrstuhl für Informatik 11 (Embedded Software)",
+            "Lehrstuhl für Informatik 12 (Hochleistungsrechnen)",
+            "Lehrstuhl für Informatik 13 (Computer Vision)",
+            "Lehrstuhl für Informatik 14 (Methodik der künstlichen Intelligenz)",
+            "Lehrstuhl für Informations- und Automatisierungssysteme für die Prozess- und Werkstofftechnik",
+            "Lehrstuhl für Informationsmanagement im Maschinenbau",
+            "Lehrstuhl für Integrierte Photonik",
+            "Lehrstuhl für Integrierte Systeme der Signalverarbeitung",
+            "Lehrstuhl für Integrierte digitale Systeme und Schaltungsentwurf",
+            "Lehrstuhl für Kinder- und Jugendpsychiatrie und -psychotherapie",
+            "Lehrstuhl für Kunststoffverarbeitung",
+            "Lehrstuhl für Mathematics for Uncertainty Quantification",
+            "Lehrstuhl für Medizinische Informationstechnik",
+            "Lehrstuhl für Medizintechnik",
+            "Lehrstuhl für Methodik und Theorie computerbasierter Geistes- und Sozialwissenschaften",
+            "Lehrstuhl für Navigation (DLR)",
+            "Lehrstuhl für Operations Management",
+            "Lehrstuhl für Operations Research",
+            "Lehrstuhl für Process and Data Science",
+            "Lehrstuhl für Production Engineering of E-Mobility Components",
+            "Lehrstuhl für Reaktorsicherheit und -technik",
+            "Lehrstuhl für Software für Systeme auf Silizium",
+            "Lehrstuhl für Solare Komponenten (DLR)",
+            "Lehrstuhl für Technische Thermodynamik",
+            "Lehrstuhl für Theoretische Biophysik",
+            "Lehrstuhl für Thermodynamik mobiler Energiewandlungssysteme",
+            "Lehrstuhl für Tragkonstruktionen",
+            "Lehrstuhl für Verteilte Signalverarbeitung",
+            "Lehrstuhl für Werkstoffchemie",
+            "Lehrstuhl für Werkstoffmechanik",
+            "Lehrstuhl für Wärme- und Stoffübertragung",
+            "Lehrstuhl für computergestützte Analyse technischer Systeme (CATS)",
+            "Manufacturing Technology Institute",
+            "Neurologische Klinik",
+            "Physico-Chemical Fundamentals of Combustion",
+            "Sonnenwagen Aachen e.V.",
+            "Stoßwellenlabor",
+            "Student",
+            "Verkehrswissenschaftliches Institut",
+            "Werkzeugmaschinenlabor"
+        ]
+    },
+    {
+        "name": "Rheinisch-Westfälische Technische Hochschule Aachen",
+        "location": {
+            "street": "Templergraben 55",
+            "postal_code": "52062",
+            "city": "Aachen",
+            "state": "RP",
+            "country": "DE"
+        },
+        "institutions": [
+            "Lehrstuhl für Elektronische Bauelemente",
+            "RWTH Aachen University"
+        ]
+    },
+    {
+        "name": "Leibniz Institute",
+        "location": {
+            "street": "Stilleweg 2",
+            "postal_code": "30655",
+            "city": "Hanover",
+            "state": "NI",
+            "country": "DE"
+        },
+        "institutions": [
+            "Leibniz Institute for Applied Geophysics"
+        ]
+    },
+    {
+        "name": "Universität Kiel",
+        "location": {
+            "street": "Christian-Albrechts Platz",
+            "postal_code": "24118",
+            "city": "Kiel",
+            "state": "SH",
+            "country": "DE"
+        },
+        "institutions": [
+            "Mathematisch-Naturwissenschaftliche Fakultät",
+            "Institut für Geowissenschaften, Angewandte Geophysik",
+            "Institut für Physiologie",
+            "Institut für Theoretische Physik und Astrophysik",
+            "Leibniz-Institut für Meereswissenschaften Kiel, FB1 Ozeanzirkulation und Klimadynamik",
+            "Technische Fakultät"
+        ]
+    },
+    {
+        "name": "Max-Planck Gesellschaft",
+        "location": {
+            "street": "Callinstraße 38",
+            "postal_code": "30167",
+            "city": "Hannover",
+            "state": "NI",
+            "country": "DE"
+        },
+        "institutions": [
+            "Max-Planck-Institut für Gravitationsphysik",
+            "Max-Planck-Institut für Multidisziplinäre Naturwissenschaften (Faßberg-Campus)",
+            "Fritz-Haber-Institut",
+            "Max-Planck-Institut für Astronomie",
+            "Max-Planck-Institut für Biophysik",
+            "Max-Planck-Institut für Chemie",
+            "Max-Planck-Institut für Chemie (Otto-Hahn-Institut)",
+            "Max-Planck-Institut für Dynamik und Selbstorganisation",
+            "Max-Planck-Institut für Eisenforschung GmbH",
+            "Max-Planck-Institut für Festkörperforschung",
+            "Max-Planck-Institut für Meteorologie",
+            "Max-Planck-Institut für Multidisziplinäre Naturwissenschaften",
+            "Max-Planck-Institut für Pflanzenzüchtungsforschung",
+            "Max-Planck-Institut für Physik komplexer Systeme",
+            "Max-Planck-Institut für Polymerforschung",
+            "Max-Planck-Institut für Sonnensystemforschung",
+            "Max-Planck-Institut für Struktur und Dynamik der Materie",
+            "Max-Planck-Institut für biologische Kybernetik",
+            "Max-Planck-Institut für biophysikalische Chemie",
+            "Max-Planck-Institut für chemische Physik fester Stoffe",
+            "Max-Planck-Institut für molekulare Zellbiologie und Genetik",
+            "Max Planck Institut für Intelligente Systeme"
+        ]
+    },
+    {
+        "name": "Max Planck Gesellschaft",
+        "location": {
+            "street": "Hans-Kopfermann-Str. 1",
+            "postal_code": "85748",
+            "city": "Garching",
+            "state": "BY",
+            "country": "DE"
+        },
+        "institutions": [
+            "Max-Planck-Institut für Quantenoptik",
+            "Max-Planck-Institut für Astrophysik",
+            "Max-Planck-Institut für Gravitationsphysik (Albert-Einstein-Institut)",
+            "Max-Planck-Institut für Physik",
+            "Max-Planck-Institut für Plasmaphysik",
+            "Max-Planck-Institut für die Physik des Lichts",
+            "Max-Planck-Institut für extraterrestrische Physik"
+        ]
+    },
+    {
+        "name": "Deutsches Elektronen-Synchrotron DESY",
+        "location": {
+            "street": "Notkestr. 85",
+            "postal_code": "22607",
+            "city": "Hamburg",
+            "state": "HH",
+            "country": "DE"
+        },
+        "institutions": [
+            "Photon Science",
+            "Accelerator Division",
+            "Center for Free-Electron Laser Science",
+            "NIC Research Group Computational Elementary Particle Physics",
+            "Teilchenphysik",
+            "ZPPT Zeuthen Teilchenphysiktheorie",
+            "Zeuthen Particle Physics Theory (ZPPT)"
+        ]
+    },
+    {
+        "name": "Universität Hildesheim",
+        "location": {
+            "street": "Marienburgerplatz 22",
+            "postal_code": "31141",
+            "city": "Hildesheim",
+            "state": "NI",
+            "country": "DE"
+        },
+        "institutions": [
+            "Universität Hildesheim",
+            "Institut für Informatik"
+        ]
+    },
+    {
+        "name": "Universität Freiburg",
+        "location": {
+            "street": "Georges-Köhler-Allee 105",
+            "postal_code": "79110",
+            "city": "Freiburg",
+            "state": "BW",
+            "country": "DE"
+        },
+        "institutions": [
+            "livMatS (Cluster of Excellence)",
+            "Bernstein Center Freiburg",
+            "Bernstein Center Freiburg",
+            "Department of Computer Science",
+            "Department of Computer Science",
+            "Department of Microsystems Engineering (IMTEK)",
+            "Institute of Physics",
+            "Mathematisches Institut, Angewandte Mathematik"
+        ]
+    },
+    {
+        "name": "Universität Bonn",
+        "location": {
+            "street": "Venusberg-Campus 1",
+            "postal_code": "53127",
+            "city": "Bonn",
+            "state": "NW",
+            "country": "DE"
+        },
+        "institutions": [
+            "AG Applied Mathematical Physiology, Klinik für Anästhesiologie und Operative Intensivmedizin",
+            "Argelander-Institut für Astronomie",
+            "Faculty of Medicine",
+            "Hausdorff Center for Mathematics - HCM",
+            "Helmholtz-Institut für Strahlen- und Kernphysik",
+            "High Performance Computing & Analytics Lab",
+            "Insitute for Macroeconomics and Econometrics",
+            "Institute of Finance and Statistics",
+            "Institut für Geodäsie und Geoinformation",
+            "Institut für Geowissenschaften",
+            "Institut für Geowissenschaften und Meteorologie",
+            "Institut für Informatik",
+            "Institut für Numerische Simulation",
+            "Mulliken Centre for Theoretical Chemistry",
+            "PhenoRob - Robotik und Phänotypisierung für Nachhaltige Nutzpflanzenproduktion"
+        ]
+    },
+    {
+        "name": "Universität Oldenburg",
+        "location": {
+            "street": "Carl-von-Ossiertzky Str.9-11",
+            "postal_code": "26129",
+            "city": "Oldenburg",
+            "state": "NI",
+            "country": "DE"
+        },
+        "institutions": [
+            "AG Energiemeteorologie",
+            "Dept. of Medical Physics and Acoustics",
+            "ICBM - Institut für Chemie und Biologie des Meeres",
+            "Institut für Chemie",
+            "Institut für Physik"
+        ]
+    },
+    {
+        "name": "Sächsische Landesbibliothek – Staats- und Universitätsbibliothek Dresden (SLUB)",
+        "location": {
+            "street": "Zellescher Weg 18",
+            "postal_code": "01054",
+            "city": "Dresden",
+            "state": "SN",
+            "country": "DE"
+        },
+        "institutions": [
+            "Abteilung 2 – Informationstechnologie"
+        ]
+    },
+    {
+        "name": "Deutsches Klimarechenzentrum",
+        "location": {
+            "street": "Bundesstraße 45 a",
+            "postal_code": "20146",
+            "city": "Hamburg",
+            "state": "HH",
+            "country": "DE"
+        },
+        "institutions": [
+            "Abteilung Anwendungen",
+            "Geschäftsführung"
+        ]
+    },
+    {
+        "name": "Universität Göttingen",
+        "location": {
+            "street": "Albrecht-Thaer-Weg 3",
+            "postal_code": "37075",
+            "city": "Göttingen",
+            "state": "NI",
+            "country": "DE"
+        },
+        "institutions": [
+            "Abteilung Tierzucht und Haustiergenetik",
+            "Abteilung für Forstgenetik und Forstpflanzenzüchtung",
+            "Campus-Institut Data Science",
+            "GZMB, Johann-Friedrich-Blumenbach-Institute of Zoology and Anthropology",
+            "GZMB, Johann-Friedrich-Blumenbach-Institute of Zoology and Anthropology",
+            "Georg-Elias-Müller-Institut für Psychologie",
+            "Geowissenschaftliches Zentrum Göttingen (GZG)",
+            "Göttingen Campus Institute for Dynamics of Biological Networks",
+            "Göttingen Campus Institut für Dynamik biologischer Netzwerke",
+            "II. Physikalisches Institut",
+            "Institute for Neuro- and Sensory Physiology",
+            "Institut für Astrophysik",
+            "Institut für Astrophysik und Geophysik",
+            "Institut für Digital Humanities",
+            "Institut für Informatik",
+            "Institut für Medizinische Informatik",
+            "Institut für Neuropathologie",
+            "Institut für Theoretische Physik",
+            "Institut für numerische und angewandte Mathematik",
+            "Johann-Friedrich-Blumenbach-Institute of Zoology and Anthropology",
+            "Klinik für Neurologie",
+            "Niedersächsische Staats- und Universitätsbibliothek Göttingen",
+            "Professur für Statistik",
+            "Staats- und Universitätsbibiothek Göttingen"
+        ]
+    },
+    {
+        "name": "Forstliche Versuchs- und Forschungsanstalt Baden-Württemberg",
+        "location": {
+            "street": "Wonnhaldestraße 4",
+            "postal_code": "79100",
+            "city": "Freiburg",
+            "state": "BW",
+            "country": "DE"
+        },
+        "institutions": [
+            "Abteilung Waldschutz"
+        ]
+    },
+    {
+        "name": "Deutscher Wetterdienst",
+        "location": {
+            "street": "Frankfurter Straße 135",
+            "postal_code": "63067",
+            "city": "Offenbach am Main",
+            "state": "HE",
+            "country": "DE"
+        },
+        "institutions": [
+            "Abteilung für Meteorologische Analyse und Modellierung (FE1)",
+            "DWD"
+        ]
+    },
+    {
+        "name": "Helmholtz-Zentrum für Polar- und Meeresforschung",
+        "location": {
+            "street": "Am Handelshafen 12",
+            "postal_code": "27570",
+            "city": "Bremerhaven",
+            "state": "HB",
+            "country": "DE"
+        },
+        "institutions": [
+            "Alfred-Wegener-Institut",
+            "Alfred-Wegener-Institut, Physik der Atmosphäre"
+        ]
+    },
+    {
+        "name": "Philipps-Universität Marburg",
+        "location": {
+            "street": "Hans-Meerwein-Straße 4",
+            "postal_code": "35032",
+            "city": "Marburg",
+            "state": "HE",
+            "country": "DE"
+        },
+        "institutions": [
+            "Anorganische Chemie",
+            "Department of Physics and Material Sciences Center, Theoretische Halbleiterphysik",
+            "Fachbereich Chemie (Fb 15)",
+            "Komplexe Systeme",
+            "Psychologie  (FB04)",
+            "Theoretische Chemie",
+            "Verteilte Systeme"
+        ]
+    },
+    {
+        "name": "VDEh-Betriebsforschungsinstitut GmbH",
+        "location": {
+            "street": "Sohnstr. 65",
+            "postal_code": "40237",
+            "city": "Düsseldorf",
+            "state": "NW",
+            "country": "DE"
+        },
+        "institutions": [
+            "BFI"
+        ]
+    },
+    {
+        "name": "Max-Delbrück-Centrum für Molekulare",
+        "location": {
+            "street": "Hannoversche Str. 28",
+            "postal_code": "10115",
+            "city": "Berlin",
+            "state": "BE",
+            "country": "DE"
+        },
+        "institutions": [
+            "Biomedical Image Analysis / Integrative Imaging Data Sciences",
+            "Image Data Analysis"
+        ]
+    },
+    {
+        "name": "Leibniz Institute of Plant Biochemistry",
+        "location": {
+            "street": "Weinberg 3",
+            "postal_code": "06120",
+            "city": "Halle (Saale)",
+            "state": "ST",
+            "country": "DE"
+        },
+        "institutions": [
+            "Bioorganic Chemistry"
+        ]
+    },
+    {
+        "name": "Technische Universität Dresden",
+        "location": {
+            "street": "Tatzberg 47/49",
+            "postal_code": "01307",
+            "city": "Dresden",
+            "state": "SN",
+            "country": "DE"
+        },
+        "institutions": [
+            "Biotechnology Center (BIOTEC)",
+            "Center for Advancing Electronics Dresden",
+            "Center for Molecular Bioengineering — B CUBE",
+            "Center for Open Digital Innovation and Participation",
+            "Central Radionuclide Laboratory",
+            "Fakultät Chemie und Lebensmittelchemie, Professur für Anorganische Chemie II",
+            "Fakultät Chemie und Lebensmittelchemie, Professur für Physikalische Organische Chemie",
+            "Fakultät Chemie und Lebensmittelchemie, Professur für Theoretische Chemie",
+            "Geodätisches Institut",
+            "Institute for Applied Physics",
+            "Institute for Semiconductors and Microsystems",
+            "Institute for urban and industrial water management",
+            "Institute of Artificial Intelligence",
+            "Institute of Geography",
+            "Institute of Hydrology and Meteorology",
+            "Institute of Hydrology and Meteorology",
+            "Institute of Machine Elements and Machine Design",
+            "Institute of Software and Multimedia Technology",
+            "Institute of Solid Mechanics",
+            "Institute of Textile Machinery and High Performance Material Technology (ITM)",
+            "Institut für Akustik und Sprachkommunikati­on",
+            "Institut für Biomedizini­sche Technik",
+            "Institut für Energietechnik",
+            "Institut für Fertigungstechnik",
+            "Institut für Festkörper- und Materialphysik",
+            "Institut für Germanistik und Medienkulturen",
+            "Institut für Grundlagen der Elektrotechnik und Elektronik",
+            "Institut für Kartographie",
+            "Institut für Kartographie",
+            "Institut für Kern- und Teilchenphysik (IKTP)",
+            "Institut für Klinische Chemie und Laboratoriumsmedizin",
+            "Institut für Klinische Psychologie und Psychotherapie",
+            "Institut für Leichtbau und Kunststofftechnik",
+            "Institut für Luft- und Raumfahrttechnik",
+            "Institut für Maschinenelemente und Maschinenkonstruktion",
+            "Institut für Massivbau",
+            "Institut für Mechatronischen Maschinenbau",
+            "Institut für Medizinische Informatik und Biometrie",
+            "Institut für Nachrichtentechnik",
+            "Institut für Nachrichtentechnik",
+            "Institut für Nachrichtentechnik",
+            "Institut für Nachrichtentechnik",
+            "Institut für Naturstofftechnik",
+            "Institut für Numerische Mathematik",
+            "Institut für Physiologie, Medizinische Fakultät Carl Gustav Carus",
+            "Institut für Planetare Geodäsie",
+            "Institut für Siedlungs- und Industriewasserwirtschaft",
+            "Institut für Soziologie",
+            "Institut für Stahl- und Holzbau",
+            "Institut für Statik und Dynamik der Tragwerke",
+            "Institut für Strömungsmechanik",
+            "Institut für Systemarchitektur",
+            "Institut für Theoretische Informatik",
+            "Institut für Theoretische Physik",
+            "Institut für Theoretische Physik",
+            "Institut für Verfahrenstechnik und Umwelttechnik",
+            "Institut für Wasserbau und Technische Hydromechanik",
+            "Institut für Werkstoffwissenschaft",
+            "Institut für Wirtschaft und Verkehr",
+            "Institut für Wissenschaftliches Rechnen",
+            "International Institute Zittau (IHI)",
+            "Learning, Adaptive Systems, and Robotic Lab",
+            "Lohrmann Observatory",
+            "Max Planck Institute of Molecular Cell Biology and Genetics (MPI-CBG)",
+            "Medizinische Fakultät Carl Gustav Carus",
+            "Physics of Life",
+            "Physikalische Chemie und Elektrochemie",
+            "Professur für BWL, insb. Finanzwirtschaft und Finanztechnologie",
+            "Professur für BWL, insbes.  Finanzwirtschaft und Finanztechnologie",
+            "Professur für Fahrzeugmechatronik",
+            "Professur für Geoinformatik",
+            "Professur für Kraftfahrzeugtech­nik",
+            "Professur für Okonometrie und Statistik",
+            "Technische Informatik",
+            "Universitätsklinikum Carl Gustav Carus",
+            "Zentrum für Hochleistungsrechnen",
+            "Zentrum für Informationsdienste und Hochleistungsrechnen"
+        ]
+    },
+    {
+        "name": "Universität Bremen",
+        "location": {
+            "street": "Am Fallturm 1",
+            "postal_code": "28359",
+            "city": "Bremen",
+            "state": "HB",
+            "country": "DE"
+        },
+        "institutions": [
+            "Bremen Center for Computational Materials Science",
+            "Fachbereich 02: Biologie/ Chemie",
+            "Fachbereich 04: Produktionstechnik -Maschinenbau & Verfahrenstechnik- (FB 04)",
+            "Fachbereich 04: Produktionstechnik -Maschinenbau & Verfahrenstechnik- (FB 04)",
+            "Fachbereich 05: Geowissenschaften",
+            "Institute of Environmental Physics",
+            "Institut für Physikalische und Theoretische Chemie, Universität Bremen",
+            "Zentrum für Marine Umweltwissenschaften (MARUM)",
+            "Zentrum für angewandte Raumfahrttechnologie und Mikrogravitation (ZARM)"
+        ]
+    },
+    {
+        "name": "HZDR in Dresden",
+        "location": {
+            "street": "Conrad-Schiedt-Straße 20",
+            "postal_code": "D-02826",
+            "city": "Gorlitz",
+            "state": "BB",
+            "country": "DE"
+        },
+        "institutions": [
+            "Center for Advanced Systems Understanding (CASUS)"
+        ]
+    },
+    {
+        "name": "Universität Tübingen",
+        "location": {
+            "street": "Hölderlinstr. 12",
+            "postal_code": "72074",
+            "city": "Tübingen",
+            "state": "BW",
+            "country": "DE"
+        },
+        "institutions": [
+            " Center for Applied Geoscience (ZAG)  , Hydrogeochemistry / Hydrogeothermics",
+            "Fachbereich Geowissenschaften, Geologie und Geodynamik",
+            "Geo- und Umweltforschungszentrum (GUZ)",
+            "Institute for Astronomy and Astrophysics, Computational Physics",
+            "Institut für Physikalische und Theoretische Chemie (IPTC)",
+            "Lehrstuhl für Computergrafik",
+            "Zentrum für Angewandte Geowissenschaften (ZAG)",
+            "Zentrum für Datenverarbeitung"
+        ]
+    },
+    {
+        "name": "Universität Würzburg",
+        "location": {
+            "street": "Am Hubland",
+            "postal_code": "97074",
+            "city": "Würzburg",
+            "state": "BY",
+            "country": "DE"
+        },
+        "institutions": [
+            "Center for Artificial Intelligence and Data Science (CAIDAS)",
+            "Center for Computational and Theoretical Biology",
+            "Institute for Theoretical Physics and Astrophysics, Theoretische Physik IV",
+            "Institute of Geography and Geology",
+            "Institut für Informatik",
+            "Institut für Pharmazie und Lebensmittelchemie",
+            "Institut für Theoretische Physik und Astrophysik, Theoretische Physik I",
+            "Institut für Theoretische Physik und Astrophysik, Theoretische Physik I",
+            "Lehrstuhl für Englische Sprachwissenschaft",
+            "Lehrstuhl für Theoretische Physik I, Theoretische Festkörperphysik",
+            "Lehrstuhls für Computerphilologie und Neuere Deutsche Literaturgeschichte"
+        ]
+    },
+    {
+        "name": "Saarland Universtiy",
+        "location": {
+            "street": "Campus E2.1",
+            "postal_code": "66041",
+            "city": "Saarbruecken",
+            "state": "SL",
+            "country": "DE"
+        },
+        "institutions": [
+            "Center for Bioinformatics",
+            "Numerische Mathematik",
+            "Stabstelle Digitalisierung und Nachhaltigkeit",
+            "Theoretische Physik"
+        ]
+    },
+    {
+        "name": "Universität Leipzig",
+        "location": {
+            "street": "Humboldtstraße 25",
+            "postal_code": "04105",
+            "city": "Leipzig",
+            "state": "SN",
+            "country": "DE"
+        },
+        "institutions": [
+            "Center for Scalable Data Analytics and Artificial Intelligence ScaDS.AI",
+            "Department of Remote Sensing",
+            "Felix-Bloch-Institut für Festkörperphysik",
+            "Institut für Informatik",
+            "Institut für Medizinische Physik und Biophysik",
+            "Institut für Medizinische Physik und Biophysik",
+            "Institut für Wirkstoffentwicklung",
+            "Institut für Wirkstoffentwicklung",
+            "Wilhelm-Ostwald-Institut für Physikalische und Theoretische Chemie"
+        ]
+    },
+    {
+        "name": "Universität des Saarlandes",
+        "location": {
+            "street": "Canpus C7.4, Room 3.19",
+            "postal_code": "66123",
+            "city": "Saarbruecken",
+            "state": "SL",
+            "country": "DE"
+        },
+        "institutions": [
+            "Chair for Language, Computation and Cognition",
+            "Naturwissenschaftlich-Technische Fakultät"
+        ]
+    },
+    {
+        "name": "Universität Erlangen-Nürnberg",
+        "location": {
+            "street": "Staudtstrasse 7",
+            "postal_code": "91058",
+            "city": "Erlangen",
+            "state": "BY",
+            "country": "DE"
+        },
+        "institutions": [
+            "Chair for Theoretical Physics V",
+            "Chair of Autonomous Systems and Mechatronics",
+            "Chair of Big Data Linguistics",
+            "Chair of Technical Information Systems",
+            "Department Artificial Intelligence in Biomedical Engineering",
+            "Department of Biology, Biochemistry",
+            "Department of Biology, Computational Biology",
+            "Department of Chemical and Biological Engineering, Multiscale Simulation",
+            "Department of Chemistry and Pharmacy, Computer Chemistry Center",
+            "Department of Chemistry and Pharmacy, Pharmaceutical Chemistry",
+            "Department of Chemistry and Pharmacy, Theoretical Chemistry",
+            "Department of English, American and Romance Studies",
+            "Department of Mathematics, Chair of Applied Mathematics",
+            "Department of Physics, Institut für Theoretische Physik",
+            "Dr. Karl Remeis Sternwarte, Astronomical Institute",
+            "Erlangen Centre for Astroparticle Physics",
+            "Erlangen National High Performance Computing Center (NHR@FAU)",
+            "Erlangen Regional Computing Center",
+            "Faculty of Medicine, Institute of Biochemistry",
+            "Faculty of Medicine, Medical Department 1",
+            "Institute of Advanced Optical Technologies – Thermophysical Properties (AOT-TP)",
+            "Institute of Applied Mechanics",
+            "Institute of Fluid Mechanics (LSTM)",
+            "Institut for Digital Communications",
+            "Institut für Anatomie",
+            "International Audio Laboratories Erlangen",
+            "Lehrstuhl für Digital Reality (Informatik 15)",
+            "Lehrstuhl für Fertigungsautomatisierung und Produktionssystematik",
+            "Lehrstuhl für Informatik 1 (IT-Sicherheitsinfrastrukturen)",
+            "Lehrstuhl für Informatik 4 (Verteilte Systeme und Betriebssysteme)",
+            "Lehrstuhl für Informatik 5 (Mustererkennung)",
+            "Lehrstuhl für Informatik 9 (Graphische Datenverarbeitung)",
+            "Lehrstuhl für Informatik 10 (Systemsimulation)",
+            "Lehrstuhl für Laserphysik",
+            "Professur für Bioinformatik (Prof. Dr. Sticht)"
+        ]
+    },
+    {
+        "name": "Technische Universität Berlin",
+        "location": {
+            "street": "Marchstr. 23",
+            "postal_code": "10587",
+            "city": "Berlin",
+            "state": "BE",
+            "country": "DE"
+        },
+        "institutions": [
+            "Chair of Chemical and Process Engineering",
+            "Chair of Machine Learning and Security",
+            "Copmuter Vision & Remote Sensing",
+            "Faculty II Mathematics and Natural Sciences",
+            "Fakultät IV - Elektrotechnik und Informatik",
+            "Hydrogeologie",
+            "Institute for Biotechnology",
+            "Institute for Ecology",
+            "Institute für Bauingenieurwesem, Fachgebiet für Massivbau",
+            "Institute of Software Engineering and Theoretical Computer Science - Machine Learning",
+            "Institut für Bauingenieurwesen, Fachgebiet für Wasserwirtschaft und Hydrosystemmodellierung",
+            "Institut für Chemie",
+            "Institut für Chemie",
+            "Institut für Luft- und Raumfahrt, Aerodynamik",
+            "Institut für Prozess- und Verfahrenstechnik, Thermodynamik und Thermische Verfahrenstechnik",
+            "Institut für Strömungsmechanik und Technische Akustik, Data Analysis and Modeling of Turbulent Flows",
+            "Institut für Strömungsmechanik und Technische Akustik, Dynamik instabiler Strömungen",
+            "Institut für Strömungsmechanik und Technische Akustik, Experimentelle Strömungsmechanik",
+            "Institut für Strömungsmechanik und Technische Akustik, Fluidsystemdynamik",
+            "Institut für Strömungsmechanik und Technische Akustik, Numerische Fluiddynamik",
+            "Institut für Technische Informatik und Mikroelektronik, Architektur eingebetteter Systeme",
+            "Institut für Technischen Umweltschutz",
+            "Zentrum für Astronomie und Astrophysik"
+        ]
+    },
+    {
+        "name": "Otto Beisheim School of Management",
+        "location": {
+            "street": "Burgplatz 2",
+            "postal_code": "56179",
+            "city": "Vallendar",
+            "state": "RP",
+            "country": "DE"
+        },
+        "institutions": [
+            "Chair of Econometrics and Statistics"
+        ]
+    },
+    {
+        "name": "Universitätsmedizin Berlin",
+        "location": {
+            "street": "Charitéplatz 1",
+            "postal_code": "10117",
+            "city": "Berlin",
+            "state": "BE",
+            "country": "DE"
+        },
+        "institutions": [
+            "Charité",
+            "Julius Wolff Institute"
+        ]
+    },
+    {
+        "name": "FH Münster",
+        "location": {
+            "street": "Stegerwaldstr. 39",
+            "postal_code": "48565",
+            "city": "Steinfurt",
+            "state": "NW",
+            "country": "DE"
+        },
+        "institutions": [
+            "Chemical Engineering"
+        ]
+    },
+    {
+        "name": "Helmholtz Zentrum Geesthacht",
+        "location": {
+            "street": "Fischertwiete 1",
+            "postal_code": "20095",
+            "city": "Hamburg",
+            "state": "HH",
+            "country": "DE"
+        },
+        "institutions": [
+            "Climate Service Center Germany (GERICS)"
+        ]
+    },
+    {
+        "name": "Peace Research Institute Frankfurt (PRIF)",
+        "location": {
+            "street": "Baseler Str. 27-31",
+            "postal_code": "60329",
+            "city": "Frankfurt am Main",
+            "state": "HE",
+            "country": "DE"
+        },
+        "institutions": [
+            "Cluster for Natural and Technical Science Arms Control Research (CNTR)",
+            "Peace Research Institute Frankfurt (PRIF)"
+        ]
+    },
+    {
+        "name": "Universität zu Köln",
+        "location": {
+            "street": "Pohligstraße 1",
+            "postal_code": "50969",
+            "city": "Cologne",
+            "state": "NW",
+            "country": "DE"
+        },
+        "institutions": [
+            "Cologne Institute for Information Systems",
+            "Department Mathematik",
+            "Department of Psychiatry",
+            "I. Physikalisches Institut",
+            "IT Center University of Cologne",
+            "Institut für Geologie und Mineralogie",
+            "Institut für Geophysik und Meteorologie",
+            "Regionales Rechenzentrum",
+            "Regionales rechenzentrum",
+            "Regionales rechenzentrum"
+        ]
+    },
+    {
+        "name": "Heinrich-Heine-Universität Düsseldorf",
+        "location": {
+            "street": "Universitätsstr. 1",
+            "postal_code": "40225",
+            "city": "Düsseldorf",
+            "state": "NW",
+            "country": "DE"
+        },
+        "institutions": [
+            "Computational Biochemistry Group",
+            "Institute of Ship Technology, Ocean Engineering and Transport Systems",
+            "Institut für Pharmazeutische und Medizinische Chemie",
+            "Mathematische Modellierung biologischer Systeme",
+            "Quantitative Genetics & Genomics of Plants"
+        ]
+    },
+    {
+        "name": "Heidelberg Institute for Theoretical Studies",
+        "location": {
+            "street": "Schloss-Wolfsbrunnenweg 35",
+            "postal_code": "69118",
+            "city": "Heidelberg",
+            "state": "BW",
+            "country": "DE"
+        },
+        "institutions": [
+            "Computational Molecular Evolution",
+            "Molecular Biomechanics",
+            "Molecular and Cellular Modeling",
+            "Physics of Stellar Objects"
+        ]
+    },
+    {
+        "name": "Ludwig Maximilians Universität München",
+        "location": {
+            "street": "Akademiestr. 7",
+            "postal_code": "80799",
+            "city": "München",
+            "state": "BY",
+            "country": "DE"
+        },
+        "institutions": [
+            "Computer Vision and Learning Group",
+            "Department Chemie",
+            "Department Pharmazie",
+            "Department für Geo- und Umweltwissenschaften",
+            "Department für Geographie",
+            "Department für Psychologie",
+            "Deutsches Schwindel- und Gleichgewichtszentrum",
+            "Fakultät für Biologie, Human Biology & BioImaging",
+            "Fakultät für Mathematik, Informatik und Statistik, Institut für Informatik",
+            "Fakultät für Mathematik, Informatik und Statistik, Mathematisches Institut",
+            "Fakultät für Physik, Astronomie und Astrophysik - Theoretische und Numerische Astrophysik",
+            "Fakultät für Physik, Experimentalphysik - BioMolekulare Optik",
+            "Fakultät für Physik, Experimentalphysik - Elementarteilchenphysik",
+            "Fakultät für Physik, Experimentalphysik - Laserphysik",
+            "Fakultät für Physik, Experimentalphysik - Medizinische Physik",
+            "Fakultät für Physik, Meteorologisches Institut",
+            "Fakultät für Physik, Theoretische Physik - Festkörperphysik",
+            "Fakultät für Physik, Theoretische Physik - Nanophysik",
+            "Fakultät für Physik, Theoretische Physik - Teilchenphysik",
+            "Fakultät für Sprach- und Literaturwissenschaften",
+            "Gene Center Munich",
+            "Institut für Statistik",
+            "Klinik und Poliklinik für Radiologie",
+            "LMU Klinkum",
+            "Medizinische Fakultät, Klinik für Psychiatrie und Psychotherapie",
+            "Medizinische Fakultät, Walther-Straub-Institut für Pharmakologie und Toxikologie",
+            "Tierärztliche Fakultät, Institut für Paläoanatomie und Geschichte der Tiermedizin"
+        ]
+    },
+    {
+        "name": "Technische Universität Nürnberg",
+        "location": {
+            "street": "Ulmenstraße 52i",
+            "postal_code": "90443",
+            "city": "Nürnberg",
+            "state": "BY",
+            "country": "DE"
+        },
+        "institutions": [
+            "Computer Vision and Machine Perception Lab",
+            "Machine Learning Lab"
+        ]
+    },
+    {
+        "name": "Universität Trier",
+        "location": {
+            "street": "Universitätsring 15",
+            "postal_code": "54296",
+            "city": "Trier",
+            "state": "RP",
+            "country": "DE"
+        },
+        "institutions": [
+            "Computerlinguistik & Digital Humanities"
+        ]
+    },
+    {
+        "name": "Universität Mainz",
+        "location": {
+            "street": "Hanns Dieter Hüsch Weg 15",
+            "postal_code": "55128",
+            "city": "Mainz",
+            "state": "RP",
+            "country": "DE"
+        },
+        "institutions": [
+            "Core Facilities Biologie",
+            "Departmemt Chemie",
+            "Helmholtz-Institut Mainz",
+            "Institute for Organismic and Molecular Evolution",
+            "Institute for Quantitative and Computational Biosciences",
+            "Institute of Developmental Biology and Neurobiology",
+            "Institute of Molecular Physiology",
+            "Institut für Informatik",
+            "Institut für Kernphysik",
+            "Institut für Mathematik",
+            "Institut für Physik",
+            "Institut für Physik der Atmosphäre",
+            "Psychologisches Institut",
+            "Zentrum für Datenverarbeitung"
+        ]
+    },
+    {
+        "name": "Leibniz-Gemeinschaft",
+        "location": {
+            "street": "Forckenbeckstraße 50",
+            "postal_code": "52074",
+            "city": "Aachen",
+            "state": "NW",
+            "country": "DE"
+        },
+        "institutions": [
+            "DWI - Leibniz-Institut für Interaktive Materialien"
+        ]
+    },
+    {
+        "name": "Hertie School",
+        "location": {
+            "street": "Friedrichstr. 180",
+            "postal_code": "10117",
+            "city": "Berlin",
+            "state": "BE",
+            "country": "DE"
+        },
+        "institutions": [
+            "Data Science Lab"
+        ]
+    },
+    {
+        "name": "ZB MED - Informationszentrum Lebenswissenschaften",
+        "location": {
+            "street": "Gleueler Strasse 60",
+            "postal_code": "50931",
+            "city": "Koeln",
+            "state": "NW",
+            "country": "DE"
+        },
+        "institutions": [
+            "Data Science and Services"
+        ]
+    },
+    {
+        "name": "Deutsches Forschungszentrum für Künstliche Intelligenz",
+        "location": {
+            "street": "Trippstadter Straße 122",
+            "postal_code": "67663",
+            "city": "Kaiserslautern",
+            "state": "RP",
+            "country": "DE"
+        },
+        "institutions": [
+            "Data Science and its Applications"
+        ]
+    },
+    {
+        "name": "Universität Mannheim",
+        "location": {
+            "street": "B 6, 26",
+            "postal_code": "68159",
+            "city": "Mannheim",
+            "state": "BW",
+            "country": "DE"
+        },
+        "institutions": [
+            "Data and Web Science Group"
+        ]
+    },
+    {
+        "name": "Helmholtz Centre for Environmental Research - UFZ",
+        "location": {
+            "street": "Permoserstraße 15",
+            "postal_code": "04318",
+            "city": "Leipzig",
+            "state": "SN",
+            "country": "DE"
+        },
+        "institutions": [
+            "Department Computational Hydrosystems",
+            "Department of Computational Landscape Ecology",
+            "Department of Environmental Informatics"
+        ]
+    },
+    {
+        "name": "Universität Siegen",
+        "location": {
+            "street": "Paul-Bonatz-Str. 9-11",
+            "postal_code": "57068",
+            "city": "Siegen",
+            "state": "NW",
+            "country": "DE"
+        },
+        "institutions": [
+            "Department Maschinenbau, Festkörpermechanik",
+            "Department Maschinenbau, Institut für Mechanik",
+            "Department Maschinenbau, Simulationstechnik und Wissenschaftliches Rechnen",
+            "Department Maschinenbau, Strömungsmechanik",
+            "Department Physik, Experimentelle Quantenoptik",
+            "Department Physik, Theoretische Physik I",
+            "Lehrstuhl für Betriebswirtschaftslehre insb. Technologiemanagement"
+        ]
+    },
+    {
+        "name": "Universität Potsdam",
+        "location": {
+            "street": "Karl-Liebknecht-Str. 24/25",
+            "postal_code": "14482",
+            "city": "Potsdam",
+            "state": "BB",
+            "country": "DE"
+        },
+        "institutions": [
+            "Department Psychologie",
+            "Hasso Plattner Institute",
+            "Institut für Chemie",
+            "Institut für Geowissenschaften",
+            "Institut für Physik und Astronomie"
+        ]
+    },
+    {
+        "name": "Bundeswehr University Munich",
+        "location": {
+            "street": "Werner-Heisenberg-Weg 39",
+            "postal_code": "85577",
+            "city": "Neubiberg",
+            "state": "BY",
+            "country": "DE"
+        },
+        "institutions": [
+            "Department of Aerospace Engineering, Jet Propulsion",
+            "Department of Aerospace Engineering, Numerical Methods",
+            "Department of Aerospace Engineering, Thermodynamic",
+            "Department of Civil Engineering & Environmental Sciences, Mathematics and Computer-Based Simulation",
+            "Department of Electrical Engineering and Information Technology, Institute of Physics"
+        ]
+    },
+    {
+        "name": "Jacobs University",
+        "location": {
+            "street": "Campus Ring 1",
+            "postal_code": "28759",
+            "city": "Bremen",
+            "state": "HB",
+            "country": "DE"
+        },
+        "institutions": [
+            "Department of Computer Science & Electrical Engineering",
+            "School of Science"
+        ]
+    },
+    {
+        "name": "Brandenburg University of Applied Sciences",
+        "location": {
+            "street": "Magdeburger Str. 50",
+            "postal_code": "14770",
+            "city": "Brandenburg an der Havel",
+            "state": "BB",
+            "country": "DE"
+        },
+        "institutions": [
+            "Department of Engineering"
+        ]
+    },
+    {
+        "name": "Hochschule Bonn-Rhein-Sieg University of Applied Sciences",
+        "location": {
+            "street": "von-Liebig-Straße 20",
+            "postal_code": "53359",
+            "city": "Rheinbach",
+            "state": "NW",
+            "country": "DE"
+        },
+        "institutions": [
+            "Department of Natural Sciences"
+        ]
+    },
+    {
+        "name": "Deutsche Nationalbibliothek",
+        "location": {
+            "street": "Adickesallee 1",
+            "postal_code": "60322",
+            "city": "Frankfurt am Main",
+            "state": "HE",
+            "country": "DE"
+        },
+        "institutions": [
+            "Deutsche Nationalbibliothek"
+        ]
+    },
+    {
+        "name": "Helmholtz-Zentrum Potsdam (GFZ)",
+        "location": {
+            "street": "Telegrafenberg",
+            "postal_code": "14473",
+            "city": "Potsdam",
+            "state": "BB",
+            "country": "DE"
+        },
+        "institutions": [
+            "Deutsches GeoForschungsZentrum"
+        ]
+    },
+    {
+        "name": "ELLIS Institute Tübingen",
+        "location": {
+            "street": "Maria-von-Linden-Straße 2",
+            "postal_code": "72076",
+            "city": "Tübingen",
+            "state": "BW",
+            "country": "DE"
+        },
+        "institutions": [
+            "ELLIS Institute Tübingen"
+        ]
+    },
+    {
+        "name": "European Molecular Biology Laboratory",
+        "location": {
+            "street": "Meyerhofstr. 1",
+            "postal_code": "69117",
+            "city": "Heidelberg",
+            "state": "BW",
+            "country": "DE"
+        },
+        "institutions": [
+            "EMBL Heidelberg"
+        ]
+    },
+    {
+        "name": "Forschungszentrum Jülich GmbH",
+        "location": {
+            "street": "Wilhelm-Johnen-Straße",
+            "postal_code": "52428",
+            "city": "Jülich",
+            "state": "NW",
+            "country": "DE"
+        },
+        "institutions": [
+            "ER-C-1 Ernst Ruska-Centrum - Physik Nanoskaliger Systeme ",
+            "ER-C-2 Ernst Ruska-Centrum - Materialwissenschaft und Werkstofftechnik ",
+            "ER-C-3 Ernst Ruska-Centrum - Strukturbiologie ",
+            "HNF Helmholtz Nano Facility ",
+            "IAS-1 Institute for Advanced Simulations - Quanten-Theorie der Materialien ",
+            "IAS-2 Institute for Advanced Simulations - Theoretische Physik der Lebenden Materie",
+            "IAS-2 Institute for Advanced Simulations - Theorie der Lebenden Materie",
+            "IAS-3 Institute for Advanced Simulations - Theoretische Nanoelektronik ",
+            "IAS-4 Institute for Advanced Simulations - Theorie der starken Wechselwirkung ",
+            "IAS-5 Institute for Advanced Simulations - Computational Biomedicine ",
+            "IAS-6 Institute for Advanced Simulations - Theoretical Neuroscience ",
+            "IAS-7 Institute for Advanced Simulations - Zivile Sicherheitsforschung ",
+            "IAS-8 Institute for Advanced Simulations - Datenanalytik und Maschinenlernen",
+            "IAS-9 Institute for Advanced Simulations - Materials Data Science and Informatics",
+            "IBG-1 Institut für Bio- und Geowissenschaften - Biotechnologie ",
+            "IBG-2 Institut für Bio- und Geowissenschaften - Pflanzenwissenschaften ",
+            "IBG-3 Institut für Bio- und Geowissenschaften - Agrosphäre ",
+            "IBG-4 Institut für Bio- und Geowissenschaften - Bioinformatik",
+            "IBI-1 Molekular- und Zellphysiologie",
+            "IBI-2 Mechanobiologie",
+            "IBI-3 Bioelektronik",
+            "IBI-4 Biomakromolekulare Systeme und Prozesse",
+            "IBI-5 Theoretische Physik der Lebenden Materie",
+            "IBI-6 Zelluläre Strukturbiologie",
+            "IBI-7 Strukturbiochemie",
+            "IBI-8 Neutronenstreuung und biologische Materie",
+            "ICS-1 Institute of Complex Systems - Neutronenstreuung ",
+            "ICS-2 Institute of Complex Systems - Theorie der weichen Materie und Biophysik ",
+            "ICS-3 Institute of Complex Systems - Weiche Materie ",
+            "ICS-4 Institute of Complex Systems - Zelluläre Biophysik ",
+            "ICS-5 Institute of Complex Systems - Molekulare Biophysik ",
+            "ICS-6 Institute of Complex Systems - Strukturbiochemie ",
+            "ICS-7 Institute of Complex Systems - Biomechanik ",
+            "ICS-8 Institute of Complex Systems - Bioelektronik ",
+            "IEK-1 Institut für Energie- und Klimaforschung - Werkstoffsynthese und Herstellungsverfahren ",
+            "IEK-2 Institut für Energie- und Klimaforschung - Werkstoffstruktur und -eigenschaften ",
+            "IEK-3 Institut für Energie- und Klimaforschung - Techno-ökonomische Systemanalyse",
+            "IEK-4 Institut für Energie- und Klimaforschung - Plasmaphysik ",
+            "IEK-5 Institut für Energie- und Klimaforschung - Photovoltaik ",
+            "IEK-6 Institut für Energie- und Klimaforschung - Nukleare Entsorgung und Reaktorsicherheit ",
+            "IEK-7 Institut für Energie- und Klimaforschung - Stratosphäre ",
+            "IEK-8 Institut für Energie- und Klimaforschung - Troposphäre ",
+            "IEK-9 Institut für Energie- und Klimaforschung -- Grundlagen der Elektrochemie ",
+            "IEK-10 Institut für Energie- und Klimaforschung - Modellierung von Energiesysteme ",
+            "IEK-11 Helmholtz-Institut Erlangen-Nürnberg für Erneuerbare Energien",
+            "IEK-11 Helmholtz-Institut Erlangen-Nürnberg für Erneuerbare Energien ",
+            "IEK-12 Helmholtz-Institut Münster - Ionenleiter für Energiespeicher ",
+            "IEK-13 Institut für Energie- und Klimaforschung - Theorie und computergestützte Modellierung von Materialien in der Energietechnik",
+            "IEK-14 Institut für Energie- und Klimaforschung - Elektrochemische Verfahrenstechnik",
+            "IEK-STE Institut für Energie- und Klimaforschung - Systemforschung und Technologische Entwicklung ",
+            "IKP-1 Institut für Kernphysik - Experimentelle Hadronstruktur ",
+            "IKP-2 Institut für Kernphysik - Experimentelle Hadrondynamik ",
+            "IKP-3 Institut für Kernphysik - Theorie der starken Wechselwirkung ",
+            "IKP-4 Institut für Kernphysik - Kernphysikalische Großgeräte ",
+            "INM-1 Institut für Neurowissenschaften und Medizin - Strukturelle und funktionelle Organisation des Gehirns ",
+            "INM-2 Institut für Neurowissenschaften und Medizin - Molekulare Organisation des Gehirns ",
+            "INM-3 Institut für Neurowissenschaften und Medizin - Kognitive Neurowissenschaften ",
+            "INM-4 Institut für Neurowissenschaften und Medizin - Physik der Medizinischen Bildgebung ",
+            "INM-5 Institut für Neurowissenschaften und Medizin - Nuklearchemie ",
+            "INM-6 Institut für Neurowissenschaften und Medizin - Computational and Systems Neuroscience ",
+            "INM-7 Institut für Neurowissenschaften und Medizin - Gehirn und Verhalten ",
+            "INM-8 Institut für Neurowissenschaften und Medizin - Ethik in den Neurowissenschaften ",
+            "INM-9 Institut für Neurowissenschaften und Medizin - Computational Biomedicine ",
+            "JCNS-1 Jülich Centre for Neutron Science - Neutronenstreuung und biologische Materie",
+            "JCNS-2 Jülich Centre for Neutron Science - Quantenmaterialien und kollektive Phänomene ",
+            "JCNS-3 Jülich Centre for Neutron Science - Neutronenanalytik für die Energieforschung ",
+            "JCNS-4 Jülich Centre for Neutron Science - Neutronenmethoden",
+            "JSC Jülich Supercomputing Centre ",
+            "PGI-1 Peter Grünberg Institut - Quanten-Theorie der Materialien ",
+            "PGI-2 Peter Grünberg Institut - Theoretische Nanoelektronik ",
+            "PGI-3 Peter Grünberg Institut - Quantum Nanoscience",
+            "PGI-4 Peter Grünberg Institut - Quantenmaterialien und kollektive Phänomene",
+            "PGI-5 Peter Grünberg Institut - Mikrostrukturforschung ",
+            "PGI-6 Peter Grünberg Institut - Elektronische Eigenschaften ",
+            "PGI-7 Peter Grünberg Institut - Elektronische Materialien ",
+            "PGI-8 Peter Grünberg Institut - Quantum Control ",
+            "PGI-9 Peter Grünberg Institut - Halbleiter-Nanoelektronik ",
+            "PGI-10 JARA-Institut Energy-efficient information technology (Green IT) ",
+            "PGI-11 JARA-Institut Quanten Information ",
+            "PGI-12 Peter-Grünberg Institut - Quantum Computing Analytics",
+            "ZEA-1 Zentralinstitut für Engineering, Elektronik und Analytik - Engineering und Technologie ",
+            "ZEA-2 Zentralinstitut für Engineering, Elektronik und Analytik - Systeme der Elektronik ",
+            "ZEA-3 Zentralinstitut für Engineering, Elektronik und Analytik - Analytik "
+        ]
+    },
+    {
+        "name": "German Sport University Cologne",
+        "location": {
+            "street": "Am SportPark 6",
+            "postal_code": "50933",
+            "city": "Cologne",
+            "state": "NW",
+            "country": "DE"
+        },
+        "institutions": [
+            "Exercise Training and Sport Informatics"
+        ]
+    },
+    {
+        "name": "Brandenburgische Technische Universität Cottbus-Senftenberg",
+        "location": {
+            "street": "Erich-Weinert-Straße 1",
+            "postal_code": "03046",
+            "city": "Cottbus",
+            "state": "BB",
+            "country": "DE"
+        },
+        "institutions": [
+            "Experimentalphysik und funktionale Materialien",
+            "Lehrstuhl Numerische Strömungs- und Gasdynamik",
+            "Lehstuhl für Aerodynamik und Strömungslehre"
+        ]
+    },
+    {
+        "name": "Universitätsklinikum Ulm",
+        "location": {
+            "street": "Albert-Einstein-Allee 23",
+            "postal_code": "89081",
+            "city": "Ulm",
+            "state": "BW",
+            "country": "DE"
+        },
+        "institutions": [
+            "Experimentelle Radiologie"
+        ]
+    },
+    {
+        "name": "Universität Ulm",
+        "location": {
+            "street": "Albert-Einstein-Allee 23",
+            "postal_code": "89081",
+            "city": "Ulm",
+            "state": "BW",
+            "country": "DE"
+        },
+        "institutions": [
+            "Experimentelle Radiologie",
+            "Institute for Theoretical Chemistry",
+            "Institut für Elektrochemie",
+            "Institut für Lasertechnologien in der Medizin und Meßtechnik",
+            "Kommunikations- und Informationszentrum (kiz)"
+        ]
+    },
+    {
+        "name": "Medizinische Hochschule Hannover",
+        "location": {
+            "street": "Carl-Neuberg-Straße 1",
+            "postal_code": "30625",
+            "city": "Hannover",
+            "state": "NI",
+            "country": "DE"
+        },
+        "institutions": [
+            "Exzellenzcluster RESIST",
+            "Institut für Neurophysiologie"
+        ]
+    },
+    {
+        "name": "GEOMAR Helmholtz-Zentrum für Ozeanforschung Kiel und Universität Kiel",
+        "location": {
+            "street": "Wischhofstr. 1-3",
+            "postal_code": "24148",
+            "city": "Kiel",
+            "state": "SH",
+            "country": "DE"
+        },
+        "institutions": [
+            "FB1 Ozeanzirkulation und Klimadynamik, FE Ozeandynamik"
+        ]
+    },
+    {
+        "name": "FH Aachen",
+        "location": {
+            "street": "Bayernallee 1",
+            "postal_code": "52066",
+            "city": "Aachen",
+            "state": "NW",
+            "country": "DE"
+        },
+        "institutions": [
+            "FB Energietechnik",
+            "Lehrgebiet Angewandte Informatik"
+        ]
+    },
+    {
+        "name": "Technical University of Darmstadt",
+        "location": {
+            "street": "Franziska-Braun-Straße 7",
+            "postal_code": "64287",
+            "city": "Darmstadt",
+            "state": "HE",
+            "country": "DE"
+        },
+        "institutions": [
+            "Fachbereich Bau- und Umweltingenieurwissenschaften, Fachgebiet Kontinuumsmechanik",
+            "Fachbereich Bau- und Umweltingenieurwissenschaften, Institut IWAR",
+            "Fachbereich Bau- und Umweltingenieurwissenschaften, Institut für Numerische Methoden und Informatik",
+            "Fachbereich Bau- und Umweltingenieurwissenschaften, Institut für Statik und Konstruktion",
+            "Fachbereich Bau- und Umweltingenieurwissenschaften, Institut für Werkstoffe im Bauwesen",
+            "Fachbereich Biologie",
+            "Fachbereich Biologie, Computational Biology and Simulation",
+            "Fachbereich Biologie, Computergestützte Synthetische Biologie",
+            "Fachbereich Biologie, Pflanzenbiotechnologie und Metabolic Engineering",
+            "Fachbereich Chemie, Edurard-Zintl-Institut fur Anorganische und Physikalische Chemie",
+            "Fachbereich Chemie, Ernst-Berl-Institut für Technische und Makromolekulare Chemie",
+            "Fachbereich Chemie, Theoretische Chemie",
+            "Fachbereich Elektrotechnik und Informationstechnik, Automatisierungstechnik und Mechatronik",
+            "Fachbereich Elektrotechnik und Informationstechnik, Bioinspirierte Kommunikationssysteme",
+            "Fachbereich Elektrotechnik und Informationstechnik, Elektrische Energieversorgung unter Einsatz erne",
+            "Fachbereich Elektrotechnik und Informationstechnik, Elektrische Energiewandlung",
+            "Fachbereich Elektrotechnik und Informationstechnik, Energieinformationsnetze und -systeme",
+            "Fachbereich Elektrotechnik und Informationstechnik, Hochspannungstechnik",
+            "Fachbereich Elektrotechnik und Informationstechnik, Lichttechnik",
+            "Fachbereich Elektrotechnik und Informationstechnik, Multimedia Kommunikation",
+            "Fachbereich Elektrotechnik und Informationstechnik, Nachrichtentechnische Systeme",
+            "Fachbereich Elektrotechnik und Informationstechnik, Robust Data Science",
+            "Fachbereich Elektrotechnik und Informationstechnik, Theorie elektromagnetischer Felder",
+            "Fachbereich Gesellschafts- und Geschichtswissenschaften, Institut für Sprach- und Literaturwissensch",
+            "Fachbereich Humanwissenschaften, Institut für Psychologie",
+            "Fachbereich Humanwissenschaften, Institut für Sportwissenschaft",
+            "Fachbereich Informatik, 3D Graphics & Vision",
+            "Fachbereich Informatik, Datenmanagement",
+            "Fachbereich Informatik, Eingebettete Systeme und ihre Anwendungen",
+            "Fachbereich Informatik, Intelligente Autonome Systeme",
+            "Fachbereich Informatik, Interactive Robot Perception & Learning",
+            "Fachbereich Informatik, Interactive Robot Perception and Learning",
+            "Fachbereich Informatik, Knowledge Engineering",
+            "Fachbereich Informatik, Künstliche Intelligenz und Maschinelles Lernen",
+            "Fachbereich Informatik, Multimodal Reliable Artificial Intelligence",
+            "Fachbereich Informatik, Multimodal Reliable Artificial Intelligence",
+            "Fachbereich Informatik, Parallele Programmierung",
+            "Fachbereich Informatik, Praktische Kryptographie und Privatheit",
+            "Fachbereich Informatik, Scientific Computing",
+            "Fachbereich Informatik, Sichere Mobile Netze",
+            "Fachbereich Informatik, Simulation, Systemoptimierung und Robotik",
+            "Fachbereich Informatik, Telekooperation",
+            "Fachbereich Informatik, Ubiquitäre Wissensverarbeitung",
+            "Fachbereich Informatik, Wissenschaft und Technik für Frieden und Sicherheit",
+            "Fachbereich Maschinenbau, Angewandte Dynamik",
+            "Fachbereich Maschinenbau, Energie- und Kraftwerkstechnik",
+            "Fachbereich Maschinenbau, Energiesysteme und Energietechnik",
+            "Fachbereich Maschinenbau, Fahrzeugtechnik",
+            "Fachbereich Maschinenbau, Flugsysteme und Regelungstechnik",
+            "Fachbereich Maschinenbau, Fluidsystemtechnik",
+            "Fachbereich Maschinenbau, Gasturbinen, Luft- und Raumfahrtantriebe",
+            "Fachbereich Maschinenbau, Nano- und Mikrofluidik",
+            "Fachbereich Maschinenbau,  Numerische Berechnungsverfahren im Maschinenbau",
+            "Fachbereich Maschinenbau, Produktionsmanagement, Technologie und Werkzeugmaschinen",
+            "Fachbereich Maschinenbau, Produktionstechnik und Umformmaschinen",
+            "Fachbereich Maschinenbau, Reaktive Strömungen und Messtechnik",
+            "Fachbereich Maschinenbau, Simulation reaktiver Thermo-Fluid Systeme",
+            "Fachbereich Maschinenbau, Strukturmechanik",
+            "Fachbereich Maschinenbau, Strömungsdynamik",
+            "Fachbereich Maschinenbau, Strömungslehre und Aerodynamik",
+            "Fachbereich Maschinenbau, Systemzuverlässigkeit, Adaptronik und Maschinenakustik",
+            "Fachbereich Maschinenbau, Technische Thermodynamik",
+            "Fachbereich Maschinenbau, Thermo-Fluids & Interfaces",
+            "Fachbereich Material- und Geowissenschaften, Institut für Angewandte Geowissenschaften",
+            "Fachbereich Material- und Geowissenschaften, Materialwissenschaft",
+            "Fachbereich Mathematik, Analysis, Mathematische Modellierung und Analysis",
+            "Fachbereich Physik, Institut für Angewandte Physik",
+            "Fachbereich Physik, Institut für Kernphysik",
+            "Fachbereich Physik, Institut für Physik Kondensierter Materie",
+            "Fachbereich Rechts- und Wirtschaftswissenschaften, Wirtschaftsinformatik | Software & Digital Busine",
+            "Hochschulrechenzentrum",
+            "Institute for Simulation of reactive Thermo-Fluid Systems",
+            "Naturwissenschaftlichen Friedensforschung",
+            "Self-Organizing Systems Lab",
+            "Self-Organizing Systems Lab",
+            "Technische Chemie"
+        ]
+    },
+    {
+        "name": "Universität Konstanz",
+        "location": {
+            "street": "Universitätsstraße 10",
+            "postal_code": "78464",
+            "city": "Konstanz",
+            "state": "BW",
+            "country": "DE"
+        },
+        "institutions": [
+            "Fachbereich Chemie",
+            "Fachbereich Physik"
+        ]
+    },
+    {
+        "name": "Technische Universität Kaiserslautern",
+        "location": {
+            "street": "Erwin-Schrödinger-Straße 52",
+            "postal_code": "67663",
+            "city": "Kaiserslautern",
+            "state": "RP",
+            "country": "DE"
+        },
+        "institutions": [
+            "Fachbereich Chemie, Physikalische und Theoretische Chemie",
+            "Fachbereich Maschinenbau und Verfahrenstechnik, Thermodynamik"
+        ]
+    },
+    {
+        "name": "Universität Kassel",
+        "location": {
+            "street": "Wilhelmshöher Allee 71-73",
+            "postal_code": "34121",
+            "city": "Kassel",
+            "state": "HE",
+            "country": "DE"
+        },
+        "institutions": [
+            "Fachbereich Elektrotechnik/Informatik, Intelligent Embedded Systems",
+            "Fachbereich Elektrotechnik/Informatik, Programmiersprachen/-methodik",
+            "Theoretische Physik I",
+            "Theoretische Physik II"
+        ]
+    },
+    {
+        "name": "HITeC - Hamburger Informatik Technologie-Center",
+        "location": {
+            "street": "Vogt-Kölln-Str. 30",
+            "postal_code": "22527",
+            "city": "Hamburg",
+            "state": "HH",
+            "country": "DE"
+        },
+        "institutions": [
+            "Fachbereich Informatik"
+        ]
+    },
+    {
+        "name": "Universität Hamburg",
+        "location": {
+            "street": "Bundesstr. 45a",
+            "postal_code": "20146",
+            "city": "Hamburg",
+            "state": "HH",
+            "country": "DE"
+        },
+        "institutions": [
+            "Fachbereich Informatik, Wissenschaftliches Rechnen",
+            "Fakultät für Wirtschafts- und Sozialwissenschaften",
+            "Hamburger Sternwarte",
+            "I. Institut für Theoretische Physik",
+            "Institut für Experimentalphysik",
+            "Institut für Geophysik",
+            "Institut für Meereskunde",
+            "Institut für Physikalische Chemie",
+            "Klinik und Poliklinik für Neurologie",
+            "Meteorologisches Institut",
+            "Regionales Rechenzentrum",
+            "Signal Processing (SP)",
+            "Zentrum für Bioinformatik"
+        ]
+    },
+    {
+        "name": "Westfälische Hochschule",
+        "location": {
+            "street": "Neidenburger Str. 43",
+            "postal_code": "45897",
+            "city": "Gelsenkirchen",
+            "state": "NW",
+            "country": "DE"
+        },
+        "institutions": [
+            "Fachbereich Informatik und Kommunikation"
+        ]
+    },
+    {
+        "name": "FH Bielefeld",
+        "location": {
+            "street": "Interaktion 1",
+            "postal_code": "33619",
+            "city": "Bielefeld",
+            "state": "NW",
+            "country": "DE"
+        },
+        "institutions": [
+            "Fachbereich Ingenieurwissenschaften und Mathematik"
+        ]
+    },
+    {
+        "name": "Hochschule Darmstadt",
+        "location": {
+            "street": "Schöfferstraße 3",
+            "postal_code": "64295",
+            "city": "Darmstadt",
+            "state": "HE",
+            "country": "DE"
+        },
+        "institutions": [
+            "Fachbereich Mathematik und Naturwissenschaften"
+        ]
+    },
+    {
+        "name": "Technische Universität Ilmenau",
+        "location": {
+            "street": "Gustav-Kirchhoff-Str. 1",
+            "postal_code": "98693",
+            "city": "Ilmenau",
+            "state": "TH",
+            "country": "DE"
+        },
+        "institutions": [
+            "Fachgebiet Elektrische Geräte und Anlagen",
+            "Institut für Thermo- und Fluiddynamik"
+        ]
+    },
+    {
+        "name": "Technische Hochschule Köln",
+        "location": {
+            "street": "Campusplatz 1",
+            "postal_code": "51379",
+            "city": "Leverkusen",
+            "state": "NW",
+            "country": "DE"
+        },
+        "institutions": [
+            "Faculty of Applied Natural Sciences",
+            "Institut für Informatik",
+            "Institut für Informationswissenschaft",
+            "Institut für Technische Gebäudeausrüstung"
+        ]
+    },
+    {
+        "name": "Universität Duisburg-Essen",
+        "location": {
+            "street": "Universitätsstr. 2",
+            "postal_code": "45141",
+            "city": "Essen",
+            "state": "NW",
+            "country": "DE"
+        },
+        "institutions": [
+            "Faculty of Biology, Computational Biochemistry",
+            "Faculty of Physics/AG Lounis",
+            "Faculty of Physics/AG Pentcheva",
+            "Fakultät für Ingenieurwissenschaften, Institut für Schiffstechnik, Meerestechnik & Transportsysteme",
+            "Fakultät für Mathematik, Campus Essen",
+            "Institut für KI in der Medizin",
+            "Institut für Mechanik",
+            "Lehrstuhl für Fluiddynamik",
+            "RV-NRW",
+            "Zentrum für Medizinische Biotechnologie (ZMB)"
+        ]
+    },
+    {
+        "name": "Technische Hochschule Ingolstadt",
+        "location": {
+            "street": "Esplanade 10",
+            "postal_code": "85049",
+            "city": "Ingolstadt",
+            "state": "BY",
+            "country": "DE"
+        },
+        "institutions": [
+            "Faculty of Mechanical Engineering",
+            "Fakultät Informatik"
+        ]
+    },
+    {
+        "name": "Hochschule Esslingen – University of Applied Sciences",
+        "location": {
+            "street": "Kanalstraße 33",
+            "postal_code": "73728",
+            "city": "Esslingen",
+            "state": "BW",
+            "country": "DE"
+        },
+        "institutions": [
+            "Fakultät Angewandte Naturwissenschaften"
+        ]
+    },
+    {
+        "name": "Hochschule für Technik, Wirtschaft und Medien Offenburg",
+        "location": {
+            "street": "Badstraße 24",
+            "postal_code": "77652",
+            "city": "Offenburg",
+            "state": "BW",
+            "country": "DE"
+        },
+        "institutions": [
+            "Fakultät Elektrotechnik, Medizintechnik und Informatik",
+            "Institute for Digital Engineering and Produktion IDEeP"
+        ]
+    },
+    {
+        "name": "Hochschule Hannover",
+        "location": {
+            "street": "Ricklinger Stadtweg 120",
+            "postal_code": "30459",
+            "city": "Hannover",
+            "state": "NI",
+            "country": "DE"
+        },
+        "institutions": [
+            "Fakultät II / Abteilung Maschinenbau"
+        ]
+    },
+    {
+        "name": "Technische Hochschule Würzburg-Schweinfurt",
+        "location": {
+            "street": "Röntgenring 8",
+            "postal_code": "97070",
+            "city": "Würzburg",
+            "state": "BY",
+            "country": "DE"
+        },
+        "institutions": [
+            "Fakultät Kunststofftechnik und Vermessung"
+        ]
+    },
+    {
+        "name": "Technische Hochschule Deggendorf",
+        "location": {
+            "street": "Dieter-Görlitz-Platz 1",
+            "postal_code": "94469",
+            "city": "Deggendorf",
+            "state": "BY",
+            "country": "DE"
+        },
+        "institutions": [
+            "Fakultät Maschinenbau & Mechatronik"
+        ]
+    },
+    {
+        "name": "Hochschule Aalen",
+        "location": {
+            "street": "Beethovenstr. 1",
+            "postal_code": "73430",
+            "city": "Aalen",
+            "state": "BW",
+            "country": "DE"
+        },
+        "institutions": [
+            "Fakultät Maschinenbau / Produktentwicklung und Simulation"
+        ]
+    },
+    {
+        "name": "Universität Dortmund",
+        "location": {
+            "street": "Otto-Hahn-Str. 4",
+            "postal_code": "44227",
+            "city": "Dortmund",
+            "state": "NW",
+            "country": "DE"
+        },
+        "institutions": [
+            "Fakultät Physik, Theoretische Physik II",
+            "Fakultät Physik, Theoretische Physik Ia",
+            "Fakultät für Informatik",
+            "Fakultät für Mathematik, Angewandte Mathematik und Numerik"
+        ]
+    },
+    {
+        "name": "Hochschule für angewandte Wissenschaft und Kunst (Hildesheim/Holzminden/Göttingen)",
+        "location": {
+            "street": "Büsgenweg 1a",
+            "postal_code": "37077",
+            "city": "Göttingen",
+            "state": "NI",
+            "country": "DE"
+        },
+        "institutions": [
+            "Fakultät Ressourcenmanagement"
+        ]
+    },
+    {
+        "name": "Bergische Universität Wuppertal",
+        "location": {
+            "street": "Pauluskirchstr. 7",
+            "postal_code": "42285",
+            "city": "Wuppertal",
+            "state": "NW",
+            "country": "DE"
+        },
+        "institutions": [
+            "Fakultät für Architektur und Bauingenieurwesen",
+            "Fakultät für Maschinenbau und Sicherheitstechnik, Fachgebiet Brand- und Explosionsschutz",
+            "Fakultät für Maschinenbau und Sicherheitstechnik, Strömungsmechanik",
+            "Fakultät für Mathematik und Naturwissenschaften, Angewandte Informatik",
+            "Fakultät für Mathematik und Naturwissenschaften, Optimierung und Approximation",
+            "Fakultät für Mathematik und Naturwissenschaften, Physikalische und Theoretische Chemie",
+            "Fakultät für Mathematik und Naturwissenschaften, Stochastik",
+            "Fakultät für Mathematik und Naturwissenschaften, Theoretische Physik",
+            "Fakultät für Mathematik und Naturwissenschaften, Theoretische Teilchenphysik",
+            "Fakultät für Mathematik und Naturwissenschaften, Wissenschaftliches Rechnen und Hochleistungsrechnen"
+        ]
+    },
+    {
+        "name": "Universität Bayreuth",
+        "location": {
+            "street": "Universitätsstr. 30",
+            "postal_code": "95447",
+            "city": "Bayreuth",
+            "state": "BY",
+            "country": "DE"
+        },
+        "institutions": [
+            "Fakultät für Biologie, Chemie und Geowissenschaften, Bayerisches Geoinstitut",
+            "Fakultät für Ingenieurwissenschaften",
+            "Fakultät für Ingenieurwissenschaften, Lehrstuhl für Technische Mechanik und Strömungsmechanik",
+            "Fakultät für Mathematik, Physik und Informatik, Mathematisches Institut",
+            "Fakultät für Mathematik, Physik und Informatik, Physikalisches Institut",
+            "Fakultät für Mathematik, Physik und Informatik, Physikalisches Institut, Theoretische Physik VI",
+            "Fakultät für Mathematik, Physik und Informatik, Physikalisches Institut, Theoretische Physik VII",
+            "Fakultät für Mathematik, Physik und Informatik; Institut für Informatik"
+        ]
+    },
+    {
+        "name": "Universität Bielefeld",
+        "location": {
+            "street": "Universitätsstraße 25",
+            "postal_code": "33615",
+            "city": "Bielefeld",
+            "state": "NW",
+            "country": "DE"
+        },
+        "institutions": [
+            "Fakultät für Chemie",
+            "Fakultät für Physik",
+            "Technische Fakultät"
+        ]
+    },
+    {
+        "name": "Universität Paderborn",
+        "location": {
+            "street": "Warburger Str. 100",
+            "postal_code": "33098",
+            "city": "Paderborn",
+            "state": "NW",
+            "country": "DE"
+        },
+        "institutions": [
+            "Fakultät für Elektrotechnik, Informatik und Mathematik, Elektrotechnik und Informationstechnik",
+            "Fakultät für Maschinenbau, Thermodynamik und Energietechnik",
+            "Fakultät für Naturwissenschaften, Department Chemie",
+            "Fakultät für Naturwissenschaften, Department Physik",
+            "Fakultät für Wirtschaftswissenschaften, Department Taxation, Accounting & Finance",
+            "Fakultät für Wirtschaftswissenschaften, Department Wirtschaftsinformatik",
+            "Heinz Nixdorf Institut / Fachgebiet Nachrichtentechnik",
+            "Institute for Photonic Quantum Systems",
+            "Paderborn Center For Parallel Computing"
+        ]
+    },
+    {
+        "name": "Technische Universität Chemnitz",
+        "location": {
+            "street": "Reichenhainer Str. 70",
+            "postal_code": "09126",
+            "city": "Chemnitz",
+            "state": "SN",
+            "country": "DE"
+        },
+        "institutions": [
+            "Fakultät für Elektrotechnik und Informationstechnik",
+            "Fakultät für Informatik",
+            "Fakultät für Mathematik",
+            "Institut für Physik",
+            "Professur Fertigungsmesstechnik",
+            "Professur Maschinenelemente und Produktentwicklung"
+        ]
+    },
+    {
+        "name": "Universität Regensburg",
+        "location": {
+            "street": "Bajuwarenstraße 4",
+            "postal_code": "93053",
+            "city": "Regensburg",
+            "state": "BY",
+            "country": "DE"
+        },
+        "institutions": [
+            "Fakultät für Informatik und Data Science",
+            "Fakultät für Physik",
+            "Institut für Physikalische und Theoretische Chemie",
+            "Management Information Systems"
+        ]
+    },
+    {
+        "name": "Helmut-Schmidt-Universität",
+        "location": {
+            "street": "Holstenhofweg 85",
+            "postal_code": "22043",
+            "city": "Hamburg",
+            "state": "HH",
+            "country": "DE"
+        },
+        "institutions": [
+            "Fakultät für Maschinenbau, High Performance Computing",
+            "Fakultät für Maschinenbau, Institut für Mechanik"
+        ]
+    },
+    {
+        "name": "Friedrich-Schiller-Universität Jena",
+        "location": {
+            "street": "Ernst-Abbe-Platz 2",
+            "postal_code": "07743",
+            "city": "Jena",
+            "state": "TH",
+            "country": "DE"
+        },
+        "institutions": [
+            "Fakultät für Mathematik und Informatik",
+            "Institut für Festkörpertheorie und  -optik",
+            "Institut für Informatik",
+            "Theoretisch-Physikalisches Institut",
+            "Universitätsrechenzentrum"
+        ]
+    },
+    {
+        "name": "Hochschule München",
+        "location": {
+            "street": "Lothstr. 34",
+            "postal_code": "80335",
+            "city": "München",
+            "state": "BY",
+            "country": "DE"
+        },
+        "institutions": [
+            "Fakultät für angewandte Naturwissenschaften und Mechatronik"
+        ]
+    },
+    {
+        "name": "NUBERISIM",
+        "location": {
+            "street": "Haid-und-Neu-Str. 7",
+            "postal_code": "76131",
+            "city": "Karlsruhe",
+            "state": "BW",
+            "country": "DE"
+        },
+        "institutions": [
+            "Falquez, Pantle und Pritz GbR"
+        ]
+    },
+    {
+        "name": "Technische Universität Hamburg",
+        "location": {
+            "street": "Am Schwarezenberg-Campus 4",
+            "postal_code": "21073",
+            "city": "Hamburg",
+            "state": "HH",
+            "country": "DE"
+        },
+        "institutions": [
+            "Fluiddynamik und Schiffstheorie",
+            "Fluiddynamik und Schiffstheorie",
+            "Institute of multiphase flows",
+            "Institut für Bioprozess- und Biosystemtechnik",
+            "Institut für Chemische Reaktionstechnik",
+            "Institut für Feststoffverfahrenstechnik und Partikeltechnologie",
+            "Institut für Geotechnik und Baubetrieb",
+            "Institut für Mehrphasenströmungen",
+            "Institut für Modellierung weicher Materie",
+            "Institut für Thermische Verfahrenstechnik"
+        ]
+    },
+    {
+        "name": "GEOMAR Helmholtz-Zentrum für Ozeanforschung Kiel",
+        "location": {
+            "street": "Wischhofstr. 1-3",
+            "postal_code": "24148",
+            "city": "Kiel",
+            "state": "SH",
+            "country": "DE"
+        },
+        "institutions": [
+            "Forschungsbereich 2: Marine Biogeochemie",
+            "Forschungsbereich 3: Marine Ökologie",
+            "Forschungsbereich 4: Dynamik des Ozeanbodens",
+            "Information-, Data and Computing Centre",
+            "Ozeanzirkulation und Klimadynamik",
+            "Ozeanzirkulation und Klimadynamik, Marine Meteorologie",
+            "Ozeanzirkulation und Klimadynamik, Ozeandynamik"
+        ]
+    },
+    {
+        "name": "FZI Forschungszentrum Informatik",
+        "location": {
+            "street": "Haid- und Neu-Str. 10-14",
+            "postal_code": "76131",
+            "city": "Karlsruhe",
+            "state": "BW",
+            "country": "DE"
+        },
+        "institutions": [
+            "Forschungsbereich Intelligent Systems and Production Engineering (ISPE)",
+            "Information Process Engineering"
+        ]
+    },
+    {
+        "name": "Stiftung Caesar",
+        "location": {
+            "street": "Ludwig-Erhard-Allee 2",
+            "postal_code": "53175",
+            "city": "Bonn",
+            "state": "NW",
+            "country": "DE"
+        },
+        "institutions": [
+            "Forschungsinstitut für Neuroethologie"
+        ]
+    },
+    {
+        "name": "Fraunhofer-Gesellschaft",
+        "location": {
+            "street": "Schloss Birlinghoven, Konrad-Adenauer-Straße",
+            "postal_code": "53757",
+            "city": "Sankt Augustin",
+            "state": "NW",
+            "country": "DE"
+        },
+        "institutions": [
+            "Fraunhofer-Institut für Algorithmen und Wissenschaftliches Rechnen (SCAI)",
+            "Fraunhofer-Institut für Angewandte Informationstechnik (FIT)",
+            "Fraunhofer-Institut für Integrierte Schaltungen IIS",
+            "Fraunhofer-Institut für Intelligente Analyse- und Informationssysteme (IAIS)",
+            "Fraunhofer-Institut für Kognitive Systeme (IKS)",
+            "Fraunhofer-Institut für Lasertechnik ILT",
+            "Fraunhofer-Institut für Molekularbiologie und Angewandte Ökologie IME",
+            "Fraunhofer-Institut für Produktionstechnologie IPT",
+            "Fraunhofer-Institut für Techno- und Wirtschaftsmathematik (ITWM)",
+            "Fraunhofer FKIE",
+            "Fraunhofer Institute for Manufacturing Engineering and Automation (IPA)",
+            "Fraunhofer Institute for Mechanics of Materials (IWM)",
+            "Fraunhofer Institute of Optronics, System Technologies and Image Exploitation IOSB",
+            "Fraunhofer Research Institution for Energy Infrastructures and Geothermal Systems (IEG)"
+        ]
+    },
+    {
+        "name": "GSI Helmholtzzentrum für Schwerionenforschung GmbH",
+        "location": {
+            "street": "Planckstraße 1",
+            "postal_code": "64291",
+            "city": "Darmstadt",
+            "state": "HE",
+            "country": "DE"
+        },
+        "institutions": [
+            "GSI Darmstadt",
+            "Helmholtz Institute Jena",
+            "Theory Department"
+        ]
+    },
+    {
+        "name": "Gesellschaft für wissenschaftliche Datenverarbeitung mbH Göttingen (GWDG)",
+        "location": {
+            "street": "Am Faßberg 11",
+            "postal_code": "37077",
+            "city": "Göttingen",
+            "state": "NI",
+            "country": "DE"
+        },
+        "institutions": [
+            "GWDG"
+        ]
+    },
+    {
+        "name": "Gauss Centre for Supercomputing e.V.",
+        "location": {
+            "street": "Ahrstraße 45",
+            "postal_code": "53175",
+            "city": "Bonn",
+            "state": "NW",
+            "country": "DE"
+        },
+        "institutions": [
+            "Geschäftsstelle Bonn"
+        ]
+    },
+    {
+        "name": "Ambrosys GmbH",
+        "location": {
+            "street": "David-Gilly-Str. 1",
+            "postal_code": "14469",
+            "city": "Potsdam",
+            "state": "BB",
+            "country": "DE"
+        },
+        "institutions": [
+            "Gesellschaft für Management komplexer Systeme"
+        ]
+    },
+    {
+        "name": "Global Climate Forum e.V.",
+        "location": {
+            "street": "Neue Promenade 6",
+            "postal_code": "10178",
+            "city": "Berlin",
+            "state": "BE",
+            "country": "DE"
+        },
+        "institutions": [
+            "Green Growth"
+        ]
+    },
+    {
+        "name": "Helmholtz-Institute for Translational Oncology Mainz",
+        "location": {
+            "street": "Obere Zahlbacherstr. 63",
+            "postal_code": "55131",
+            "city": "Mainz",
+            "state": "RP",
+            "country": "DE"
+        },
+        "institutions": [
+            "HI-TRON Mainz"
+        ]
+    },
+    {
+        "name": "Hessisches Kompetenzzentrum für Hochleistungsrechnen",
+        "location": {
+            "street": "Alexanderstraße 2",
+            "postal_code": "64283",
+            "city": "Darmstadt",
+            "state": "HE",
+            "country": "DE"
+        },
+        "institutions": [
+            "HKHLR"
+        ]
+    },
+    {
+        "name": "Hochschule für Technik und Wirtschaft Dresden",
+        "location": {
+            "street": "Friedrich-List-Platz 1",
+            "postal_code": "01069",
+            "city": "Dresden",
+            "state": "SN",
+            "country": "DE"
+        },
+        "institutions": [
+            "HTW Dresden"
+        ]
+    },
+    {
+        "name": "Universitätsklinikum Jena",
+        "location": {
+            "street": "Am Klinikum 1",
+            "postal_code": "07747",
+            "city": "Jena",
+            "state": "TH",
+            "country": "DE"
+        },
+        "institutions": [
+            "Hans-Berger-Klinik für Neurologie"
+        ]
+    },
+    {
+        "name": "Helmholtz Zentrum München Deutsches Forschungszentrum für Gesundheit und Umwelt (GmbH)",
+        "location": {
+            "street": "Ingolstädter Landstraße 1",
+            "postal_code": "85764",
+            "city": "Neuherberg",
+            "state": "BY",
+            "country": "DE"
+        },
+        "institutions": [
+            "Helmholtz AI",
+            "Institute of Computational Biology",
+            "Institute of Structural Biology",
+            "Munich School For Data Science (MUDS)",
+            "Sensory Biology and Organogenesis"
+        ]
+    },
+    {
+        "name": "Helmholtz Institute Mainz",
+        "location": {
+            "street": "Staudinger Weg 18",
+            "postal_code": "55128",
+            "city": "Mainz",
+            "state": "RP",
+            "country": "DE"
+        },
+        "institutions": [
+            "Helmholtz Institute Mainz"
+        ]
+    },
+    {
+        "name": "Universitätsmedizin Mainz",
+        "location": {
+            "street": "Obere Zahlbacher Strasse 63, Gebäude 911",
+            "postal_code": "55131",
+            "city": "Mainz",
+            "state": "RP",
+            "country": "DE"
+        },
+        "institutions": [
+            "Helmholtz Institute for Translational Oncology (HI-TRON)",
+            "Institut für Immunologie",
+            "Neuroimaging Center (NIC), Focus Program Translational Neuroscience (FTN)"
+        ]
+    },
+    {
+        "name": "Hochschule Emden Leer",
+        "location": {
+            "street": "Constantiaplatz 4",
+            "postal_code": "26724",
+            "city": "Emden",
+            "state": "NI",
+            "country": "DE"
+        },
+        "institutions": [
+            "Hochschule Emden Leer"
+        ]
+    },
+    {
+        "name": "Justus-Liebig-Universität Gießen",
+        "location": {
+            "street": "Leihgesterner Weg 217",
+            "postal_code": "35392",
+            "city": "Gießen",
+            "state": "HE",
+            "country": "DE"
+        },
+        "institutions": [
+            "I. Physikalisches Institut, Atom- und Molekülphysik",
+            "Institut für Allgemeine und Spezielle Zoologie",
+            "Institut für Organische Chemie",
+            "Institut für Theoretische Physik, Quantum Field Theory",
+            "Physikalisch-Chemisches Institut",
+            "Wirtschaftswissenschaftliche Fakultät"
+        ]
+    },
+    {
+        "name": "52°North",
+        "location": {
+            "street": "Martin-Luther-King-Weg 24",
+            "postal_code": "48155",
+            "city": "Münster",
+            "state": "NW",
+            "country": "DE"
+        },
+        "institutions": [
+            "Initiative for Geospatial Open Source Software GmbH"
+        ]
+    },
+    {
+        "name": "Technische Universität Braunschweig",
+        "location": {
+            "street": "Pockelsstr. 3",
+            "postal_code": "38106",
+            "city": "Braunschweig",
+            "state": "NI",
+            "country": "DE"
+        },
+        "institutions": [
+            "Inst. für rechnergestützte Modellierung im Bauingenieurwesen",
+            "Institut für Computergraphik",
+            "Institut für Flugantriebe und Strömungsmaschinen",
+            "Institut für Geophysik und Extraterrestrische Physik",
+            "Institut für Geopyhsik und Extraterrestrische Physik",
+            "Institut für Geosysteme und Bioindikation",
+            "Institut für Geoökologie",
+            "Institut für Mathematische Physik",
+            "Institut für Mikrobiologie",
+            "Institut für Numerische Mathematik",
+            "Institut für Partielle Differentialgleichungen",
+            "Institut für Partikeltechnik",
+            "Institut für Physikalische und Theoretische Chemie",
+            "Institut für Physikalische und Theoretische Chemie",
+            "Institut für Strömungsmechanik",
+            "Institut für Theoretische Physik",
+            "Institut für Theoretische Physik",
+            "Institut für Thermodynamik",
+            "Institut für Verbrennungskraftmaschinen und Brennstoffzellen",
+            "Institut für Werkstoffe",
+            "Institut für Werkzeugmaschinen und Fertigungstechnik",
+            "Leichtweiß-Institut für Wasserbau"
+        ]
+    },
+    {
+        "name": "Uniklinik Aachen",
+        "location": {
+            "street": "Pauwelsstraße 30",
+            "postal_code": "52074",
+            "city": "Aachen",
+            "state": "NW",
+            "country": "DE"
+        },
+        "institutions": [
+            "Institute for Computational Biomedicine & Disease Modeling",
+            "Institut für Pathologie",
+            "Klinik für Gastroenterologie, Stoffwechselerkrankungen und Internistische Intensivmedizin (Med III)",
+            "Klinik für diagnostische und interventionelle Radiologie",
+            "Uniklinik Aachen"
+        ]
+    },
+    {
+        "name": "Hochschule Offenburg",
+        "location": {
+            "street": "Badstr. 24",
+            "postal_code": "77652",
+            "city": "Offenburg",
+            "state": "BW",
+            "country": "DE"
+        },
+        "institutions": [
+            "Institute for Machine Learning and Analytics (IMLA)",
+            "Institut für Energiesystemtechnik"
+        ]
+    },
+    {
+        "name": "Helmholtz-Zentrum Geesthacht (HZG)",
+        "location": {
+            "street": "Max-Planck-Str. 1",
+            "postal_code": "21502",
+            "city": "Geesthacht",
+            "state": "SH",
+            "country": "DE"
+        },
+        "institutions": [
+            "Institute of Coastal Research - System Analysis and Modelling",
+            "Zentrum für Material und Küstenforschung"
+        ]
+    },
+    {
+        "name": "Universität zu Lübeck",
+        "location": {
+            "street": "Ratzeburger Allee 160, Building 64",
+            "postal_code": "23562",
+            "city": "Lübeck",
+            "state": "SH",
+            "country": "DE"
+        },
+        "institutions": [
+            "Institute of Medical Engineering"
+        ]
+    },
+    {
+        "name": "Leibniz-Institut für Polymerforschung Dresden e. V.",
+        "location": {
+            "street": "Hohe Straße 6",
+            "postal_code": "01069",
+            "city": "Dresden",
+            "state": "SN",
+            "country": "DE"
+        },
+        "institutions": [
+            "Institute of Polymer Materials",
+            "Theory of Polymers"
+        ]
+    },
+    {
+        "name": "Bauhaus-Universität Weimar",
+        "location": {
+            "street": "Marienstrasse 15",
+            "postal_code": "99423",
+            "city": "Weimar",
+            "state": "TH",
+            "country": "DE"
+        },
+        "institutions": [
+            "Institute of Structural Mechanics"
+        ]
+    },
+    {
+        "name": "Technische Universität Clausthal",
+        "location": {
+            "street": "Agricolastraße 10",
+            "postal_code": "38678",
+            "city": "Clausthal-Zellerfeld",
+            "state": "NI",
+            "country": "DE"
+        },
+        "institutions": [
+            "Institute of Subsurface Energy Systems",
+            "Institut für Energieverfahrenstechnik und Brennstofftechnik",
+            "Institut für Mathematik",
+            "Institut für Technische Mechanik"
+        ]
+    },
+    {
+        "name": "Hochschule Stralsund",
+        "location": {
+            "street": "Zur Schwedenschanze 15",
+            "postal_code": "18435",
+            "city": "Stralsund",
+            "state": "MV",
+            "country": "DE"
+        },
+        "institutions": [
+            "Institut for Applied Computer Science"
+        ]
+    },
+    {
+        "name": "Stiftung Tierärztliche Hochschule Hannover",
+        "location": {
+            "street": "Buenteweg 17p",
+            "postal_code": "30559",
+            "city": "Hannover",
+            "state": "NI",
+            "country": "DE"
+        },
+        "institutions": [
+            "Institut fuer Tiergenomik",
+            "Institut für Zoologie"
+        ]
+    },
+    {
+        "name": "Universität Münster",
+        "location": {
+            "street": "Einsteinstraße 62",
+            "postal_code": "48149",
+            "city": "Münster",
+            "state": "NW",
+            "country": "DE"
+        },
+        "institutions": [
+            "Institut für Analysis und Numerik",
+            "Institut für Festkörpertheorie",
+            "Institut für Muskuloskelettale Medizin",
+            "Institut für Pharmazeutische und Medizinische Chemie",
+            "Institut für Theoretische Physik"
+        ]
+    },
+    {
+        "name": "Universität Hohenheim",
+        "location": {
+            "street": "Schloss Hohenheim, Westhof-Süd",
+            "postal_code": "70599",
+            "city": "Stuttgart",
+            "state": "BW",
+            "country": "DE"
+        },
+        "institutions": [
+            "Institut für Angewandte Mathematik und Statistik",
+            "Institut für Bodenkunde und Standortslehre",
+            "Institut für Physik und Meteorologie"
+        ]
+    },
+    {
+        "name": "Otto von Guericke Universität",
+        "location": {
+            "street": "Universitätsplatz 2",
+            "postal_code": "39106",
+            "city": "Magdeburg",
+            "state": "ST",
+            "country": "DE"
+        },
+        "institutions": [
+            "Institut für Apparate- und Umwelttechnik (IAUT)",
+            "Institut für Fertigungstechnik und Qualitätssicherung",
+            "Institut für Simulation und Graphik",
+            "Institut für Strömungstechnik und Thermodynamik (ISUT)",
+            "Institut für technische und betriebliche Informationssysteme"
+        ]
+    },
+    {
+        "name": "Universität Greifswald",
+        "location": {
+            "street": "Felix-Hausdorff-Straße 4",
+            "postal_code": "17489",
+            "city": "Greifswald",
+            "state": "MV",
+            "country": "DE"
+        },
+        "institutions": [
+            "Institut für Biochemie",
+            "Institut für Physik"
+        ]
+    },
+    {
+        "name": "Martin-Luther-Universität Halle-Wittenberg",
+        "location": {
+            "street": "Von-Danckelmann-Platz 4",
+            "postal_code": "06120",
+            "city": "Halle",
+            "state": "ST",
+            "country": "DE"
+        },
+        "institutions": [
+            "Institut für Chemie - Physikalische und Theoretische Chemie",
+            "Institut für Geowissenschaften und Geographie",
+            "Institut für Physik - Quantentheorie der Festkörper"
+        ]
+    },
+    {
+        "name": "Uniklinik Köln",
+        "location": {
+            "street": "Kerpener Strasse 62",
+            "postal_code": "50937",
+            "city": "Cologne",
+            "state": "NW",
+            "country": "DE"
+        },
+        "institutions": [
+            "Institut für Diagnostische und Interventionelle Radiologie"
+        ]
+    },
+    {
+        "name": "Technische Universität Bergakademie Freiberg",
+        "location": {
+            "street": "Fuchsmühlenweg 9 D",
+            "postal_code": "09599",
+            "city": "Freiberg",
+            "state": "SN",
+            "country": "DE"
+        },
+        "institutions": [
+            "Institut für Energieverfahrenstechnik und Chemieingenieurwesen",
+            "Institut für Geophysik und Geoinformatik",
+            "Institut für Markscheidewesen und Geodäsie",
+            "Institut für Mechanik und Fluiddynamik",
+            "Institut für Numerische Mathematik und Optimierung",
+            "Institut für Werkstoffwissenschaft",
+            "Universitätsrechenzentrum (URZ)"
+        ]
+    },
+    {
+        "name": "Universität Augsburg",
+        "location": {
+            "street": "Alter Postweg 118",
+            "postal_code": "86135",
+            "city": "Augsburg",
+            "state": "BY",
+            "country": "DE"
+        },
+        "institutions": [
+            "Institut für Geographie",
+            "Institut für Geographie, Humangeographie und Transformationsforschung",
+            "Institut für Physik"
+        ]
+    },
+    {
+        "name": "Hochschule Hof (University of Applied Sciences)",
+        "location": {
+            "street": "Alfons-Goppel-Platz 1",
+            "postal_code": "95028",
+            "city": "Hof",
+            "state": "BY",
+            "country": "DE"
+        },
+        "institutions": [
+            "Institut für Informationssysteme (iisys)"
+        ]
+    },
+    {
+        "name": "Universität Osnabrück",
+        "location": {
+            "street": "Wachsbleiche 27",
+            "postal_code": "49090",
+            "city": "Osnabrück",
+            "state": "NI",
+            "country": "DE"
+        },
+        "institutions": [
+            "Institut für Kognitionswissenschaft",
+            "Joint Lab Artificial Intelligence and Data Science"
+        ]
+    },
+    {
+        "name": "Helmholtz-Zentrum Hereon",
+        "location": {
+            "street": "Max-Planck-Straße 1",
+            "postal_code": "21502",
+            "city": "Geesthacht",
+            "state": "SH",
+            "country": "DE"
+        },
+        "institutions": [
+            "Institut für Küstensysteme - Analyse und Modellierung"
+        ]
+    },
+    {
+        "name": "Leuphana Universität",
+        "location": {
+            "street": "Universitätsallee 1",
+            "postal_code": "21335",
+            "city": "Lüneburg",
+            "state": "NI",
+            "country": "DE"
+        },
+        "institutions": [
+            "Institut für Mathematik und ihre Didaktik (IMD)"
+        ]
+    },
+    {
+        "name": "Universität Rostock",
+        "location": {
+            "street": "Albert-Einstein-Straße 23-24",
+            "postal_code": "18059",
+            "city": "Rostock",
+            "state": "MV",
+            "country": "DE"
+        },
+        "institutions": [
+            "Institut für Physik",
+            "Lehrstuhl Strömungsmaschinen",
+            "Lehrstuhl für Modellierung und Simulation"
+        ]
+    },
+    {
+        "name": "Institut für Psychologie und Psychotherapie",
+        "location": {
+            "street": "Chemnitzer Straße 46",
+            "postal_code": "01187",
+            "city": "Dresden",
+            "state": "SN",
+            "country": "DE"
+        },
+        "institutions": [
+            "Institut für Psychologie und Psychotherapie"
+        ]
+    },
+    {
+        "name": "Hochschule Geisenheim University",
+        "location": {
+            "street": "Eibinger Weg 1",
+            "postal_code": "65366",
+            "city": "Geisenheim",
+            "state": "HE",
+            "country": "DE"
+        },
+        "institutions": [
+            "Institut für Rebenzüchtung"
+        ]
+    },
+    {
+        "name": "Deutsches Zentrum für Luft- und Raumfahrt e.V. (DLR)",
+        "location": {
+            "street": "Zwickauer Str. 46",
+            "postal_code": "01069",
+            "city": "Dresden",
+            "state": "SN",
+            "country": "DE"
+        },
+        "institutions": [
+            "Institut für Softwaremethoden zur Produkt-Virtualisierung"
+        ]
+    },
+    {
+        "name": "KA RaceIng",
+        "location": {
+            "street": "Rintheimer Querallee 2",
+            "postal_code": "76131",
+            "city": "Karlsruhe",
+            "state": "BW",
+            "country": "DE"
+        },
+        "institutions": [
+            "KA RaceIng"
+        ]
+    },
+    {
+        "name": "KIT",
+        "location": {
+            "street": "Kreuzeckbahnstr. 19",
+            "postal_code": "82467",
+            "city": "Garmisch-Partenkirchen",
+            "state": "BY",
+            "country": "DE"
+        },
+        "institutions": [
+            "KIT"
+        ]
+    },
+    {
+        "name": "Thüringer Landessternwarte Tautenburg",
+        "location": {
+            "street": "Sternwarte 5",
+            "postal_code": "07778",
+            "city": "Tautenburg",
+            "state": "TH",
+            "country": "DE"
+        },
+        "institutions": [
+            "Karl-Schwarzschild-Observatorium"
+        ]
+    },
+    {
+        "name": "Umweltbundesamt",
+        "location": {
+            "street": "Wörlitzer Platz 1",
+            "postal_code": "06844",
+            "city": "Dessau-Roßlau",
+            "state": "ST",
+            "country": "DE"
+        },
+        "institutions": [
+            "Klima und Energie - Klimaschutz"
+        ]
+    },
+    {
+        "name": "FernUniversität in Hagen",
+        "location": {
+            "street": "Gebäude 3, Informatikzentrum, 2. OG, Abschnitt G, Universitätsstr. 1",
+            "postal_code": "58084",
+            "city": "Hagen",
+            "state": "NW",
+            "country": "DE"
+        },
+        "institutions": [
+            "Kooperative Systeme",
+            "Technische Informatik"
+        ]
+    },
+    {
+        "name": "WHZ Zwickau",
+        "location": {
+            "street": "Scheffelstr. 39",
+            "postal_code": "08066",
+            "city": "Zwickau",
+            "state": "SN",
+            "country": "DE"
+        },
+        "institutions": [
+            "Kraftfahrzeugtechnik"
+        ]
+    },
+    {
+        "name": "Hochschule Coburg",
+        "location": {
+            "street": "Friedrich-Streib-Str. 2",
+            "postal_code": "96450",
+            "city": "Coburg",
+            "state": "BY",
+            "country": "DE"
+        },
+        "institutions": [
+            "Labor für Strömungsmechanik"
+        ]
+    },
+    {
+        "name": "Leibniz Gemeinschaft",
+        "location": {
+            "street": "Robert-Rössle-Str. 10",
+            "postal_code": "13125",
+            "city": "Berlin",
+            "state": "BE",
+            "country": "DE"
+        },
+        "institutions": [
+            "Leibniz-Forschungsinstitut für Molekulare Pharmakologie (FMP)",
+            "Leibniz-Institut für Agrartechnik und Bioökonomie",
+            "Leibniz-Institut für Astrophysik Potsdam",
+            "Leibniz-Institut für Atmosphärenphysik",
+            "Leibniz-Institut für Ostseeforschung Warnemünde",
+            "Leibniz-Institut für innovative Mikroelektronik (IHP GmbH)",
+            "Max Born Institute",
+            "Potsdam Institut für Klimafolgenforschung"
+        ]
+    },
+    {
+        "name": "Leibniz-Forschungsinstitut für Molekulare Pharmakologie (FMP)",
+        "location": {
+            "street": "Robert-rössle-str. 10",
+            "postal_code": "13125",
+            "city": "Berlin",
+            "state": "BE",
+            "country": "DE"
+        },
+        "institutions": [
+            "Leibniz-Forschungsinstitut für Molekulare Pharmakologie (FMP)"
+        ]
+    },
+    {
+        "name": "Leibniz-Institut für Festkörper- und Werkstoffforschung",
+        "location": {
+            "street": "Helmholtzstraße 20",
+            "postal_code": "01069",
+            "city": "Dresden",
+            "state": "SN",
+            "country": "DE"
+        },
+        "institutions": [
+            "Leibniz-Institut für Festkörper- und Werkstoffforschung"
+        ]
+    },
+    {
+        "name": "GESIS",
+        "location": {
+            "street": "B6, 4-5",
+            "postal_code": "68159",
+            "city": "Mannheim",
+            "state": "BW",
+            "country": "DE"
+        },
+        "institutions": [
+            "Leibniz-Institut für Sozialwissenschaften in Mannheim"
+        ]
+    },
+    {
+        "name": "Bayrische Akademie der Wissenschaften",
+        "location": {
+            "street": "Boltzmannstraße 1",
+            "postal_code": "85748",
+            "city": "Garching",
+            "state": "BY",
+            "country": "DE"
+        },
+        "institutions": [
+            "Leibniz-Rechenzentrum (LRZ)"
+        ]
+    },
+    {
+        "name": "Beuth Hochschule für Technik Berlin",
+        "location": {
+            "street": "Soldiner Str. 27",
+            "postal_code": "13359",
+            "city": "Berlin",
+            "state": "BE",
+            "country": "DE"
+        },
+        "institutions": [
+            "Maschinenbau, Veranstaltungstechnik, Verfahrenstechnik"
+        ]
+    },
+    {
+        "name": "Hochschule für Technik, Wirtschaft und Kultur Leipzig",
+        "location": {
+            "street": "Gustav-Freytag-Straße 42a",
+            "postal_code": "04277",
+            "city": "Leipzig",
+            "state": "SN",
+            "country": "DE"
+        },
+        "institutions": [
+            "Mathematisch-Naturwissenschaftliches Zentrum"
+        ]
+    },
+    {
+        "name": "Universität Koblenz",
+        "location": {
+            "street": "Universitätsstraße 1",
+            "postal_code": "56070",
+            "city": "Koblenz",
+            "state": "RP",
+            "country": "DE"
+        },
+        "institutions": [
+            "Mathematisches Institut"
+        ]
+    },
+    {
+        "name": "Universitätsklinikum Heidelberg",
+        "location": {
+            "street": "Im Neuenheimer Feld 410",
+            "postal_code": "69120",
+            "city": "Heidelberg",
+            "state": "BW",
+            "country": "DE"
+        },
+        "institutions": [
+            "Medizinische Klinik V",
+            "Section for Pattern Analysis and Learning"
+        ]
+    },
+    {
+        "name": "Hochschule Ruhr West",
+        "location": {
+            "street": "Duisburgerstr. 100",
+            "postal_code": "45479",
+            "city": "Mülheim an der Ruhr",
+            "state": "NW",
+            "country": "DE"
+        },
+        "institutions": [
+            "Mess- und Sensortechnik"
+        ]
+    },
+    {
+        "name": "Verein für Nationales Hochleistungsrechnen - NHR-Verein e.V.",
+        "location": {
+            "street": "Rosenstr. 2",
+            "postal_code": "10178",
+            "city": "Berlin",
+            "state": "BE",
+            "country": "DE"
+        },
+        "institutions": [
+            "NHR Verein"
+        ]
+    },
+    {
+        "name": "Nanomatch GmbH",
+        "location": {
+            "street": "Griesbachstr. 5",
+            "postal_code": "76185",
+            "city": "Karlsruhe",
+            "state": "BW",
+            "country": "DE"
+        },
+        "institutions": [
+            "Nanomatch GmbH"
+        ]
+    },
+    {
+        "name": "Nuklearmedizin Neumann MVZ",
+        "location": {
+            "street": "Marktstr. 2-6",
+            "postal_code": "04177",
+            "city": "Leipzig",
+            "state": "SN",
+            "country": "DE"
+        },
+        "institutions": [
+            "Nuklearmedizin Neumann MVZ"
+        ]
+    },
+    {
+        "name": "Physikalisch-Technische Bundesanstalt",
+        "location": {
+            "street": "Bundesallee 100",
+            "postal_code": "38116",
+            "city": "Braunschweig",
+            "state": "NI",
+            "country": "DE"
+        },
+        "institutions": [
+            "PTB"
+        ]
+    },
+    {
+        "name": "Helmholtz-Zentrum Berlin",
+        "location": {
+            "street": "Hahn-Meitner-Platz 1",
+            "postal_code": "14109",
+            "city": "Berlin",
+            "state": "BE",
+            "country": "DE"
+        },
+        "institutions": [
+            "Simulation of Energy Materials"
+        ]
+    },
+    {
+        "name": "Katholische Universität Eichstätt-Ingolstadt",
+        "location": {
+            "street": "Universitätsallee 1",
+            "postal_code": "85072",
+            "city": "Eichstätt",
+            "state": "BY",
+            "country": "DE"
+        },
+        "institutions": [
+            "Sprach- und Literaturwissenschaftliche Fakultät",
+            "Universitätsrechenzentrum"
+        ]
+    },
+    {
+        "name": "Deutsches Zentrum für Neurodegenerative Erkrankungen e.V.",
+        "location": {
+            "street": "Venusberg-Campus 1/99",
+            "postal_code": "53127",
+            "city": "Bonn",
+            "state": "NW",
+            "country": "DE"
+        },
+        "institutions": [
+            "Systemmedizin"
+        ]
+    },
+    {
+        "name": "Technische Hochschule Georg Agricola",
+        "location": {
+            "street": "Herner Straße 45",
+            "postal_code": "44787",
+            "city": "Bochum",
+            "state": "NW",
+            "country": "DE"
+        },
+        "institutions": [
+            "Technische Hochschule Georg Agricola"
+        ]
+    },
+    {
+        "name": "European XFEL",
+        "location": {
+            "street": "Holzkoppel 4",
+            "postal_code": "22869",
+            "city": "Schenefeld",
+            "state": "SH",
+            "country": "DE"
+        },
+        "institutions": [
+            "Theory"
+        ]
+    },
+    {
+        "name": "Hochschule Merseburg",
+        "location": {
+            "street": "Eberhard-Leibnitz-Str. 2",
+            "postal_code": "06217",
+            "city": "Merseburg",
+            "state": "ST",
+            "country": "DE"
+        },
+        "institutions": [
+            "Wirtschaftswissenschaften und Informationswissenschaften"
+        ]
+    },
+    {
+        "name": "ZB MED",
+        "location": {
+            "street": "Gleueler Strasse 60",
+            "postal_code": "50931",
+            "city": "Köln",
+            "state": "NW",
+            "country": "DE"
+        },
+        "institutions": [
+            "ZB MED – Informationszentrum Lebenswissenschaften"
+        ]
+    },
+    {
+        "name": "Technische Hochschule Nürnberg Georg Simon Ohm",
+        "location": {
+            "street": "Keßlerplatz 12",
+            "postal_code": "90489",
+            "city": "Nürnberg",
+            "state": "BY",
+            "country": "DE"
+        },
+        "institutions": [
+            "Zentrum für Künstliche Intelligenz"
+        ]
+    },
+    {
+        "name": "Zuse Institute Berlin",
+        "location": {
+            "street": "Takustr. 7",
+            "postal_code": "14195",
+            "city": "Berlin",
+            "state": "BE",
+            "country": "DE"
+        },
+        "institutions": [
+            "Zuse Institute Berlin"
+        ]
+    }
+]
