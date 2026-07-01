@@ -9,3 +9,4 @@ from .initialize_roles import initialize_roles
 from .startup_cleanup import startup_cleanup
 from .initialize_keys import initialize_keys
 from .html_sanitizer import sanitize_html
+from .submit_worker_job import submit_worker_job

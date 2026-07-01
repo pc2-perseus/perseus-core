@@ -9,6 +9,7 @@ from perseus.security import CoreRoleName
 from perseus.utils import add_cronjob
 
 from ..BaseService import BaseService
+from ...datamanager import Project
 
 
 class Template(BaseService):
@@ -27,6 +28,12 @@ class Template(BaseService):
 
         # and adding the job to the system
         add_cronjob(my_cronjob, "* * * * *")
+
+    @BaseService.on_event("Project.update")
+    @classmethod
+    def handle_event(cls, project: Project, old: Project):
+        # This method handles events that are triggered by the datamanager
+        pass
 
     @classmethod
     def handle_get(cls, path: str, **kwargs) -> dict[str, Any]:

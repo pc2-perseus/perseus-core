@@ -6,6 +6,13 @@ from perseus.security import CoreRoleName, get_token_username
 from perseus.datamanager import DatabaseManager, Project, Resource, Cluster
 from perseus.state_machine import Event
 
+from perseus.documentation import (
+    EndpointDocumentation,
+    EndpointDocumentationParameter,
+    EndpointDocumentationProperty,
+    EndpointDocumentationPropertyType,
+)
+
 from .BaseService import BaseService
 
 
@@ -16,6 +23,71 @@ class GrantedResourceChanges(BaseService):
         GrantedResourceChanges.add_permission(CoreRoleName.ALLOCATION_BOARD_MEMBER)
         GrantedResourceChanges.add_permission(CoreRoleName.ALLOCATION_BOARD_CHAIR)
         GrantedResourceChanges.add_permission(CoreRoleName.ALLOCATION_BOARD_DELEGATE)
+
+        post_doc = EndpointDocumentation(
+            "{project_oid}",
+            "Update granted resource values for a project",
+        )
+
+        post_doc.add_parameter(
+            EndpointDocumentationParameter(
+                name="project_oid",
+                parameter_type="path",
+                property_type=EndpointDocumentationPropertyType.STRING,
+                required=True,
+                description="The object id of the project whose granted resources should be updated.",
+            )
+        )
+
+        post_doc.request_body = EndpointDocumentationProperty(
+            "object",
+            EndpointDocumentationPropertyType.OBJECT,
+            properties=[
+                EndpointDocumentationProperty(
+                    "updated_resource_values",
+                    EndpointDocumentationPropertyType.ARRAY,
+                    items=EndpointDocumentationProperty(
+                        "items",
+                        EndpointDocumentationPropertyType.OBJECT,
+                        properties=[
+                            EndpointDocumentationProperty(
+                                "resource_id", EndpointDocumentationPropertyType.STRING
+                            ),
+                            EndpointDocumentationProperty(
+                                "compute_project_id",
+                                EndpointDocumentationPropertyType.STRING,
+                            ),
+                            EndpointDocumentationProperty(
+                                "start", EndpointDocumentationPropertyType.STRING
+                            ),
+                            EndpointDocumentationProperty(
+                                "end", EndpointDocumentationPropertyType.STRING
+                            ),
+                            EndpointDocumentationProperty(
+                                "value", EndpointDocumentationPropertyType.NUMBER
+                            ),
+                        ],
+                    ),
+                ),
+                EndpointDocumentationProperty(
+                    "note",
+                    EndpointDocumentationPropertyType.STRING,
+                    EndpointDocumentationPropertyType.NULL,
+                ),
+            ],
+        )
+
+        post_doc.add_response(
+            200,
+            "Granted resources were updated successfully",
+            [
+                EndpointDocumentationProperty(
+                    "result", EndpointDocumentationPropertyType.BOOLEAN
+                )
+            ],
+            {"result": True},
+        )   
+        GrantedResourceChanges.add_post_documentation(post_doc)
 
     @classmethod
     def handle_post(

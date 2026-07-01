@@ -1,22 +1,22 @@
-FROM docker.io/library/python:3.12.7-bookworm as base
+FROM docker.io/library/python:3.12.7-bookworm AS base
 
 # Setup env
-ENV LANG C.UTF-8
-ENV LC_ALL C.UTF-8
-ENV PYTHONDONTWRITEBYTECODE 1
-ENV PYTHONFAULTHANDLER 1
+ENV LANG=C.UTF-8
+ENV LC_ALL=C.UTF-8
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONFAULTHANDLER=1
 
 
 FROM base AS python-deps
 
-# Install pipenv and compilation dependencies
-RUN pip install pipenv
+# Install uv and compilation dependencies
+RUN pip install uv
 RUN apt-get update && apt-get install -y --no-install-recommends gcc
 
 # Install python dependencies in /.venv
-COPY Pipfile .
-COPY Pipfile.lock .
-RUN PIPENV_VENV_IN_PROJECT=1 pipenv install --deploy
+COPY pyproject.toml .
+COPY uv.lock .
+RUN uv sync --locked --no-dev --compile-bytecode
 
 
 FROM base AS runtime
@@ -40,9 +40,3 @@ COPY . .
 
 # Run the application
 CMD ["./containerEntrypoint.sh"]
-
-##################################
-
-FROM docker.io/library/nginx:1.25-bookworm as docs
-
-COPY docs/build/html /usr/share/nginx/html

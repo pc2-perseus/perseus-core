@@ -1,7 +1,10 @@
 from abc import ABC, abstractmethod
+from collections.abc import Callable
 from typing import Any
 import json
-from fastapi import status
+from fastapi import status, HTTPException
+
+from blinker import signal
 
 from perseus.datamanager import (
     DatabaseManager,
@@ -16,7 +19,59 @@ from perseus.security import CoreRoleName
 from perseus.documentation import EndpointDocumentation
 
 
+EVENT_SIGNAL_NAME_ATTRIBUTE = "__perseus_event_signal_name__"
+
+
 class BaseService(ABC):
+    MAX_PAGE_SIZE = 100
+
+    @classmethod
+    def on_event(cls, signal_name: str):
+        """
+        Registers a service method as a receiver for a named signal.
+
+        Inside a service class body, use `@BaseService.on_event(...)`. The
+        handler is registered automatically when the service subclass is created.
+        """
+
+        def decorator(method: classmethod | Callable[..., Any]):
+            setattr(method, EVENT_SIGNAL_NAME_ATTRIBUTE, signal_name)
+            return method
+
+        return decorator
+
+    def __init_subclass__(cls, **kwargs: Any):
+        super().__init_subclass__(**kwargs)
+        for method in cls.__dict__.values():
+            signal_name = getattr(method, EVENT_SIGNAL_NAME_ATTRIBUTE, None)
+            if signal_name is not None:
+                cls.__connect_event_method(signal_name, method)
+
+    @classmethod
+    def __connect_event_method(
+            cls, signal_name: str, method: classmethod | Callable[..., Any]
+    ) -> None:
+        receiver_method = cls.__bind_event_method(method)
+
+        def handle_signal(sender: Any, payload: dict[str, Any] | None = None):
+            event_payload = payload or {}
+            event_object = event_payload.get("object", sender)
+            event_kwargs = {
+                key: value for key, value in event_payload.items() if key != "object"
+            }
+            return receiver_method(event_object, **event_kwargs)
+
+        signal(signal_name).connect(handle_signal, weak=False)
+
+    @classmethod
+    def __bind_event_method(
+            cls, method: classmethod | Callable[..., Any],
+    ) -> Callable[..., Any]:
+        # Convert classmethod descriptors to callables bound to the concrete
+        # service class, so handlers receive the expected `cls`.
+        if isinstance(method, classmethod):
+            return method.__get__(None, cls)
+        return method
 
     @classmethod
     @abstractmethod
@@ -51,7 +106,7 @@ class BaseService(ABC):
 
     @classmethod
     def add_frontend_menu_item(
-        cls, name: str, icon: FrontendMenuItemIcon | None = None
+            cls, name: str, icon: FrontendMenuItemIcon | None = None
     ) -> bool:
         """
         Adds a frontend menu item for this service.
@@ -79,10 +134,10 @@ class BaseService(ABC):
 
     @classmethod
     def __add_api_documentation(
-        cls,
-        http_method: OpenapiDatabaseItemMethod,
-        documentation: EndpointDocumentation,
-        description: str | None = None,
+            cls,
+            http_method: OpenapiDatabaseItemMethod,
+            documentation: EndpointDocumentation,
+            description: str | None = None,
     ) -> bool:
         documentation.add_response(status.HTTP_404_NOT_FOUND, "Could not find service")
         specification = documentation.to_openapi()
@@ -104,7 +159,7 @@ class BaseService(ABC):
 
     @classmethod
     def add_get_documentation(
-        cls, documentation: EndpointDocumentation, description: str | None = None
+            cls, documentation: EndpointDocumentation, description: str | None = None
     ) -> bool:
         """
         Adds an OpenAPI documentation for a GET endpoint on this service.
@@ -120,7 +175,7 @@ class BaseService(ABC):
 
     @classmethod
     def add_post_documentation(
-        cls, documentation: EndpointDocumentation, description: str | None = None
+            cls, documentation: EndpointDocumentation, description: str | None = None
     ) -> bool:
         """
         Adds an OpenAPI documentation for a POST endpoint on this service.
@@ -136,7 +191,7 @@ class BaseService(ABC):
 
     @classmethod
     def add_delete_documentation(
-        cls, documentation: EndpointDocumentation, description: str | None = None
+            cls, documentation: EndpointDocumentation, description: str | None = None
     ) -> bool:
         """
         Adds an OpenAPI documentation for a DELETE endpoint on this service.
@@ -188,6 +243,44 @@ class BaseService(ABC):
         """
         # pylint: disable=W0613
         return {}
+
+    @classmethod
+    def parse_page(
+            cls,
+            page: str | int | None,
+            page_size: str | int | None,
+            max_page_size: int | None = None,
+    ) -> tuple[int, int]:
+        """
+        Parses pagination values from request query parameters.
+
+        :param page: The requested page number, starting at 1
+        :type page: str | int | None
+        :param page_size: The requested page size
+        :type page_size: str | int | None
+        :param max_page_size: The maximum allowed page size, defaults to cls.MAX_PAGE_SIZE
+        :type max_page_size: int | None
+        :return: Parsed page and page size
+        :rtype: tuple[int, int]
+        """
+        if max_page_size is None:
+            max_page_size = cls.MAX_PAGE_SIZE
+        try:
+            parsed_page = 1 if page is None else int(page)
+            parsed_page_size = max_page_size if page_size is None else int(page_size)
+        except (TypeError, ValueError) as exception:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Invalid pagination parameters",
+            ) from exception
+
+        if parsed_page < 1 or parsed_page_size < 1 or parsed_page_size > max_page_size:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Invalid pagination parameters",
+            )
+
+        return parsed_page, parsed_page_size
 
     @classmethod
     def get_persistent_storage(cls) -> dict[str, Any]:

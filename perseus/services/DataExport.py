@@ -6,7 +6,11 @@ import inspect
 from perseus.security import CoreRoleName
 from perseus.datamanager import DatabaseManager, Project
 import perseus.states
-from perseus.documentation import EndpointDocumentation
+from perseus.documentation import (
+    EndpointDocumentation,
+    EndpointDocumentationProperty,
+    EndpointDocumentationPropertyType,
+)
 
 from .BaseService import BaseService
 
@@ -19,7 +23,93 @@ class DataExport(BaseService):
         DataExport.add_frontend_menu_item("Data Export", "FileDownload")
 
         get_doc = EndpointDocumentation("options", "Fetch options for data export")
-        get_doc.add_response(200, "Action was completed", [], {})
+        get_doc.add_response(
+            200,
+            "Data export options were retrieved successfully",
+            [
+                EndpointDocumentationProperty(
+                    "project_types",
+                    EndpointDocumentationPropertyType.ARRAY,
+                    items=EndpointDocumentationProperty(
+                        "items", EndpointDocumentationPropertyType.STRING
+                    ),
+                ),
+                EndpointDocumentationProperty(
+                    "calls",
+                    EndpointDocumentationPropertyType.ARRAY,
+                    items=EndpointDocumentationProperty(
+                        "items", EndpointDocumentationPropertyType.STRING
+                    ),
+                ),
+                EndpointDocumentationProperty(
+                    "states",
+                    EndpointDocumentationPropertyType.ARRAY,
+                    items=EndpointDocumentationProperty(
+                        "items", EndpointDocumentationPropertyType.STRING
+                    ),
+                ),
+            ],
+            {
+                "project_types": ["Research", "Teaching"],
+                "calls": ["NHR", "DFG"],
+                "states": ["APPROVED", "SUBMITTED"],
+            },
+        )
+        DataExport.add_get_documentation(get_doc)
+
+        post_doc = EndpointDocumentation("export", "Export projects by filter criteria")
+        post_doc.request_body = EndpointDocumentationProperty(
+            "object",
+            EndpointDocumentationPropertyType.OBJECT,
+            properties=[
+                EndpointDocumentationProperty(
+                    "project_types",
+                    EndpointDocumentationPropertyType.ARRAY,
+                    EndpointDocumentationPropertyType.NULL,
+                    items=EndpointDocumentationProperty(
+                        "items", EndpointDocumentationPropertyType.STRING
+                    ),
+                ),
+                EndpointDocumentationProperty(
+                    "calls",
+                    EndpointDocumentationPropertyType.ARRAY,
+                    EndpointDocumentationPropertyType.NULL,
+                    items=EndpointDocumentationProperty(
+                        "items", EndpointDocumentationPropertyType.STRING
+                    ),
+                ),
+                EndpointDocumentationProperty(
+                    "states",
+                    EndpointDocumentationPropertyType.ARRAY,
+                    EndpointDocumentationPropertyType.NULL,
+                    items=EndpointDocumentationProperty(
+                        "items", EndpointDocumentationPropertyType.STRING
+                    ),
+                ),
+            ],
+        )
+        post_doc.add_response(
+            200,
+            "Projects were exported successfully",
+            [
+                EndpointDocumentationProperty(
+                    "projects",
+                    EndpointDocumentationPropertyType.ARRAY,
+                    items=Project.openapi_documentation_property(),
+                )
+            ],
+            {
+                "projects": [
+                    {
+                        "_id": "6735c0d3594ba1e5b022def0",
+                        "title": "Example Project",
+                        "project_type": "Research",
+                        "call": "DFG",
+                    }
+                ]
+            },
+        )
+        DataExport.add_post_documentation(post_doc)
 
     @classmethod
     def handle_get(cls, path: str, **kwargs) -> dict[str, Any]:
@@ -58,7 +148,7 @@ class DataExport(BaseService):
             response_dict["states"] = sorted(response_dict["states"])
 
             return response_dict
-        return {}
+        return {"items": []}
 
     @classmethod
     def handle_post(
@@ -89,4 +179,4 @@ class DataExport(BaseService):
                         p_dict["files"][k] = str(v)
                     results.append(p_dict)
             return {"projects": results}
-        return {}
+        return {"projects": []}

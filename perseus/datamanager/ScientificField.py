@@ -84,6 +84,8 @@ class ScientificField(DatabaseItem):
     def json_repr(self) -> dict[str, Any]:
         base = super().json_repr()
         base["name"] = self.name
+        base["research_area"] = self.research_area
+        base["scientific_discipline"] = self.scientific_discipline
         return base
 
     @classmethod

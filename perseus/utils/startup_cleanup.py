@@ -15,7 +15,7 @@ def startup_cleanup():
     """
     production_logger.info("Starting cleanup before initializing PERSEUS")
     db_manager = DatabaseManager()
-    all_items = db_manager.get_items(FrontendMenuItem)
+    all_items = db_manager.get_items(FrontendMenuItem) or []
     response = True
     for item in all_items:
         if not db_manager.delete_item(item):

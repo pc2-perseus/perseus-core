@@ -21,7 +21,7 @@ class RoleManager(BaseService):
         get_doc = EndpointDocumentation("all", "Get all roles")
         get_doc.add_response(
             200,
-            "Action was completed successfully",
+            "Roles were retrieved successfully",
             [
                 EndpointDocumentationProperty(
                     "roles",
@@ -353,7 +353,7 @@ class RoleManager(BaseService):
                             },
                         ],
                     },
-                ]
+                ],
             },
         )
 
@@ -406,18 +406,35 @@ class RoleManager(BaseService):
         )
         post_doc.add_response(
             200,
-            "Action was completed successfully",
+            "Role was updated successfully",
             [
                 EndpointDocumentationProperty(
-                    "oid", EndpointDocumentationPropertyType.STRING
+                    "result", EndpointDocumentationPropertyType.BOOLEAN
                 )
             ],
-            {"oid": "6727c30638a62c9a1db7e40c"},
+            {"result": True},
+        )
+
+        delete_doc = EndpointDocumentation("{role_name}", "Delete a role")
+        delete_doc.add_response(
+            200,
+            "Role deletion was processed",
+            [
+                EndpointDocumentationProperty(
+                    "result", EndpointDocumentationPropertyType.BOOLEAN
+                )
+            ],
+            {"result": False},
         )
 
         RoleManager.add_get_documentation(get_doc)
         RoleManager.add_post_documentation(
-            post_doc, description="Update the role with NAME"
+            post_doc,
+            description="Update an existing role identified by the request body name field.",
+        )
+        RoleManager.add_delete_documentation(
+            delete_doc,
+            description="Delete a role. Currently a no-op: always returns result=false.",
         )
 
     @classmethod
@@ -475,7 +492,7 @@ class RoleManager(BaseService):
                 return {"result": False}
             given_id = db_manager.add_item(patched_role)
             return {"result": given_id is not None}
-        return {}
+        return {"result": False}
 
     @classmethod
     def handle_delete(cls, path: str, **kwargs) -> dict[str, Any]:
@@ -489,4 +506,4 @@ class RoleManager(BaseService):
 
         deletion_result = db_manager.delete_role(fetched_role)
         return {"result": True if deletion_result else False}"""
-        return {}
+        return {"result": False}

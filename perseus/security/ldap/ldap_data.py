@@ -17,15 +17,20 @@ from perseus.config import (
     LDAP_USER_EMAIL_ATTRIBUTE,
     LDAP_USER_FULL_NAME_ATTRIBUTE,
     LDAP_USER_GROUPS_ATTRIBUTE,
+    LDAP_USER_ATTRIBUTE,
 )
 
 
-def ldap_data(username: str, check_only: bool = False) -> dict | bool:
+def ldap_data(
+    search_filter: str, return_user_data: bool = False, check_only: bool = False
+) -> dict | bool:
     """
-    Fetches LDAP user information
+    Fetches LDAP (user) information
 
-    :param username: The requested user
-    :type username: str
+    :param search_filter: The LDAP search filter
+    :type search_filter: str
+    :param return_user_data: Return a pre-defined dictionary of the users data: username, groups, mail_address, common_name. Make sure that the search filter returns an user object
+    :type return_user_data: bool
     :param check_only: Only check whether the user exists in LDAP. If yes, True will be returned. False otherwise.
     :type check_only: bool
     :return: The returned user data. If check_only is True, bool will be returned
@@ -60,9 +65,8 @@ def ldap_data(username: str, check_only: bool = False) -> dict | bool:
         development_logger.error("Could not connect to LDAP server", exc_info=True)
         return {}
 
-    user_search_filter = LDAP_USER_FILTER.replace("{username}", username)
-
     search_attributes = [
+        LDAP_USER_ATTRIBUTE,
         LDAP_USER_FULL_NAME_ATTRIBUTE,
         LDAP_USER_EMAIL_ATTRIBUTE,
         LDAP_USER_GROUPS_ATTRIBUTE,
@@ -71,15 +75,15 @@ def ldap_data(username: str, check_only: bool = False) -> dict | bool:
     try:
         if not bind_conn.search(
             search_base=LDAP_BASE_DN,
-            search_filter=user_search_filter,
+            search_filter=search_filter,
             search_scope=ldap3.SUBTREE,
             attributes=search_attributes,
         ):
             production_logger.info(
-                f"Could not fetch data from user {username}. Maybe the user does not exists or we do not have access to fetch data."
+                f"Could not fetch data using ldap filter {search_filter}. Maybe the user does not exists or we do not have access to fetch data."
             )
             development_logger.info(
-                f"Could not fetch data from user {username}. Maybe the user does not exists or we do not have access to fetch data."
+                f"Could not fetch data using ldap filter {search_filter}. Maybe the user does not exists or we do not have access to fetch data."
             )
             return {}
     except LDAPInvalidFilterError:
@@ -94,17 +98,24 @@ def ldap_data(username: str, check_only: bool = False) -> dict | bool:
         else:
             return False
 
-    user = bind_conn.entries[0]
+    if return_user_data is True:
+        user = bind_conn.entries[0]
 
-    _user_full_name = user.entry_attributes_as_dict[LDAP_USER_FULL_NAME_ATTRIBUTE]
-    _user_mail_address = user.entry_attributes_as_dict[LDAP_USER_EMAIL_ATTRIBUTE]
-    _user_groups = user.entry_attributes_as_dict[LDAP_USER_GROUPS_ATTRIBUTE]
+        _username = user.entry_attributes_as_dict[LDAP_USER_ATTRIBUTE][0]
+        _user_full_name = user.entry_attributes_as_dict[LDAP_USER_FULL_NAME_ATTRIBUTE][
+            0
+        ]
+        _user_mail_address = user.entry_attributes_as_dict[LDAP_USER_EMAIL_ATTRIBUTE][0]
+        _user_groups = user.entry_attributes_as_dict[LDAP_USER_GROUPS_ATTRIBUTE]
 
+        return {
+            "username": _username,
+            "groups": _user_groups,
+            "mail_address": _user_mail_address,
+            "common_name": _user_full_name,
+        }
+
+    entries = bind_conn.entries
     bind_conn.unbind()
 
-    return {
-        "username": username,
-        "groups": _user_groups,
-        "mail_address": _user_mail_address,
-        "common_name": _user_full_name,
-    }
+    return entries

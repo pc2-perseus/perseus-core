@@ -1,4 +1,16 @@
-from typing import Any
+import datetime
+from typing import Any, TypedDict
+
+from fastapi import HTTPException
+from pymongo.errors import DuplicateKeyError
+
+from ..datamanager.Identity import Identity
+
+
+class IdentityDict(TypedDict):
+    external_id: str
+    provider: str
+
 
 from perseus.security import CoreRoleName
 from perseus.datamanager import (
@@ -24,7 +36,7 @@ class PersonCreate(BaseService):
         get_doc = EndpointDocumentation("options", "Get country options")
         get_doc.add_response(
             200,
-            "Action was completed successfully",
+            "Country options were retrieved successfully",
             [
                 EndpointDocumentationProperty(
                     "countries",
@@ -93,6 +105,7 @@ class PersonCreate(BaseService):
                 EndpointDocumentationProperty(
                     "nationalities",
                     EndpointDocumentationPropertyType.ARRAY,
+                    EndpointDocumentationPropertyType.NULL,
                     items=EndpointDocumentationProperty(
                         "items", EndpointDocumentationPropertyType.STRING
                     ),
@@ -102,17 +115,63 @@ class PersonCreate(BaseService):
                     EndpointDocumentationPropertyType.STRING,
                     EndpointDocumentationPropertyType.NULL,
                 ),
+                EndpointDocumentationProperty(
+                    "orcid",
+                    EndpointDocumentationPropertyType.STRING,
+                    EndpointDocumentationPropertyType.NULL,
+                ),
+                EndpointDocumentationProperty(
+                    "identities",
+                    EndpointDocumentationPropertyType.ARRAY,
+                    EndpointDocumentationPropertyType.NULL,
+                    items=EndpointDocumentationProperty(
+                        "items",
+                        EndpointDocumentationPropertyType.OBJECT,
+                        properties=[
+                            EndpointDocumentationProperty(
+                                "external_id",
+                                EndpointDocumentationPropertyType.STRING,
+                            ),
+                            EndpointDocumentationProperty(
+                                "provider",
+                                EndpointDocumentationPropertyType.STRING,
+                            ),
+                        ],
+                    ),
+                ),
             ],
         )
         post_doc.add_response(
             200,
-            "Action was completed successfully",
+            "Person was created successfully",
             [
                 EndpointDocumentationProperty(
-                    "oid", EndpointDocumentationPropertyType.STRING
-                )
+                "oid",
+                EndpointDocumentationPropertyType.STRING,
+                EndpointDocumentationPropertyType.NULL,
+            )
             ],
             {"oid": "6727c30638a62c9a1db7e40c"},
+        )
+        post_doc.add_response(
+            400,
+            "An identity with this provider already exists",
+            [
+                EndpointDocumentationProperty(
+                    "detail", EndpointDocumentationPropertyType.STRING
+                )
+            ],
+            {"detail": "An identity with this provider already exists"},
+        )
+        post_doc.add_response(
+            409,
+            "An identity with this external_id already exists",
+            [
+                EndpointDocumentationProperty(
+                    "detail", EndpointDocumentationPropertyType.STRING
+                )
+            ],
+            {"detail": "An identity with this external_id already exists"},
         )
 
         PersonCreate.add_get_documentation(
@@ -125,7 +184,7 @@ class PersonCreate(BaseService):
     def handle_get(cls, path: str, **kwargs) -> dict[str, Any]:
         if path == "options":
             return {"countries": [{"label": c.value, "value": c.name} for c in Country]}
-        return {}
+        return {"items": []}
 
     @classmethod
     def handle_post(
@@ -139,11 +198,25 @@ class PersonCreate(BaseService):
         phone: str | None = None,
         homepage: str | None = None,
         nationalities: list[str] | None = None,
+        identities: list[IdentityDict] | None = None,
         cor: str | None = None,
+        orcid: str | None = None,
         **kwargs,
     ) -> dict[str, Any]:
         # pylint: disable=R0913,R0917
         if path == "create":
+
+            # check duplicate identity providers in request
+            if identities is not None:
+                provider_set = set()
+                for identity in identities:
+                    if identity["provider"] in provider_set:
+                        raise HTTPException(
+                            status_code=400,
+                            detail="An identity with this provider already exists",
+                        )
+                    provider_set.add(identity["provider"])
+
             db_manager = DatabaseManager()
             person = Person(
                 username=username if username != "" else None,
@@ -153,16 +226,37 @@ class PersonCreate(BaseService):
                 email=email,
                 phone=phone if phone != "" else None,
                 homepage=homepage if homepage != "" else None,
+                orcid=orcid if orcid != "" else None,
                 nationalities=(
                     [Country[n] for n in nationalities]
                     if nationalities is not None
                     else []
                 ),
+                identities=(
+                    [
+                        Identity(
+                            external_id=identity["external_id"],
+                            provider=identity["provider"],
+                            linked_at=datetime.datetime.now(),
+                        )
+                        for identity in identities
+                    ]
+                    if identities is not None
+                    else []
+                ),
             )
             if cor is not None and cor != "":
                 person.location = Location(country=Country[cor])
-            oid = db_manager.add_item(person)
+            try:
+                oid = db_manager.add_item(person)
+            except DuplicateKeyError:
+                raise HTTPException(
+                    status_code=409,
+                    detail="An identity with this external_id already exists",
+                )
+            
             if oid is None:
                 return {"oid": None}
             return {"oid": str(oid)}
-        return {}
+            
+        return {"oid": None}

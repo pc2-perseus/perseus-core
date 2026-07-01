@@ -1,5 +1,5 @@
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Self
 
 from bson import ObjectId
 
@@ -60,6 +60,57 @@ class DatabaseItem:
         for k in json_dict["files"]:
             json_dict["files"][k] = str(json_dict["files"][k])
         return json_dict
+
+    # SIGNALS
+
+    def emit_events_creation(self):
+        """
+        Emits a creation event related to a database item.
+
+        This method sends a signal indicating that a database item creation event
+        has occurred.
+        """
+        from perseus.utils.signals.create_and_send_signal import (  # noqa: PLC0415
+            DatabaseItemEventType,
+            send_database_item_signal,
+        ) # lazy import to avoid circular imports
+
+        send_database_item_signal(self, DatabaseItemEventType.CREATE)
+
+    def emit_events_update(self, old: Self):
+        """
+        Emit an event signaling that a database item has been updated.
+
+        This method is responsible for notifying listeners about the update
+        of a database item by emitting a signal. An additional payload with
+        information about the old item state is included in the signal.
+
+        Parameters:
+        old (Self): The previous state of the database item to be included
+                    in the event payload. Must be the same type as the current.
+        """
+        from perseus.utils.signals.create_and_send_signal import (  # noqa: PLC0415
+            DatabaseItemEventType,
+            send_database_item_signal,
+        ) # lazy import to avoid circular imports
+
+        send_database_item_signal(
+            self, DatabaseItemEventType.UPDATE, additional_payload={"old": old}
+        )
+
+    def emit_events_deletion(self):
+        """
+        Emits a deletion event for a database item.
+
+        This method triggers a signal to broadcast that a database item has been
+        deleted.
+        """
+        from perseus.utils.signals.create_and_send_signal import (  # noqa: PLC0415
+            DatabaseItemEventType,
+            send_database_item_signal,
+        ) # lazy import to avoid circular imports
+
+        send_database_item_signal(self, DatabaseItemEventType.DELETE)
 
     @classmethod
     def load(cls, **kwargs):

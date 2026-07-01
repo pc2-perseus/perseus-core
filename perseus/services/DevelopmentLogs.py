@@ -6,6 +6,7 @@ from perseus.utils import tail
 from perseus.documentation import (
     EndpointDocumentation,
     EndpointDocumentationProperty,
+    EndpointDocumentationParameter,
     EndpointDocumentationPropertyType,
 )
 
@@ -19,10 +20,10 @@ class DevelopmentLogs(BaseService):
         DevelopmentLogs.add_permission(CoreRoleName.SECURITY_MANAGER)
         DevelopmentLogs.add_frontend_menu_item("Development Logs", "FormatAlignLeft")
 
-        get_doc = EndpointDocumentation("log", "Get last 250 log entries")
+        get_doc = EndpointDocumentation("{path}", "Get last 250 log entries")
         get_doc.add_response(
             200,
-            "Action was completed successfully",
+            "Development log entries were retrieved successfully",
             [
                 EndpointDocumentationProperty(
                     "lines",
@@ -46,6 +47,15 @@ class DevelopmentLogs(BaseService):
                     "2024-11-14 10:25:02,059 - INFO - RANDOM_IP requested GET /validate",
                 ]
             },
+        )
+        get_doc.add_parameter(
+            EndpointDocumentationParameter(
+                name="path",
+                parameter_type="path",
+                property_type=EndpointDocumentationPropertyType.STRING,
+                required=True,
+                description="Numeric path value used as offset for reading the development log.",
+            )
         )
 
         DevelopmentLogs.add_get_documentation(

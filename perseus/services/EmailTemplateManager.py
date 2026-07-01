@@ -25,15 +25,12 @@ class EmailTemplateManager(BaseService):
         get_doc = EndpointDocumentation("all", "Get all email templates")
         get_doc.add_response(
             200,
-            "Action was completed successfully",
+            "Email templates were retrieved successfully",
             [
                 EndpointDocumentationProperty(
                     "templates",
                     EndpointDocumentationPropertyType.ARRAY,
-                    templates=EndpointDocumentationProperty(
-                        "templates",
-                        EndpointDocumentationPropertyType.ARRAY,
-                    ),
+                    items=EmailTemplate.openapi_documentation_property(),
                 ),
             ],
             {
@@ -69,33 +66,15 @@ class EmailTemplateManager(BaseService):
         )
         get_specific_doc.add_response(
             200,
-            "Action was completed successfully",
+            "Email template was retrieved successfully",
             [
+                EndpointDocumentationProperty("_id", EndpointDocumentationPropertyType.STRING),
+                EndpointDocumentationProperty("template_id", EndpointDocumentationPropertyType.STRING),
+                EndpointDocumentationProperty("name", EndpointDocumentationPropertyType.STRING),
+                EndpointDocumentationProperty("content", EndpointDocumentationPropertyType.STRING),
                 EndpointDocumentationProperty(
-                    "object",
-                    EndpointDocumentationPropertyType.OBJECT,
-                    properties=[
-                        EndpointDocumentationProperty(
-                            "_id",
-                            EndpointDocumentationPropertyType.STRING,
-                        ),
-                        EndpointDocumentationProperty(
-                            "template_id",
-                            EndpointDocumentationPropertyType.STRING,
-                        ),
-                        EndpointDocumentationProperty(
-                            "name",
-                            EndpointDocumentationPropertyType.STRING,
-                        ),
-                        EndpointDocumentationProperty(
-                            "content",
-                            EndpointDocumentationPropertyType.STRING,
-                        ),
-                        EndpointDocumentationProperty(
-                            "email_template_type",
-                            EndpointDocumentationPropertyType.STRING,
-                        ),
-                    ],
+                    "email_template_type",
+                    EndpointDocumentationPropertyType.STRING,
                 ),
             ],
             {
@@ -113,7 +92,7 @@ class EmailTemplateManager(BaseService):
         get_format_doc.add_parameter(
             EndpointDocumentationParameter(
                 "format_email_template",
-                description="The email template to be formatted",
+                description="The object id of the email template to format",
                 parameter_type="query",
                 property_type=EndpointDocumentationPropertyType.STRING,
                 required=True,
@@ -122,7 +101,7 @@ class EmailTemplateManager(BaseService):
         get_format_doc.add_parameter(
             EndpointDocumentationParameter(
                 "format_project",
-                description="The project with the project information that should format the template",
+                description="The object id of the project whose data should be used to format the template",
                 parameter_type="query",
                 property_type=EndpointDocumentationPropertyType.STRING,
                 required=True,
@@ -130,33 +109,27 @@ class EmailTemplateManager(BaseService):
         )
         get_format_doc.add_response(
             200,
-            "Action was completed successfully",
+            "Email template was formatted successfully",
             [
                 EndpointDocumentationProperty(
-                    "object",
-                    EndpointDocumentationPropertyType.OBJECT,
-                    properties=[
-                        EndpointDocumentationProperty(
-                            "_id",
-                            EndpointDocumentationPropertyType.STRING,
-                        ),
-                        EndpointDocumentationProperty(
-                            "template_id",
-                            EndpointDocumentationPropertyType.STRING,
-                        ),
-                        EndpointDocumentationProperty(
-                            "name",
-                            EndpointDocumentationPropertyType.STRING,
-                        ),
-                        EndpointDocumentationProperty(
-                            "content",
-                            EndpointDocumentationPropertyType.STRING,
-                        ),
-                        EndpointDocumentationProperty(
-                            "email_template_type",
-                            EndpointDocumentationPropertyType.STRING,
-                        ),
-                    ],
+                    "_id",
+                    EndpointDocumentationPropertyType.STRING,
+                ),
+                EndpointDocumentationProperty(
+                    "template_id",
+                    EndpointDocumentationPropertyType.STRING,
+                ),
+                EndpointDocumentationProperty(
+                    "name",
+                    EndpointDocumentationPropertyType.STRING,
+                ),
+                EndpointDocumentationProperty(
+                    "content",
+                    EndpointDocumentationPropertyType.STRING,
+                ),
+                EndpointDocumentationProperty(
+                    "email_template_type",
+                    EndpointDocumentationPropertyType.STRING,
                 ),
             ],
             {
@@ -175,13 +148,22 @@ class EmailTemplateManager(BaseService):
         )
         post_new_doc.add_response(
             200,
-            "Action was completed",
+            "Email template was created successfully",
             [
                 EndpointDocumentationProperty(
                     "result", EndpointDocumentationPropertyType.BOOLEAN
-                )
+                ),
+                EndpointDocumentationProperty(
+                    "content",
+                    EndpointDocumentationPropertyType.OBJECT,
+                    properties=[
+                        EndpointDocumentationProperty(
+                            "_id", EndpointDocumentationPropertyType.STRING
+                        )
+                    ],
+                ),
             ],
-            {"result": True},
+            {"result": True, "content": {"_id": "6sd887aa074764742871aaff"}},
         )
 
         post_validate_doc = EndpointDocumentation(
@@ -190,7 +172,7 @@ class EmailTemplateManager(BaseService):
         )
         post_validate_doc.add_response(
             200,
-            "Action was completed",
+            "Email template content was validated successfully",
             [
                 EndpointDocumentationProperty(
                     "result", EndpointDocumentationPropertyType.BOOLEAN
@@ -204,10 +186,6 @@ class EmailTemplateManager(BaseService):
             properties=[
                 EndpointDocumentationProperty(
                     "email_template_content",
-                    EndpointDocumentationPropertyType.STRING,
-                ),
-                EndpointDocumentationProperty(
-                    "format_email_template",
                     EndpointDocumentationPropertyType.STRING,
                 ),
             ],
@@ -229,13 +207,16 @@ class EmailTemplateManager(BaseService):
         )
         post_update_doc.add_response(
             200,
-            "Action was completed",
+            "Email template was updated successfully",
             [
                 EndpointDocumentationProperty(
                     "result", EndpointDocumentationPropertyType.BOOLEAN
-                )
+                ),
+                EndpointDocumentationProperty(
+                    "_id", EndpointDocumentationPropertyType.STRING
+                ),
             ],
-            {"result": True},
+            {"result": True, "_id": "6sd887aa074764742871aaff"},
         )
 
         delete_doc = EndpointDocumentation("{template_oid}", "Delete an email template")
@@ -250,7 +231,7 @@ class EmailTemplateManager(BaseService):
         )
         delete_doc.add_response(
             200,
-            "Action was completed",
+            "Email template was deleted successfully",
             [
                 EndpointDocumentationProperty(
                     "result", EndpointDocumentationPropertyType.BOOLEAN
@@ -269,7 +250,7 @@ class EmailTemplateManager(BaseService):
         EmailTemplateManager.add_post_documentation(post_validate_doc)
         EmailTemplateManager.add_post_documentation(
             post_update_doc,
-            "Updates an existing email template. It is a good practice to validate the template content via /update endpoint before submitting it.",
+            "Updates an existing email template. It is a good practice to validate the template content via /validate endpoint before submitting it.",
         )
         EmailTemplateManager.add_delete_documentation(delete_doc)
 

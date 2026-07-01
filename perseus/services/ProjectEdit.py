@@ -40,7 +40,7 @@ class ProjectEdit(BaseService):
         )
         get_doc.add_response(
             200,
-            "Action was completed",
+            "Project edit options were retrieved successfully",
             [
                 EndpointDocumentationProperty(
                     "source_names",
@@ -217,10 +217,12 @@ class ProjectEdit(BaseService):
                 EndpointDocumentationPropertyType.OBJECT,
                 properties=[
                     EndpointDocumentationProperty(
-                        "comment", EndpointDocumentationPropertyType.STRING
+                        "comment",
+                        EndpointDocumentationPropertyType.STRING,
+                        EndpointDocumentationPropertyType.NULL,
                     ),
                     Project.openapi_documentation_property(
-                        property_name="edited_project"
+                        accept_null=True, property_name="edited_project"
                     ),
                 ],
             ),
@@ -238,7 +240,7 @@ class ProjectEdit(BaseService):
 
         post_doc.add_response(
             200,
-            "Action was completed",
+            "Project was updated successfully",
             [
                 EndpointDocumentationProperty(
                     "response", EndpointDocumentationPropertyType.BOOLEAN
@@ -302,7 +304,17 @@ class ProjectEdit(BaseService):
                     )
                 ],
             }
-        return {}
+        
+        return {
+            "source_names": [],
+            "project_types": [],
+            "scientific_fields": [],
+            "calls": [],
+            "persons": [],
+            "institutes": [],
+            "organizations": [],
+            "states": [],
+        }
 
     @classmethod
     def handle_post(

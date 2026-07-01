@@ -17,6 +17,7 @@ from perseus.datamanager import (
 from perseus.documentation import (
     EndpointDocumentation,
     EndpointDocumentationProperty,
+    EndpointDocumentationParameter,
     EndpointDocumentationPropertyType,
 )
 
@@ -47,19 +48,38 @@ class GDPR(BaseService):
         GDPR.add_permission(CoreRoleName.OWNER)
         GDPR.add_permission(CoreRoleName.PRIVACY_MANAGER)
 
+        get_check_doc = EndpointDocumentation("check", "Check GDPR service availability")
+        get_check_doc.add_response(
+            200,
+            "GDPR service check completed successfully",
+            [],
+            {},
+        )
+        GDPR.add_get_documentation(get_check_doc)
+
         get_doc = EndpointDocumentation(
             "{person_id}", "Create ZIP containing GDPR information"
         )
         get_doc.add_response(
             200,
-            "Action was completed successfully",
+            "GDPR export file id was created successfully",
             [
                 EndpointDocumentationProperty(
                     "file_id",
                     EndpointDocumentationPropertyType.STRING,
+                    EndpointDocumentationPropertyType.NULL,
                 ),
             ],
             {"file_id": "GDPR_Jon_Doe_4402675f-15de-4611-b170-b26df5226837"},
+        )
+        get_doc.add_parameter(
+            EndpointDocumentationParameter(
+                name="person_id",
+                parameter_type="path",
+                property_type=EndpointDocumentationPropertyType.STRING,
+                required=True,
+                description="The object id of the person whose GDPR export ZIP should be created.",
+            )
         )
 
         GDPR.add_get_documentation(get_doc)
@@ -73,7 +93,7 @@ class GDPR(BaseService):
         files = []
         person = db_manager.get_item(Person, oid=path)
         if person is None:
-            return {}
+            return {"file_id": None}
         files.extend([(name, person.files[name]) for name in person.files.keys()])
         person_dict = person.db_repr()
         del person_dict["_id"]
@@ -89,7 +109,7 @@ class GDPR(BaseService):
             },
         )
         if raw_projects is None:
-            return {}
+            return {"file_id": None}
         projects = []
         for project in raw_projects:
             project_dict = project.db_repr()

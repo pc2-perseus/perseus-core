@@ -5,6 +5,7 @@ from itertools import groupby
 from perseus.security import CoreRoleName
 from perseus.datamanager import DatabaseManager, Project, Source
 from perseus.logger import production_logger
+from perseus.state_machine import Path, StateMachine
 from perseus.states.default_state_machine import default_state_machine
 
 from perseus.documentation import (
@@ -25,7 +26,7 @@ class ProjectCreate(BaseService):
         get_doc = EndpointDocumentation("options", "Get types and calls options")
         get_doc.add_response(
             200,
-            "Action was completed successfully",
+            "Project type and call options were retrieved successfully",
             [
                 EndpointDocumentationProperty(
                     "types",
@@ -106,14 +107,21 @@ class ProjectCreate(BaseService):
                     EndpointDocumentationPropertyType.STRING,
                     EndpointDocumentationPropertyType.NULL,
                 ),
+                EndpointDocumentationProperty(
+                    "source",
+                    EndpointDocumentationPropertyType.STRING,
+                    EndpointDocumentationPropertyType.NULL,
+                ),
             ],
         )
         post_doc.add_response(
             200,
-            "Action was completed successfully",
+            "Project created successfully",
             [
                 EndpointDocumentationProperty(
-                    "oid", EndpointDocumentationPropertyType.STRING
+                    "oid",
+                    EndpointDocumentationPropertyType.STRING,
+                    EndpointDocumentationPropertyType.NULL,
                 )
             ],
             {"oid": "6727c30638a62c9a1db7e40c"},
@@ -140,7 +148,7 @@ class ProjectCreate(BaseService):
                 Project, "project_type", str, allow_none=False
             )
             return {"types": all_types, "calls": all_calls}
-        return {}
+        return {"types": [], "calls": []}
 
     @classmethod
     def handle_post(
@@ -152,22 +160,47 @@ class ProjectCreate(BaseService):
         call: str | None = None,
         start: str | None = None,
         end: str | None = None,
+        source: str = "PERSEUS",
         **kwargs,
     ) -> dict[str, Any]:
         # pylint: disable=R0913,R0917
         if path == "create":
             db_manager = DatabaseManager()
-            perseus_projects = db_manager.get_items(Project, {"source.name": "PERSEUS"})
-            if perseus_projects is None:
+            source_projects = db_manager.get_items(
+                Project, search_filter={"source.name": source}
+            )
+            if source_projects is None:
                 return {"oid": None}
-            source = Source(
-                name="PERSEUS",
-                foreign_id=str(len(perseus_projects) + 1),
+            project_source = Source(
+                name=source,
+                foreign_id=(
+                    str(
+                        (
+                            max([int(p.source.foreign_id) for p in source_projects])
+                            if len(source_projects) > 0
+                            else 0
+                        )
+                        + 1
+                    )
+                ),
                 is_followup=False,
                 created=datetime.now(tz=timezone.utc),
                 raw={},
                 predecessor_id=None,
             )
+
+            # if project comes from Andromeda, append the Andromeda state machine to default state machine
+            if source == "Andromeda":
+                dsm = default_state_machine()
+                project_state_machine = StateMachine(
+                    Path(
+                        ("Andromeda", None),
+                        (dsm.path._items[0][0], ["SUBMITTED"]),
+                        *dsm.path._items[1:],
+                    )
+                )
+            else:
+                project_state_machine = default_state_machine()
 
             new_project = Project(
                 abbreviation=abbreviation,
@@ -175,11 +208,11 @@ class ProjectCreate(BaseService):
                 description=None,
                 project_type=project_type,
                 call=call,
-                source=source,
+                source=project_source,
                 scientific_fields=[],
-                start=datetime.fromisoformat(start),
-                end=datetime.fromisoformat(end),
-                state_machine=default_state_machine(),
+                start=datetime.fromisoformat(start) if start is not None else None,
+                end=datetime.fromisoformat(end) if end is not None else None,
+                state_machine=project_state_machine,
                 principal_investigator_id=None,
                 person_of_contact_id=None,
                 affiliation_id=None,
@@ -204,4 +237,4 @@ class ProjectCreate(BaseService):
                 )
                 return {"oid": str(oid)}
             return {"oid": None}
-        return {}
+        return {"oid": None}

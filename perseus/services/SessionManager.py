@@ -12,7 +12,7 @@ from perseus.documentation import (
     EndpointDocumentationProperty,
     EndpointDocumentationPropertyType,
 )
-from perseus.config import SEND_NOTIFICATION_EXPIRING_TOKEN_DAYS
+from perseus.config import SEND_NOTIFICATION_EXPIRING_TOKEN_DAYS, LDAP_USER_FILTER
 
 from .BaseService import BaseService
 
@@ -28,43 +28,53 @@ class SessionManager(BaseService):
         get_doc = EndpointDocumentation("sessions", "Get all open sessions")
         get_doc.add_response(
             200,
-            "Action was completed successfully",
+            "Sessions were retrieved successfully",
             [
                 EndpointDocumentationProperty(
                     "sessions",
-                    EndpointDocumentationPropertyType.OBJECT,
-                    properties=[
-                        EndpointDocumentationProperty(
-                            "username", EndpointDocumentationPropertyType.STRING
-                        ),
-                        EndpointDocumentationProperty(
-                            "expires", EndpointDocumentationPropertyType.STRING
-                        ),
-                        EndpointDocumentationProperty(
-                            "is_api_token", EndpointDocumentationPropertyType.BOOLEAN
-                        ),
-                        EndpointDocumentationProperty(
-                            "blocked", EndpointDocumentationPropertyType.BOOLEAN
-                        ),
-                        EndpointDocumentationProperty(
-                            "api_permissions",
-                            EndpointDocumentationPropertyType.ARRAY,
-                            items=EndpointDocumentationProperty(
-                                "items",
-                                EndpointDocumentationPropertyType.OBJECT,
-                                properties=[
-                                    EndpointDocumentationProperty(
-                                        "http_method",
-                                        EndpointDocumentationPropertyType.STRING,
-                                    ),
-                                    EndpointDocumentationProperty(
-                                        "endpoint",
-                                        EndpointDocumentationPropertyType.STRING,
-                                    ),
-                                ],
+                    EndpointDocumentationPropertyType.ARRAY,
+                    items=EndpointDocumentationProperty(
+                        "items",
+                        EndpointDocumentationPropertyType.OBJECT,
+                        properties=[
+                            EndpointDocumentationProperty(
+                                "_id", EndpointDocumentationPropertyType.STRING
                             ),
-                        ),
-                    ],
+                            EndpointDocumentationProperty(
+                                "username",
+                                EndpointDocumentationPropertyType.STRING,
+                            ),
+                            EndpointDocumentationProperty(
+                                "expires", EndpointDocumentationPropertyType.STRING
+                            ),
+                            EndpointDocumentationProperty(
+                                "is_api_token",
+                                EndpointDocumentationPropertyType.BOOLEAN,
+                            ),
+                            EndpointDocumentationProperty(
+                                "blocked",
+                                EndpointDocumentationPropertyType.BOOLEAN,
+                            ),
+                            EndpointDocumentationProperty(
+                                "api_permissions",
+                                EndpointDocumentationPropertyType.ARRAY,
+                                items=EndpointDocumentationProperty(
+                                    "items",
+                                    EndpointDocumentationPropertyType.OBJECT,
+                                    properties=[
+                                        EndpointDocumentationProperty(
+                                            "http_method",
+                                            EndpointDocumentationPropertyType.STRING,
+                                        ),
+                                        EndpointDocumentationProperty(
+                                            "endpoint",
+                                            EndpointDocumentationPropertyType.STRING,
+                                        ),
+                                    ],
+                                ),
+                            ),
+                        ],
+                    ),
                 ),
             ],
             {
@@ -110,7 +120,7 @@ class SessionManager(BaseService):
         )
         post_doc_block.add_response(
             200,
-            "Action was completed",
+            "Session blocked successfully",
             [
                 EndpointDocumentationProperty(
                     "result", EndpointDocumentationPropertyType.BOOLEAN
@@ -135,7 +145,7 @@ class SessionManager(BaseService):
         )
         post_doc_unblock.add_response(
             200,
-            "Action was completed",
+            "Session unblocked successfully",
             [
                 EndpointDocumentationProperty(
                     "result", EndpointDocumentationPropertyType.BOOLEAN
@@ -182,11 +192,18 @@ class SessionManager(BaseService):
         )
         post_doc_token.add_response(
             200,
-            "Action was completed",
+            "API token created successfully",
             [
                 EndpointDocumentationProperty(
-                    "token", EndpointDocumentationPropertyType.STRING
-                )
+                    "token",
+                    EndpointDocumentationPropertyType.STRING,
+                    EndpointDocumentationPropertyType.NULL,
+                ),
+                EndpointDocumentationProperty(
+                    "result",
+                    EndpointDocumentationPropertyType.BOOLEAN,
+                    EndpointDocumentationPropertyType.NULL,
+                ),
             ],
             {"token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjoiZXhhbXBsZ..."},
         )
@@ -245,7 +262,8 @@ class SessionManager(BaseService):
             return False
 
         # check whether LDAP knows the user
-        check_user = ldap_data(token_name, check_only=True)
+        _search_filter = LDAP_USER_FILTER.replace("{username}", token_name)
+        check_user = ldap_data(_search_filter, check_only=True)
         if check_user is True:
             return False
 
@@ -291,10 +309,10 @@ class SessionManager(BaseService):
                 token_dict, get_private_key(), algorithm="RS256"
             )
             if fastapi_session is None:
-                return {}
+                return {"result": False}
             requested_by = get_token_username(fastapi_session)
             if requested_by is None:
-                return {}
+                return {"result": False}
 
             verified_token = SessionManager.verify_token_name(token_name, requested_by)
             if verified_token is False:
@@ -344,4 +362,4 @@ class SessionManager(BaseService):
                 ),
             )
             return {"token": jwt_token}
-        return {}
+        return {"result": False}

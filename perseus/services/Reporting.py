@@ -9,6 +9,11 @@ from perseus.datamanager import (
     Cluster,
     Role,
 )
+from perseus.documentation import (
+    EndpointDocumentation,
+    EndpointDocumentationProperty,
+    EndpointDocumentationPropertyType,
+)
 from perseus.security import CoreRoleName
 
 from .BaseService import BaseService
@@ -38,6 +43,65 @@ class Reporting(BaseService):
         Reporting.add_permission(CoreRoleName.OWNER)
         Reporting.add_permission(CoreRoleName.REPORTING_MANAGER)
         Reporting.add_frontend_menu_item("Reporting", "Summarize")
+
+        get_list_doc = EndpointDocumentation(
+            "list", "Get all available reporting items"
+        )
+        get_list_doc.add_response(
+            200,
+            "Reporting items were retrieved successfully",
+            [
+                EndpointDocumentationProperty(
+                    "items",
+                    EndpointDocumentationPropertyType.ARRAY,
+                    items=EndpointDocumentationProperty(
+                        "items",
+                        EndpointDocumentationPropertyType.OBJECT,
+                        properties=[
+                            EndpointDocumentationProperty(
+                                "_id",
+                                EndpointDocumentationPropertyType.STRING,
+                                EndpointDocumentationPropertyType.NULL,
+                            ),
+                            EndpointDocumentationProperty(
+                                "name", EndpointDocumentationPropertyType.STRING
+                            ),
+                            EndpointDocumentationProperty(
+                                "registered_service",
+                                EndpointDocumentationPropertyType.STRING,
+                            ),
+                            EndpointDocumentationProperty(
+                                "description",
+                                EndpointDocumentationPropertyType.STRING,
+                                EndpointDocumentationPropertyType.NULL,
+                            ),
+                            EndpointDocumentationProperty(
+                                "allow_single_project",
+                                EndpointDocumentationPropertyType.BOOLEAN,
+                            ),
+                            EndpointDocumentationProperty(
+                                "allow_time_frame",
+                                EndpointDocumentationPropertyType.BOOLEAN,
+                            ),
+                        ],
+                    ),
+                )
+            ],
+            {
+                "items": [
+                    {
+                        "_id": "6734a385088ed7cad3c386f7",
+                        "name": "Resource Granted Report",
+                        "registered_service": "Reporting",
+                        "description": "Granted resources over time",
+                        "allow_single_project": False,
+                        "allow_time_frame": True,
+                    }
+                ]
+            },
+        )
+
+        Reporting.add_get_documentation(get_list_doc)
 
     @classmethod
     def resource_granted_report(cls, start: str | None = None, end: str | None = None):
@@ -123,4 +187,4 @@ class Reporting(BaseService):
                 )
             }
 
-        return {}
+        return {"items": []}

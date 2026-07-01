@@ -1,0 +1,55 @@
+[project]
+name = "PERSEUS-core"
+description = "Compute project management for scientific HPC centers."
+version = "0.13.0"
+requires-python = "==3.12.7"
+dependencies = [
+    "fastapi==0.119.1",
+    "uvicorn==0.27",
+    "pymongo==4.6",
+    "pyjwt==2.8",
+    "cryptography",
+    "httpx",
+    "aiocron",
+    "python-gitlab",
+    "python-multipart",
+    "charset-normalizer",
+    "simple-file-checksum",
+    "ldap3",
+    "reportlab",
+    "seaborn",
+    "blinker==1.9.0",
+]
+
+[dependency-groups]
+dev = [
+    "freezegun",
+    "pytest",
+    "pytest-cov",
+    "black",
+    "sphinx",
+    "sphinx-rtd-theme",
+    "httpx",
+    "isort",
+    "pre-commit",
+    "pylint",
+    "vulture",
+    "safety",
+    "watchfiles",
+    "ruff==0.15.12",
+]
+
+[tool.uv]
+package = false
+default-groups = "all"
+
+[[tool.uv.index]]
+name = "pypi"
+url = "https://pypi.org/simple"
+
+[tool.ruff]
+include = ["pyproject.toml", "perseus/**/*.py"]
+
+[tool.ruff.lint]
+# add "F" later
+select = ["T201"]

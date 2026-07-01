@@ -1,14 +1,21 @@
+from datetime import datetime, timezone
 from typing import Any
 
-from perseus.security import CoreRoleName
+from fastapi import HTTPException
+
+from perseus.datamanager import (
+    DatabaseManager,
+    ResourcePriority,
+    Project,
+    ResourceValue,
+)
 from perseus.documentation import (
     EndpointDocumentation,
     EndpointDocumentationProperty,
     EndpointDocumentationPropertyType,
     EndpointDocumentationParameter,
 )
-from perseus.datamanager import DatabaseManager, ResourcePriority
-
+from perseus.security import CoreRoleName
 from .BaseService import BaseService
 
 
@@ -118,6 +125,58 @@ class PriorityManager(BaseService):
             {"result": True},
         )
 
+        post_doc_resource_priority = EndpointDocumentation(
+            "resource-priority",
+            "Update the priority value of the currently active granted resource for a project",
+            EndpointDocumentationProperty(
+                "payload",
+                EndpointDocumentationPropertyType.OBJECT,
+                properties=[
+                    EndpointDocumentationProperty(
+                        "project_oid", EndpointDocumentationPropertyType.STRING
+                    ),
+                    EndpointDocumentationProperty(
+                        "compute_project_id",
+                        EndpointDocumentationPropertyType.STRING,
+                    ),
+                    EndpointDocumentationProperty(
+                        "resource_id", EndpointDocumentationPropertyType.STRING
+                    ),
+                    EndpointDocumentationProperty(
+                        name="priority",
+                        description="An integer value or the priority_id of a ResourcePriority object",
+                        types=(
+                            EndpointDocumentationPropertyType.STRING,
+                            EndpointDocumentationPropertyType.NUMBER,
+                        ),
+                    ),
+                ],
+            ),
+        )
+        post_doc_resource_priority.add_response(
+            200,
+            "Action was completed",
+            [
+                EndpointDocumentationProperty(
+                    "result",
+                    EndpointDocumentationPropertyType.BOOLEAN,
+                ),
+            ],
+            {"result": True},
+        )
+        post_doc_resource_priority.add_response(
+            400,
+            "Missing required parameters",
+        )
+        post_doc_resource_priority.add_response(
+            404,
+            "Project not found, no matching active resource found, or the provided priority_id does not exist",
+        )
+        post_doc_resource_priority.add_response(
+            409,
+            "Multiple matching active resources found",
+        )
+
         delete_doc = EndpointDocumentation(
             "{resource_priority_oid}",
             "Delete a resource priority",
@@ -146,6 +205,7 @@ class PriorityManager(BaseService):
         PriorityManager.add_get_documentation(get_doc)
         PriorityManager.add_post_documentation(post_doc_create)
         PriorityManager.add_post_documentation(post_doc_update)
+        PriorityManager.add_post_documentation(post_doc_resource_priority)
         PriorityManager.add_delete_documentation(delete_doc)
 
     @classmethod
@@ -161,13 +221,19 @@ class PriorityManager(BaseService):
                 )
             }
 
+        raise HTTPException(status_code=404, detail="Path not found")
+
     @classmethod
     def handle_post(
         cls,
         path: str,
         priority_id: str | None = None,
         value: int | None = None,
-        **kwargs
+        project_oid: str | None = None,
+        compute_project_id: str | None = None,
+        resource_id: str | None = None,
+        priority: str | int | None = None,
+        **kwargs,
     ) -> dict[str, Any]:
         db_manager = DatabaseManager()
         if path == "create":
@@ -179,6 +245,15 @@ class PriorityManager(BaseService):
                 )
                 is not None
             }
+
+        if path == "resource-priority":
+            return cls._handle_post_priority(
+                project_oid=project_oid,
+                compute_project_id=compute_project_id,
+                resource_id=resource_id,
+                priority=priority,
+            )
+
         resource_priority = db_manager.get_item(ResourcePriority, oid=path)
         if resource_priority is None:
             return {"result": False}
@@ -187,6 +262,73 @@ class PriorityManager(BaseService):
         if value is not None:
             resource_priority.value = value
         return {"result": db_manager.add_item(resource_priority) is not None}
+
+    @classmethod
+    def _handle_post_priority(
+        cls,
+        project_oid: str | None = None,
+        compute_project_id: str | None = None,
+        resource_id: str | None = None,
+        priority: str | int | None = None,
+    ) -> dict[str, Any]:
+        db_manager = DatabaseManager()
+
+        if (
+            project_oid is None
+            or compute_project_id is None
+            or resource_id is None
+            or priority is None
+        ):
+            raise HTTPException(status_code=400, detail="Missing parameters")
+
+        # if the priority is a str, search for matching ResourcePriority
+        if isinstance(priority, str):
+            resource_priority = db_manager.get_item(
+                ResourcePriority,
+                search_filter={
+                    "priority_id": priority,
+                },
+            )
+            if resource_priority is None:
+                raise HTTPException(
+                    status_code=404,
+                    detail=f"Resource priority with ID {priority} not found",
+                )
+
+            priority = resource_priority.value
+
+        project = db_manager.get_item(Project, oid=project_oid)
+        if project is None:
+            raise HTTPException(status_code=404, detail="Project not found")
+
+        now = datetime.now(tz=timezone.utc)
+        granted_resources = project.granted_resources
+
+        matching_resources: list[ResourceValue] = []
+        for granted_resource in granted_resources:
+            if granted_resource.compute_project_id != compute_project_id:
+                continue
+            if granted_resource.resource_id != resource_id:
+                continue
+            if granted_resource.start > now or granted_resource.end < now:
+                continue
+
+            matching_resources.append(granted_resource)
+
+        if len(matching_resources) == 0:
+            raise HTTPException(status_code=404, detail="No matching resource found")
+
+        if len(matching_resources) > 1:
+            raise HTTPException(
+                status_code=409, detail="Multiple matching resources found"
+            )
+
+        matching_resource = matching_resources[0]
+        matching_resource.priority = priority
+
+        db_manager.add_item(project)
+
+        return {"result": True}
 
     @classmethod
     def handle_delete(cls, path: str, **kwargs) -> dict[str, Any]:

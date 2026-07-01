@@ -21,7 +21,7 @@ from .Settings import Settings
 from .LogRotation import LogRotation
 from .ProductionLogs import ProductionLogs
 from .DevelopmentLogs import DevelopmentLogs
-from .ResourceManager import ResourceManager
+from .ResourceManager.ResourceManager import ResourceManager
 from .VerticalCardListService import (
     VerticalCardListService,
     VerticalCardListServiceEntity,
@@ -37,3 +37,9 @@ from .EmailTemplateManager import EmailTemplateManager
 from .PriorityManager import PriorityManager
 from .StateMachineManager import StateMachineManager
 from .FrontendConfigurationManager import FrontendConfigurationManager
+from .ProjectMembers import ProjectMembers
+from .Andromeda.Andromeda import Andromeda
+from .SSHKeyManager import SSHKeyManager
+from .PersonIdentity import PersonIdentity
+from .JobManager import JobManager
+from .SystemStatus.SystemStatus import SystemStatus

@@ -1,4 +1,5 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from typing import Any
 
 from perseus.documentation.EndpointDocumentationProperty import (
@@ -10,6 +11,7 @@ from perseus.documentation.EndpointDocumentationPropertyType import (
 
 from .Country import Country
 from .DatabaseItem import DatabaseItem
+from .Identity import Identity
 from .Location import Location
 from .kwargs_by_dataclass import kwargs_by_dataclass
 
@@ -37,6 +39,12 @@ class Person(DatabaseItem):
     :type nationalities: list[Country]
     :param location: The place of residence of the person
     :type location: Location | None
+    :param affiliation_oid: The id of the affiliation the person belongs to
+    :type affiliation_oid: str | None
+    :param orcid: The ORCID-ID of the person
+    :type orcid: str | None
+    :param identities: The external identities of the person
+    :type identities: list[Identity]
     """
 
     # pylint: disable=too-many-instance-attributes
@@ -50,6 +58,10 @@ class Person(DatabaseItem):
     homepage: str | None = None
     nationalities: list[Country]
     location: Location | None = None
+    affiliation_oid: str | None = None
+    orcid: str | None = None
+    identities: list[Identity] = field(default_factory=list)
+    created_at: datetime = field(default_factory=lambda: datetime.now(tz=timezone.utc))
 
     def full_name(self) -> str:
         """
@@ -71,15 +83,29 @@ class Person(DatabaseItem):
         data["nationalities"] = [
             Country(nationality.value).name for nationality in self.nationalities
         ]
+        if hasattr(self, "identities") and self.identities is not None:
+            data["identities"] = [identity.db_repr() for identity in self.identities]
+        data["created_at"] = self.created_at.isoformat()
         return data
 
     @classmethod
     def load(cls, **kwargs) -> "Person":
         kwargs["nationalities"] = [Country[data] for data in kwargs["nationalities"]]
+
+        if "identities" in kwargs and kwargs["identities"] is not None:
+            kwargs["identities"] = [
+                Identity.load(**kwargs_by_dataclass(Identity, **identity))
+                for identity in kwargs["identities"]
+            ]
+
         if kwargs["location"] is not None:
             kwargs["location"] = Location.load(
                 **kwargs_by_dataclass(Location, **kwargs["location"])
             )
+
+        if "created_at" in kwargs:
+            kwargs["created_at"] = datetime.fromisoformat(kwargs["created_at"])
+
         return Person(**kwargs)
 
     def get_best_matches(self, persons: list["Person"]) -> list["Person"]:
@@ -194,7 +220,21 @@ class Person(DatabaseItem):
                         "items", EndpointDocumentationPropertyType.STRING
                     ),
                 ),
+                EndpointDocumentationProperty(
+                    "identities",
+                    EndpointDocumentationPropertyType.ARRAY,
+                    items=Identity.openapi_documentation_property(
+                        include_id=True,
+                        include_files=True,
+                        include_file_tags=True,
+                    ),
+                ),
                 Location.openapi_documentation_property(accept_null=True),
+                EndpointDocumentationProperty(
+                    "orcid",
+                    EndpointDocumentationPropertyType.STRING,
+                    EndpointDocumentationPropertyType.NULL,
+                ),
             ]
         )
         return base

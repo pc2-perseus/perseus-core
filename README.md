@@ -10,6 +10,28 @@ To learn more about PERSEUS, please visit the following:
 * [Documentation](https://perseus-project.pc2.uni-paderborn.de/docs/)
 * [Live demo](https://perseus-project.pc2.uni-paderborn.de/preview/)
 
+## Development
+
+This project uses [uv](https://docs.astral.sh/uv/) for dependency management.
+
+Install the locked dependencies:
+
+```sh
+uv sync
+```
+
+Add a runtime dependency:
+
+```sh
+uv add <package>
+```
+
+Add a development dependency:
+
+```sh
+uv add --dev <package>
+```
+
 ## License
 
 This project is licensed under the terms of the **MIT License**.

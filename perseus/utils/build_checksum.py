@@ -17,7 +17,7 @@ def build_checksum():
         sums = ""
         for file in [f for f in listdir(path) if isfile(join(path, f))]:
             if file != "build.json":
-                sums = f"{sums}{get_checksum(f"{path}/{file}", algorithm="MD5")}"
+                sums = f"{sums}{get_checksum(f'{path}/{file}', algorithm='MD5')}"
         checksum = hashlib.md5(sums.encode()).hexdigest()
         with open(f"{path}/../build.json", encoding="utf-8") as handler:
             content = json.load(handler)

@@ -33,9 +33,10 @@ class UsageReporting(BaseService):
         post_doc.add_parameter(
             EndpointDocumentationParameter(
                 "project_oid",
-                "query",
+                "path",
                 EndpointDocumentationPropertyType.STRING,
-                "The oid provided by PERSEUS",
+                "The object id of the project",
+                required=True,
             )
         )
 
@@ -44,22 +45,34 @@ class UsageReporting(BaseService):
             EndpointDocumentationPropertyType.OBJECT,
             properties=[
                 EndpointDocumentationProperty(
-                    "compute_project_id", EndpointDocumentationPropertyType.STRING
+                    "compute_project_id",
+                    EndpointDocumentationPropertyType.STRING,
+                    EndpointDocumentationPropertyType.NULL,
                 ),
                 EndpointDocumentationProperty(
-                    "resource_id", EndpointDocumentationPropertyType.STRING
+                    "resource_id",
+                    EndpointDocumentationPropertyType.STRING,
+                    EndpointDocumentationPropertyType.NULL,
                 ),
                 EndpointDocumentationProperty(
-                    "start", EndpointDocumentationPropertyType.STRING
+                    "start",
+                    EndpointDocumentationPropertyType.STRING,
+                    EndpointDocumentationPropertyType.NULL,
                 ),
                 EndpointDocumentationProperty(
-                    "end", EndpointDocumentationPropertyType.STRING
+                    "end",
+                    EndpointDocumentationPropertyType.STRING,
+                    EndpointDocumentationPropertyType.NULL,
                 ),
                 EndpointDocumentationProperty(
-                    "value", EndpointDocumentationPropertyType.NUMBER
+                    "value",
+                    EndpointDocumentationPropertyType.NUMBER,
+                    EndpointDocumentationPropertyType.NULL,
                 ),
                 EndpointDocumentationProperty(
-                    "contingent_factor", EndpointDocumentationPropertyType.NUMBER
+                    "contingent_factor",
+                    EndpointDocumentationPropertyType.NUMBER,
+                    EndpointDocumentationPropertyType.NULL,
                 ),
                 EndpointDocumentationProperty(
                     "user",
@@ -68,6 +81,11 @@ class UsageReporting(BaseService):
                 ),
                 EndpointDocumentationProperty(
                     "partition",
+                    EndpointDocumentationPropertyType.STRING,
+                    EndpointDocumentationPropertyType.NULL,
+                ),
+                EndpointDocumentationProperty(
+                    "priority",
                     EndpointDocumentationPropertyType.STRING,
                     EndpointDocumentationPropertyType.NULL,
                 ),
@@ -118,11 +136,16 @@ class UsageReporting(BaseService):
                     EndpointDocumentationPropertyType.OBJECT,
                     EndpointDocumentationPropertyType.NULL,
                 ),
+                EndpointDocumentationProperty(
+                    "priority",
+                    EndpointDocumentationPropertyType.STRING,
+                    EndpointDocumentationPropertyType.NULL,
+                ),
             ],
         )
         post_doc.add_response(
             200,
-            "Action was completed",
+            "Usage data was added successfully",
             [
                 EndpointDocumentationProperty(
                     "result", EndpointDocumentationPropertyType.BOOLEAN

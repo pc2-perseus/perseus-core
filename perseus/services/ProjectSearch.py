@@ -21,6 +21,7 @@ from perseus.datamanager import (
 from perseus.security import CoreRoleName
 from perseus.utils import add_cronjob
 import perseus.states
+from .PersonSearch import PersonSearch
 
 from .BaseService import BaseService
 from ..documentation import (
@@ -109,7 +110,7 @@ class ProjectSearch(BaseService):
                             ),
                         ],
                     ),
-                )
+                ),
             ],
             example={
                 "filters": [
@@ -135,7 +136,7 @@ class ProjectSearch(BaseService):
                             },
                         ],
                     },
-                ]
+                ],
             },
         )
         ProjectSearch.add_get_documentation(
@@ -394,9 +395,12 @@ class ProjectSearch(BaseService):
                     "projects",
                     EndpointDocumentationPropertyType.ARRAY,
                     items=Project.openapi_documentation_property(),
-                )
+                ),
+                EndpointDocumentationProperty(
+                    "count", EndpointDocumentationPropertyType.NUMBER
+                ),
             ],
-            example={"projects": []},
+            example={"projects": [], "count": 0},
         )
         ProjectSearch.add_post_documentation(
             post_search_doc,
@@ -423,6 +427,7 @@ class ProjectSearch(BaseService):
                                     lambda p: p.is_active
                                     or (
                                         p.source is not None
+                                        and p.start is not None
                                         and p.start
                                         > datetime.now(tz=timezone.utc)
                                         - timedelta(days=365)
@@ -649,7 +654,9 @@ class ProjectSearch(BaseService):
             all_filters = db_manager.get_items(SearchFilter)
             if all_filters is None:
                 return {"filters": []}
-            return {"filters": [filter_item.json_repr() for filter_item in all_filters]}
+            return {
+                "filters": [filter_item.json_repr() for filter_item in all_filters],
+            }
         if action is not None:
             db_manager = DatabaseManager()
             project = db_manager.get_item(Project, oid=path)
@@ -697,23 +704,50 @@ class ProjectSearch(BaseService):
             ]
             if ObjectId.is_valid(search):
                 db_filters.append({"_id": ObjectId(search)})
-            all_persons = db_manager.get_items(Person)
-            if all_persons is None:
-                return {"projects": []}
-            search_person_ids = []
-            for person in all_persons:
-                if search.lower() in person.full_name().lower():
-                    search_person_ids.append(str(person.db_id))
-            db_filters.extend(
-                [
-                    {
-                        "principal_investigator_id": {"$in": search_person_ids},
-                    },
-                    {
-                        "person_of_contact_id": {"$in": search_person_ids},
-                    },
-                ]
-            )
+            search_person_results = PersonSearch.handle_get("search", search=search)
+            if "persons" in search_person_results:
+                db_filters.extend(
+                    [
+                        {
+                            "principal_investigator_id": {
+                                "$in": [
+                                    person["_id"]
+                                    for person in search_person_results["persons"]
+                                ]
+                            },
+                        },
+                        {
+                            "person_of_contact_id": {
+                                "$in": [
+                                    person["_id"]
+                                    for person in search_person_results["persons"]
+                                ]
+                            },
+                        },
+                        {
+                            "member_ids": {
+                                "$in": [
+                                    person["_id"]
+                                    for person in search_person_results["persons"]
+                                ]
+                            },
+                        },
+                        {
+                            "compute_projects": {
+                                "$elemMatch": {
+                                    "member_ids": {
+                                        "$in": [
+                                            person["_id"]
+                                            for person in search_person_results[
+                                                "persons"
+                                            ]
+                                        ]
+                                    }
+                                }
+                            }
+                        },
+                    ]
+                )
 
             custom_filters = []
             filter_current_states = None
@@ -775,6 +809,16 @@ class ProjectSearch(BaseService):
                                     {
                                         "person_of_contact_id": {"$in": filter_value},
                                     },
+                                    {
+                                        "member_ids": {"$in": filter_value},
+                                    },
+                                    {
+                                        "compute_projects": {
+                                            "$elemMatch": {
+                                                "member_ids": {"$in": filter_value}
+                                            }
+                                        }
+                                    },
                                 ]
                             }
                         )
@@ -785,7 +829,7 @@ class ProjectSearch(BaseService):
                 size=size,
             )
             if projects is None:
-                return {"projects": []}
+                return {"projects": [], "count": 0}
 
             if filter_current_states is not None:
                 projects = list(
@@ -800,8 +844,13 @@ class ProjectSearch(BaseService):
                 )
 
             projects.sort(
-                key=lambda p: p.start,
+                key=lambda p: (
+                    p.start if p.start is not None else datetime.now(tz=timezone.utc)
+                ),
                 reverse=True,
             )
-            return {"projects": [project.json_repr() for project in projects]}
-        return {}
+            return {
+                "projects": [project.json_repr() for project in projects],
+                "count": len(projects),
+            }
+        return {"projects": [], "count": 0}

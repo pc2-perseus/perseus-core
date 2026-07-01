@@ -1,7 +1,7 @@
 import json
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from datetime import datetime
-from typing import Any
+from typing import Any, Self
 
 from perseus.state_machine import (
     StateMachine,
@@ -21,7 +21,6 @@ from .DatabaseItem import DatabaseItem
 from .ResourceValue import ResourceValue
 from .kwargs_by_dataclass import kwargs_by_dataclass
 from .LimitValue import LimitValue
-from .Person import Person
 from .ScientificField import ScientificField
 from .Source import Source
 from .Publication import Publication
@@ -176,6 +175,54 @@ class Project(DatabaseItem):
         }
         base["scientific_fields"] = [sf.json_repr() for sf in self.scientific_fields]
         return base
+
+    def emit_events_update(self, old: Self):
+        from perseus.utils.signals.create_and_send_signal import (  # noqa: PLC0415
+            DatabaseItemEventType,
+            create_and_send_signal,
+        )  # lazy import to avoid circular imports
+
+        def comparable_value(value: Any) -> Any:
+            # Compare nested domain objects by their database representation so
+            # changes inside list entries, e.g. compute_projects, are detected.
+            if isinstance(value, StateMachine):
+                return json.dumps(value, cls=StateMachineJSONEncoder)
+            if hasattr(value, "db_repr"):
+                return comparable_value(value.db_repr())
+            if isinstance(value, dict):
+                return {key: comparable_value(item) for key, item in value.items()}
+            if isinstance(value, list):
+                return [comparable_value(item) for item in value]
+            return value
+
+        changed = False
+        for project_field in fields(self):
+            field_name = project_field.name
+            old_value = getattr(old, field_name)
+            new_value = getattr(self, field_name)
+
+            if comparable_value(old_value) == comparable_value(new_value):
+                continue
+
+            changed = True
+
+            # Attribute-specific signals let receivers subscribe only to the
+            # Project fields they care about.
+            create_and_send_signal(
+                self,
+                f"{self.__class__.__name__}.{DatabaseItemEventType.UPDATE.value}.{field_name}",
+                payload={
+                    "object": self,
+                    "attribute": field_name,
+                    "old": old_value,
+                    "new": new_value,
+                },
+            )
+
+        if changed:
+            # Keep the generic update signal for receivers that want to react to
+            # any Project change without subscribing to every field separately.
+            super().emit_events_update(old)
 
     @classmethod
     def load(cls, **kwargs) -> "Project":

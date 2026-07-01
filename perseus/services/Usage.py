@@ -32,30 +32,169 @@ class Usage(BaseService):
         Usage.add_permission(CoreRoleName.CLUSTER_ADMIN)
 
         get_doc = EndpointDocumentation(
-            "{project_oid}", "Get usage data for a specific project"
+            "{project_oid}", "Get usage data for a specific compute project"
         )
         get_doc.add_parameter(
             EndpointDocumentationParameter(
                 "project_oid",
+                "path",
+                EndpointDocumentationPropertyType.STRING,
+                "The object id of the project",
+                required=True,
+            )
+        )
+        get_doc.add_parameter(
+            EndpointDocumentationParameter(
+                "compute_project_id",
                 "query",
                 EndpointDocumentationPropertyType.STRING,
-                "The oid provided by PERSEUS",
+                "The compute project id within the project",
+                required=True,
             )
         )
         get_doc.add_response(
             200,
-            "Action was completed",
+            "Usage was retrieved successfully",
             [
                 EndpointDocumentationProperty(
-                    "usage",
+                    "used",
                     EndpointDocumentationPropertyType.ARRAY,
+                    EndpointDocumentationPropertyType.NULL,
                     items=ResourceUsage.openapi_documentation_property(),
-                )
+                ),
             ],
-            {"result": True},
+            {"used": []},
+        )
+
+        get_jobs_doc = EndpointDocumentation(
+            "jobs", "Get jobs for a specific compute project"
+        )
+        get_jobs_doc.add_parameter(
+            EndpointDocumentationParameter(
+                "project_oid",
+                "query",
+                EndpointDocumentationPropertyType.STRING,
+                "The object id of the project",
+                required=True,
+            )
+        )
+        get_jobs_doc.add_parameter(
+            EndpointDocumentationParameter(
+                "compute_project_id",
+                "query",
+                EndpointDocumentationPropertyType.STRING,
+                "The compute project id within the project",
+                required=True,
+            )
+        )
+        get_jobs_doc.add_parameter(
+            EndpointDocumentationParameter(
+                "page",
+                "query",
+                EndpointDocumentationPropertyType.NUMBER,
+                "Page number, starting at 1",
+                required=False,
+            )
+        )
+        get_jobs_doc.add_parameter(
+            EndpointDocumentationParameter(
+                "page_size",
+                "query",
+                EndpointDocumentationPropertyType.NUMBER,
+                "Page size",
+                required=False,
+            )
+        )
+        get_jobs_doc.add_response(
+            200,
+            "Jobs were retrieved successfully",
+            [
+                EndpointDocumentationProperty(
+                    "jobs",
+                    EndpointDocumentationPropertyType.ARRAY,
+                    items=Job.openapi_documentation_property(),
+                ),
+                EndpointDocumentationProperty(
+                    "used",
+                    EndpointDocumentationPropertyType.NULL,
+                ),
+            ],
+            {"jobs": []},
+        )
+
+        get_contingents_doc = EndpointDocumentation(
+            "used-contingents", "Get used contingents per resource for a compute project"
+        )
+        get_contingents_doc.add_parameter(
+            EndpointDocumentationParameter(
+                "project_oid",
+                "query",
+                EndpointDocumentationPropertyType.STRING,
+                "The object id of the project",
+                required=True,
+            )
+        )
+        get_contingents_doc.add_parameter(
+            EndpointDocumentationParameter(
+                "compute_project_id",
+                "query",
+                EndpointDocumentationPropertyType.STRING,
+                "The compute project id within the project",
+                required=True,
+            )
+        )
+        get_contingents_doc.add_response(
+            200,
+            "Used contingents were retrieved successfully",
+            [
+                EndpointDocumentationProperty(
+                    "used",
+                    EndpointDocumentationPropertyType.ARRAY,
+                    EndpointDocumentationPropertyType.NULL,
+                    items=EndpointDocumentationProperty(
+                        "items",
+                        EndpointDocumentationPropertyType.OBJECT,
+                        properties=[
+                            EndpointDocumentationProperty(
+                                "resource_id",
+                                EndpointDocumentationPropertyType.STRING,
+                            ),
+                            EndpointDocumentationProperty(
+                                "phases",
+                                EndpointDocumentationPropertyType.ARRAY,
+                                items=EndpointDocumentationProperty(
+                                    "items",
+                                    EndpointDocumentationPropertyType.OBJECT,
+                                    properties=[
+                                        EndpointDocumentationProperty(
+                                            "start",
+                                            EndpointDocumentationPropertyType.STRING,
+                                        ),
+                                        EndpointDocumentationProperty(
+                                            "end",
+                                            EndpointDocumentationPropertyType.STRING,
+                                        ),
+                                        EndpointDocumentationProperty(
+                                            "value",
+                                            EndpointDocumentationPropertyType.NUMBER,
+                                        ),
+                                        EndpointDocumentationProperty(
+                                            "max",
+                                            EndpointDocumentationPropertyType.NUMBER,
+                                        ),
+                                    ],
+                                ),
+                            ),
+                        ],
+                    ),
+                ),
+            ],
+            {"used": []},
         )
 
         Usage.add_get_documentation(get_doc)
+        Usage.add_get_documentation(get_jobs_doc)
+        Usage.add_get_documentation(get_contingents_doc)
 
     @classmethod
     def handle_get(

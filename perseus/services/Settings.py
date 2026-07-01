@@ -22,7 +22,7 @@ class Settings(BaseService):
         get_doc = EndpointDocumentation("items", "Get all user setting items")
         get_doc.add_response(
             200,
-            "Action was completed successfully",
+            "User setting items were retrieved successfully",
             [
                 EndpointDocumentationProperty(
                     "items",
@@ -55,7 +55,7 @@ class Settings(BaseService):
                             "value": "example@mail.upb.de",
                         },
                     },
-                ]
+                ],
             },
         )
 
@@ -66,7 +66,7 @@ class Settings(BaseService):
         )
         post_doc.add_response(
             200,
-            "Action was completed successfully",
+            "Settings were saved successfully",
             [
                 EndpointDocumentationProperty(
                     "result", EndpointDocumentationPropertyType.BOOLEAN
@@ -76,7 +76,10 @@ class Settings(BaseService):
         )
 
         Settings.add_get_documentation(get_doc)
-        Settings.add_post_documentation(post_doc)
+        Settings.add_post_documentation(
+            post_doc,
+            "Save updated settings. The body is a dynamic mapping of {setting_id: value} pairs - each key is a setting_id (as registered via add_user_setting) and the value is the new value for that setting.",
+        )
 
     @classmethod
     def handle_get(
@@ -114,7 +117,7 @@ class Settings(BaseService):
                 )
                 items.append(setting_dict)
             return {"items": items}
-        return {}
+        return {"items": []}
 
     @classmethod
     def handle_post(
@@ -154,4 +157,4 @@ class Settings(BaseService):
                         result = False
             return {"result": result}
 
-        return {}
+        return {"result": False}

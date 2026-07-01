@@ -5,6 +5,7 @@ from perseus.security import CoreRoleName
 from perseus.utils import tail
 from perseus.documentation import (
     EndpointDocumentation,
+    EndpointDocumentationParameter,
     EndpointDocumentationProperty,
     EndpointDocumentationPropertyType,
 )
@@ -19,10 +20,21 @@ class ProductionLogs(BaseService):
         ProductionLogs.add_permission(CoreRoleName.SECURITY_MANAGER)
         ProductionLogs.add_frontend_menu_item("Production Logs", "FormatAlignLeft")
 
-        get_doc = EndpointDocumentation("log", "Get last 250 log entries")
+        get_doc = EndpointDocumentation(
+            "{lines_offset}", "Get last 250 log entries starting from the given offset"
+        )
+        get_doc.add_parameter(
+            EndpointDocumentationParameter(
+                name="lines_offset",
+                description="Offset (number of trailing lines to skip) before reading the last 250 lines",
+                parameter_type="path",
+                property_type=EndpointDocumentationPropertyType.NUMBER,
+                required=True,
+            )
+        )
         get_doc.add_response(
             200,
-            "Action was completed successfully",
+            "Last 250 log entries retrieved successfully",
             [
                 EndpointDocumentationProperty(
                     "lines",

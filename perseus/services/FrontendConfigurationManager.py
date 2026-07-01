@@ -52,7 +52,9 @@ class FrontendConfigurationManager(BaseService):
                 and item[0] != "PushState"
             ):
                 states.append(item[0])
-        project_types = db_manager.get_distinct_values(Project, "project_type", str)
+        project_types = db_manager.get_distinct_values(
+            Project, "project_type", str, allow_none=False
+        )
 
         config = db_manager.get_item(FrontendConfiguration)
 
@@ -89,7 +91,7 @@ class FrontendConfigurationManager(BaseService):
         )
         get_doc.add_response(
             200,
-            "Action was completed successfully",
+            "Frontend configuration was retrieved successfully",
             [
                 FrontendConfiguration.openapi_documentation_property(
                     property_name="configuration"
@@ -102,11 +104,11 @@ class FrontendConfigurationManager(BaseService):
                     "file_tags": {},
                     "project_type_colors": {
                         "large": "#ff9400",
-                        "special": "null",
+                        "special": None,
                         "normal": "#ff587b",
-                        "small": "null",
+                        "small": None,
                         "test": "#7e6cff",
-                        "starter": "null",
+                        "starter": None,
                     },
                     "state_event_colors": {
                         "MANUAL_CHANGE": "#FF7F50",
@@ -114,7 +116,7 @@ class FrontendConfigurationManager(BaseService):
                         "NOTE": "#e57373",
                         "FILE_UPLOAD": "#A9A9A9",
                         "DataDeletionManager": "#8B0000",
-                        "Archive": "null",
+                        "Archive": None,
                         "ComputeProjectRunning": "#27ff40",
                         "InitialState": "#ff002b",
                     },
@@ -124,7 +126,7 @@ class FrontendConfigurationManager(BaseService):
                         "NOTE": "Note",
                         "FILE_UPLOAD": "File Upload",
                         "DataDeletionManager": "Automatic data deletion",
-                        "Archive": "null",
+                        "Archive": None,
                         "ComputeProjectRunning": "Compute Project Run",
                         "InitialState": "Init",
                     },
@@ -154,8 +156,13 @@ class FrontendConfigurationManager(BaseService):
         )
         post_doc.add_response(
             200,
-            "Action was completed successfully",
-            [FrontendConfiguration.openapi_documentation_property()],
+            "Frontend configuration was updated successfully",
+            [
+                EndpointDocumentationProperty(
+                    "result", EndpointDocumentationPropertyType.BOOLEAN
+                )
+            ],
+            {"result": True},
         )
 
         FrontendConfigurationManager.add_get_documentation(get_doc)

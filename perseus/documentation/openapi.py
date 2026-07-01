@@ -18,13 +18,6 @@ def openapi(schema: dict[str, Any]) -> dict[str, Any]:
     try:
         for path in schema["paths"]:
             for method in schema["paths"][path]:
-                if "requestBody" in schema["paths"][path][method]:
-                    try:
-                        schema["paths"][path][method]["requestBody"]["content"][
-                            "application/json"
-                        ]["schema"].pop("$ref", None)
-                    except KeyError:  # pragma: no cover
-                        pass
                 if (
                     "422" in schema["paths"][path][method]["responses"]
                     and "created_by"
@@ -45,8 +38,6 @@ def openapi(schema: dict[str, Any]) -> dict[str, Any]:
                         schema["paths"][path][method]["responses"][response]["content"][
                             "application/json"
                         ]["schema"].pop("additionalProperties", None)
-        if "components" in schema and "schemas" in schema["components"]:
-            schema["components"].pop("schemas", None)
     except (KeyError, TypeError):  # pragma: no cover
         pass
     db_manager = DatabaseManager()

@@ -11,6 +11,8 @@ logs/*.log
 
 #test coverage files
 coverage
+coverage.xml
+.coverage
 
 # files generated while testing
 tests/files
@@ -21,13 +23,16 @@ perseus/import.py
 # temp files
 perseus/temp/*
 !perseus/temp/.gitkeep
+startup-lock
 
 # backups
 perseus/backups/*
 !perseus/backups/.gitkeep
 
 # dev environment files
-.env
+.env*
+
+http-client.private.env.json
 
 ### Python ###
 
@@ -35,3 +40,7 @@ perseus/backups/*
 __pycache__/
 *.py[cod]
 *$py.class
+# Local development files
+.venv/
+.vscode/launch.json
+requirements.wsl.txt

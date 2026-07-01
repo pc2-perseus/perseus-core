@@ -1,14 +1,8 @@
 from typing import Any
-from datetime import datetime
 
 from perseus.datamanager import (
     DatabaseManager,
     Person,
-    Cluster,
-    Project,
-    Organization,
-    Institute,
-    Resource,
 )
 from perseus.security import CoreRoleName
 
@@ -34,6 +28,53 @@ class PersonSearch(BaseService):
         PersonSearch.add_permission(CoreRoleName.SCIENTIFIC_SUPPORT)
         PersonSearch.add_permission(CoreRoleName.PRIVACY_MANAGER)
         PersonSearch.add_frontend_menu_item("Person Search", "PersonSearch")
+        
+        get_check_doc = EndpointDocumentation("check", "Check person search service availability")
+        get_check_doc.add_response(
+            200,
+            "Person search service check completed successfully",
+            [],
+            {},
+        )
+        PersonSearch.add_get_documentation(get_check_doc)
+
+        get_person_doc = EndpointDocumentation("{person_id}", "Get a person by id")
+        get_person_doc.add_parameter(
+            EndpointDocumentationParameter(
+                "person_id",
+                "path",
+                EndpointDocumentationPropertyType.STRING,
+                "The object id of the person",
+                required=True,
+            )
+        )
+        get_person_doc.add_response(
+            200,
+            "Person was retrieved successfully",
+            [
+                EndpointDocumentationProperty(
+                    "person",
+                    EndpointDocumentationPropertyType.OBJECT,
+                    EndpointDocumentationPropertyType.NULL,
+                    properties=[Person.openapi_documentation_property()],
+                )
+            ],
+            {
+                "person": {
+                    "_id": "68b15a9a40270bcb2d90e0ca",
+                    "username": "Victoria.Johnson",
+                    "title": "Dr.",
+                    "firstname": "Victoria",
+                    "lastname": "Johnson",
+                    "email": "Victoria.Johnson@mail-provider.com",
+                    "phone": None,
+                    "homepage": "https://example-university.com/person/Victoria-Johnson",
+                    "nationalities": ["SE"],
+                    "location": None,
+                }
+            },
+        )
+        PersonSearch.add_get_documentation(get_person_doc)
 
         get_search_doc = EndpointDocumentation("search", "Search for persons")
         get_search_doc.add_parameter(
@@ -44,14 +85,23 @@ class PersonSearch(BaseService):
                 "Search term to find a person",
             )
         )
+        get_search_doc.add_parameter(
+            EndpointDocumentationParameter(
+                "external_id",
+                "query",
+                EndpointDocumentationPropertyType.STRING,
+                "External identity ID to look up a person by. Takes precedence over the search parameter.",
+            )
+        )
         get_search_doc.add_response(
             200,
             "Search was completed successfully",
             properties=[
                 EndpointDocumentationProperty(
                     "persons",
-                    EndpointDocumentationPropertyType.OBJECT,
-                    properties=[Person.openapi_documentation_property()],
+                    EndpointDocumentationPropertyType.ARRAY,
+                    EndpointDocumentationPropertyType.NULL,
+                    items=Person.openapi_documentation_property(),
                 )
             ],
             example={
@@ -65,24 +115,24 @@ class PersonSearch(BaseService):
                         "firstname": "Victoria",
                         "lastname": "Johnson",
                         "email": "Victoria.Johnson@mail-provider.com",
-                        "phone": "null",
+                        "phone": None,
                         "homepage": "https://example-university.com/person/Victoria-Johnson",
                         "nationalities": ["SE"],
-                        "location": "null",
+                        "location": None,
                     },
                     {
                         "_id": "68b15a9a40270bcb2d90e0cc",
                         "files": {},
                         "file_tags": {},
                         "username": "Elijah.Anderson",
-                        "title": "null",
+                        "title": None,
                         "firstname": "Elijah",
                         "lastname": "Anderson",
                         "email": "Elijah.Anderson@mail-provider.com",
-                        "phone": "null",
+                        "phone": None,
                         "homepage": "https://example-university.com/person/Elijah-Anderson",
                         "nationalities": ["DK"],
-                        "location": "null",
+                        "location": None,
                     },
                 ]
             },
@@ -95,20 +145,60 @@ class PersonSearch(BaseService):
 
     @classmethod
     def handle_get(
-        cls, path: str, search: str | None = None, **kwargs
+        cls,
+        path: str,
+        search: str | None = None,
+        external_id: str | None = None,
+        **kwargs
     ) -> dict[str, Any]:
         if path == "check":
             return {}
+
         if path == "search":
-            results = []
+            if search is None and external_id is None:
+                return {"persons": []}
+
+            db_manager = DatabaseManager()
+
+            # external_id takes precedence before search
+            if external_id is not None:
+                person = db_manager.get_item(
+                    Person, None, {"identities.external_id": external_id}
+                )
+                if person is None:
+                    return {"persons": None}
+                return {"persons": [person.json_repr()]}
             if search is not None:
-                db_manager = DatabaseManager()
-                all_persons = db_manager.get_items(Person)
-                if all_persons is not None:
-                    for person in all_persons:
-                        if search.lower() in person.full_name().lower():
-                            results.append(person.json_repr())
-            return {"persons": results}
+                db_results = db_manager.get_items(
+                    Person,
+                    search_filter={
+                        "$or": [
+                            {
+                                "$expr": {
+                                    "$regexMatch": {
+                                        "input": {
+                                            "$concat": [
+                                                {"$ifNull": ["$title", ""]},
+                                                " ",
+                                                {"$ifNull": ["$firstname", ""]},
+                                                " ",
+                                                {"$ifNull": ["$lastname", ""]},
+                                            ]
+                                        },
+                                        "regex": search,
+                                        "options": "i",
+                                    }
+                                }
+                            },
+                            {"username": {"$regex": search, "$options": "i"}},
+                            {"email": {"$regex": search, "$options": "i"}},
+                        ]
+                    },
+                )
+                if db_results is None:
+                    return {"persons": []}
+                return {"persons": [person.json_repr() for person in db_results]}
+
         db_manager = DatabaseManager()
         person = db_manager.get_item(Person, oid=path)
         if person is None:

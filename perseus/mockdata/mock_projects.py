@@ -33,6 +33,19 @@ def global_state_machine() -> StateMachine:
     )
 
 
+def _select_project_contacts(all_persons: list[Person]) -> tuple[Person, Person]:
+    if not all_persons:
+        raise RuntimeError("Mock project generation requires at least one person.")
+
+    titled_persons = [person for person in all_persons if person.title is not None]
+    untitled_persons = [person for person in all_persons if person.title is None]
+
+    pi = random.choice(titled_persons or all_persons)
+    if random.random() < 0.5:
+        return pi, pi
+    return pi, random.choice(untitled_persons or all_persons)
+
+
 def mock_projects():
     db_manager = DatabaseManager()
     all_persons = db_manager.get_items(Person)
@@ -45,11 +58,7 @@ def mock_projects():
     mockdata_count: int = 3 if DEMO_REDUCED_MOCK_DATA else len(project_sample_data)
 
     for i in range(mockdata_count):
-        pi = random.choice([p for p in all_persons if p.title is not None])
-        if random.random() < 0.5:
-            pc = pi
-        else:
-            pc = random.choice([p for p in all_persons if p.title is None])
+        pi, pc = _select_project_contacts(all_persons)
 
         number_of_followup = random.randint(0, 5)
 

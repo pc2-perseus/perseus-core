@@ -8,6 +8,7 @@ from perseus.datamanager import (
     Location,
     Country,
     Project,
+    Person,
 )
 from perseus.documentation import (
     EndpointDocumentation,
@@ -27,7 +28,7 @@ class AffiliationManager(BaseService):
         get_doc = EndpointDocumentation("all", "Get all organizations and institutes")
         get_doc.add_response(
             200,
-            "Action was completed successfully",
+            "Affiliations were retrieved successfully",
             [
                 EndpointDocumentationProperty(
                     "affiliations",
@@ -209,6 +210,178 @@ class AffiliationManager(BaseService):
             },
         )
 
+        get_doc_organization = EndpointDocumentation(
+            "organization",
+            "Get a single organization by organization_id",
+            EndpointDocumentationProperty(
+                "object",
+                EndpointDocumentationPropertyType.OBJECT,
+                properties=[
+                    EndpointDocumentationProperty(
+                        "organization_id",
+                        EndpointDocumentationPropertyType.STRING,
+                        EndpointDocumentationPropertyType.NULL,
+                    ),
+                ],
+            ),
+        )
+        get_doc_organization.add_response(
+            200,
+            "Organization was retrieved successfully",
+            [
+                EndpointDocumentationProperty(
+                    "organization",
+                    EndpointDocumentationPropertyType.OBJECT,
+                    EndpointDocumentationPropertyType.NULL,
+                    properties=[
+                        Organization.openapi_documentation_property(),
+                    ],
+                )
+            ],
+            {
+                "organization": {
+                    "_id": "6734a385088ed7cad3c386f7",
+                    "name": "Universität Paderborn",
+                    "secondary_names": ["UPB", "Paderborn University"],
+                    "location": {
+                        "_id": None,
+                        "files": {},
+                        "file_tags": {},
+                        "country": "DE",
+                        "state": "NW",
+                        "postal_code": "33098",
+                        "city": "Paderborn",
+                        "street": "Warburger Straße 100",
+                    },
+                }
+            },
+        )
+
+        get_doc_organizations = EndpointDocumentation(
+            "organizations",
+            "Get multiple organizations by comma-separated organization_id values",
+            EndpointDocumentationProperty(
+                "object",
+                EndpointDocumentationPropertyType.OBJECT,
+                properties=[
+                    EndpointDocumentationProperty(
+                        "organization_id",
+                        EndpointDocumentationPropertyType.STRING,
+                        EndpointDocumentationPropertyType.NULL,
+                    ),
+                ],
+            ),
+        )
+        get_doc_organizations.add_response(
+            200,
+            "Organizations were retrieved successfully",
+            [
+                EndpointDocumentationProperty(
+                    "organizations",
+                    EndpointDocumentationPropertyType.ARRAY,
+                    EndpointDocumentationPropertyType.NULL,
+                    items=Organization.openapi_documentation_property(),
+                )
+            ],
+            {
+                "organizations": [
+                    {
+                        "_id": "6734a385088ed7cad3c386f7",
+                        "name": "Universität Paderborn",
+                        "secondary_names": ["UPB", "Paderborn University"],
+                        "location": {
+                            "_id": None,
+                            "files": {},
+                            "file_tags": {},
+                            "country": "DE",
+                            "state": "NW",
+                            "postal_code": "33098",
+                            "city": "Paderborn",
+                            "street": "Warburger Straße 100",
+                        },
+                    },
+                    {
+                        "_id": "6734a385088ed7cad3c38719",
+                        "name": "Universität Potsdam",
+                        "secondary_names": ["Potsdam University"],
+                        "location": {
+                            "_id": None,
+                            "files": {},
+                            "file_tags": {},
+                            "country": "DE",
+                            "state": "BB",
+                            "postal_code": "14469",
+                            "city": "Potsdam",
+                            "street": "Am Neuen Palais 10",
+                        },
+                    },
+                ]
+            },
+        )
+
+        get_doc_affiliations = EndpointDocumentation(
+            "affiliations",
+            "Get institutes and their organizations by comma-separated affiliation_id values",
+            EndpointDocumentationProperty(
+                "object",
+                EndpointDocumentationPropertyType.OBJECT,
+                properties=[
+                    EndpointDocumentationProperty(
+                        "affiliation_id",
+                        EndpointDocumentationPropertyType.STRING,
+                        EndpointDocumentationPropertyType.NULL,
+                    ),
+                ],
+            ),
+        )
+        get_doc_affiliations.add_response(
+            200,
+            "Institutes and organizations were retrieved successfully",
+            [
+                EndpointDocumentationProperty(
+                    "affiliations",
+                    EndpointDocumentationPropertyType.NULL,
+                ),
+                EndpointDocumentationProperty(
+                    "institutes",
+                    EndpointDocumentationPropertyType.ARRAY,
+                    items=Institute.openapi_documentation_property(),
+                ),
+                EndpointDocumentationProperty(
+                    "organizations",
+                    EndpointDocumentationPropertyType.ARRAY,
+                    items=Organization.openapi_documentation_property(),
+                ),
+            ],
+            {
+                "institutes": [
+                    {
+                        "_id": "6734a385088ed7cad3c38748",
+                        "name": "Paderborn Center for Parallel Computing",
+                        "secondary_names": ["PC2"],
+                        "organization_id": "6734a385088ed7cad3c386f7",
+                    }
+                ],
+                "organizations": [
+                    {
+                        "_id": "6734a385088ed7cad3c386f7",
+                        "name": "Universität Paderborn",
+                        "secondary_names": ["UPB", "Paderborn University"],
+                        "location": {
+                            "_id": None,
+                            "files": {},
+                            "file_tags": {},
+                            "country": "DE",
+                            "state": "NW",
+                            "postal_code": "33098",
+                            "city": "Paderborn",
+                            "street": "Warburger Straße 100",
+                        },
+                    }
+                ],
+            },
+        )
+
         post_doc_institute = EndpointDocumentation(
             "institute",
             "Add or edit an institute",
@@ -244,7 +417,7 @@ class AffiliationManager(BaseService):
         )
         post_doc_institute.add_response(
             200,
-            "Action was completed",
+            "Institute was created or updated successfully",
             [
                 EndpointDocumentationProperty(
                     "result", EndpointDocumentationPropertyType.BOOLEAN
@@ -263,17 +436,19 @@ class AffiliationManager(BaseService):
                     EndpointDocumentationProperty(
                         "ins_id",
                         EndpointDocumentationPropertyType.STRING,
+                        EndpointDocumentationPropertyType.NULL,
                     ),
                     EndpointDocumentationProperty(
                         "merge_id",
                         EndpointDocumentationPropertyType.STRING,
+                        EndpointDocumentationPropertyType.NULL,
                     ),
                 ],
             ),
         )
         post_doc_institute_merge.add_response(
             200,
-            "Action was completed",
+            "Institutes were merged successfully",
             [
                 EndpointDocumentationProperty(
                     "result", EndpointDocumentationPropertyType.BOOLEAN
@@ -337,7 +512,7 @@ class AffiliationManager(BaseService):
         )
         post_doc_organization.add_response(
             200,
-            "Action was completed",
+            "Organization was created or updated successfully",
             [
                 EndpointDocumentationProperty(
                     "result", EndpointDocumentationPropertyType.BOOLEAN
@@ -347,6 +522,9 @@ class AffiliationManager(BaseService):
         )
 
         AffiliationManager.add_get_documentation(get_doc)
+        AffiliationManager.add_get_documentation(get_doc_organization)
+        AffiliationManager.add_get_documentation(get_doc_organizations)
+        AffiliationManager.add_get_documentation(get_doc_affiliations)
         AffiliationManager.add_post_documentation(post_doc_institute)
         AffiliationManager.add_post_documentation(
             post_doc_institute_merge,
@@ -366,7 +544,7 @@ class AffiliationManager(BaseService):
             db_manager = DatabaseManager()
             all_orgs = db_manager.get_items(Organization)
             if all_orgs is None:
-                return {}
+                return {"items": []}
             all_orgs = sorted(all_orgs, key=lambda x: x.name)
             all_affiliations = []
             for org in all_orgs:
@@ -392,6 +570,7 @@ class AffiliationManager(BaseService):
                     {"organization": org_dict, "institutes": institute_dicts}
                 )
             return {"affiliations": all_affiliations}
+
         if path == "organization":
             if organization_id is None:
                 return {"organization": None}
@@ -400,6 +579,7 @@ class AffiliationManager(BaseService):
             if organization is None:
                 return {"organization": None}
             return {"organization": organization.json_repr()}
+
         if path == "organizations":
             if organization_id is None:
                 return {"organizations": None}
@@ -410,6 +590,7 @@ class AffiliationManager(BaseService):
                 if organization is not None:
                     all_organizations.append(organization.json_repr())
             return {"organizations": all_organizations}
+
         if path == "affiliations":
             if affiliation_id is None:
                 return {"affiliations": None}
@@ -427,7 +608,7 @@ class AffiliationManager(BaseService):
                         all_organizations.append(organization.json_repr())
             return {"institutes": all_institutes, "organizations": all_organizations}
 
-        return {}
+        return {"items": []}
 
     @classmethod
     def handle_post(
@@ -449,52 +630,81 @@ class AffiliationManager(BaseService):
         if path == "institute":
             db_manager = DatabaseManager()
             if ins_id is not None:
-                ins = db_manager.get_item(Institute, oid=ins_id)
-                if ins is None:
+                institute_merge_source = db_manager.get_item(Institute, oid=ins_id)
+                if institute_merge_source is None:
                     return {"result": False}
                 if name is not None:
-                    ins.name = name
+                    institute_merge_source.name = name
                 if secondary_names is not None:
-                    ins.secondary_names = secondary_names
+                    institute_merge_source.secondary_names = secondary_names
                 if org_id is not None:
-                    ins.organization_id = org_id
-                oid = db_manager.add_item(ins)
-                if oid is not None:
+                    institute_merge_source.organization_id = org_id
+                institute_merge_target_oid = db_manager.add_item(institute_merge_source)
+                if institute_merge_target_oid is not None:
                     return {"result": True}
             if ins_id is None and name is not None and org_id is not None:
-                ins = Institute(
+                institute_merge_source = Institute(
                     name=name,
                     secondary_names=(
                         secondary_names if secondary_names is not None else []
                     ),
                     organization_id=org_id,
                 )
-                oid = db_manager.add_item(ins)
-                if oid is not None:
+                institute_merge_target_oid = db_manager.add_item(institute_merge_source)
+                if institute_merge_target_oid is not None:
                     return {"result": True}
             return {"result": False}
         if path == "institute-merge":
             db_manager = DatabaseManager()
+
             if ins_id is None or merge_id is None:
                 return {"result": False}
-            ins = db_manager.get_item(Institute, oid=ins_id)
-            ins_merge = db_manager.get_item(Institute, oid=merge_id)
-            if ins is None or ins_merge is None:
+
+            # an institute can not be merged into itself!
+            if ins_id == merge_id:
                 return {"result": False}
-            for n in ins.secondary_names + [ins.name]:
-                if n not in ins_merge.secondary_names:
-                    ins_merge.secondary_names.append(n)
-            oid = db_manager.add_item(ins_merge)
-            if oid is None:
+
+            # institute_merge_source will be merged into institute_merge_target
+            # after the merge institute_merge_source will be deleted
+            institute_merge_source = db_manager.get_item(Institute, oid=ins_id)
+            institute_merge_target = db_manager.get_item(Institute, oid=merge_id)
+
+            if institute_merge_source is None or institute_merge_target is None:
                 return {"result": False}
+
+            # add all names of institute_merge_source to institute_merge_target as secondary_names
+            for n in institute_merge_source.secondary_names + [
+                institute_merge_source.name
+            ]:
+                if n not in institute_merge_target.secondary_names:
+                    institute_merge_target.secondary_names.append(n)
+
+            institute_merge_target_oid = db_manager.add_item(institute_merge_target)
+            if institute_merge_target_oid is None:
+                return {"result": False}
+
+            # move all projects of institute_merge_source to institute_merge_target
             projects = db_manager.get_items(Project, {"affiliation_id": ins_id})
-            for project in projects:
-                project.affiliation_id = str(oid)
-                pid = db_manager.add_item(project)
-                if pid is None:
-                    return {"result": False}
-            if db_manager.delete_item(ins):
+            if projects is not None:
+                for project in projects:
+                    project.affiliation_id = str(institute_merge_target_oid)
+                    pid = db_manager.add_item(project)
+                    if pid is None:
+                        return {"result": False}
+
+            # change affiliation of all persons from institute_merge_source to institute_merge_target
+            persons = db_manager.get_items(Person, {"affiliation_oid": ins_id})
+            if persons is not None:
+                for person in persons:
+                    person.affiliation_oid = str(institute_merge_target_oid)
+                    pid = db_manager.add_item(person)
+                    if pid is None:
+                        return {"result": False}
+
+            # delete institute_merge_source after merge
+            if db_manager.delete_item(institute_merge_source):
                 return {"result": True}
+
             return {"result": False}
         if path == "organization":
             db_manager = DatabaseManager()
@@ -516,8 +726,8 @@ class AffiliationManager(BaseService):
                     org.location.state = location_state
                 if location_country is not None:
                     org.location.country = Country[location_country]
-                oid = db_manager.add_item(org)
-                if oid is not None:
+                institute_merge_target_oid = db_manager.add_item(org)
+                if institute_merge_target_oid is not None:
                     return {"result": True}
             if org_id is None and name is not None and location_country is not None:
                 location = Location(
@@ -534,8 +744,8 @@ class AffiliationManager(BaseService):
                     ),
                     location=location,
                 )
-                oid = db_manager.add_item(org)
-                if oid is not None:
+                institute_merge_target_oid = db_manager.add_item(org)
+                if institute_merge_target_oid is not None:
                     return {"result": True}
             return {"result": False}
-        return {}
+        return {"result": False}

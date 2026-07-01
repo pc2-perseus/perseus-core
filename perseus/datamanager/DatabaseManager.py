@@ -1,14 +1,22 @@
 import os
 import pathlib
+from dataclasses import fields, dataclass
 from datetime import datetime, timezone
-from typing import IO, TypeVar
+import typing
+from typing import IO, TypeVar, TypedDict, get_args, get_origin
 import shutil
 import importlib
 import gridfs
+import pymongo
 from bson import ObjectId, BSON
 from bson.errors import InvalidId
 from pymongo import MongoClient, database
-from pymongo.errors import ConnectionFailure, ExecutionTimeout, PyMongoError
+from pymongo.errors import (
+    ConnectionFailure,
+    ExecutionTimeout,
+    PyMongoError,
+    DuplicateKeyError,
+)
 
 from perseus.config import (
     MONGODB_URI,
@@ -25,6 +33,14 @@ T = TypeVar("T")
 U = TypeVar("U")
 
 
+@dataclass
+class IndexDefinition:
+    field: str
+    unique: bool  # see https://www.mongodb.com/docs/manual/core/index-unique/
+    index: bool  # https://www.mongodb.com/docs/manual/core/indexes/index-types/index-single/
+    sparse: bool  # see https://www.mongodb.com/docs/manual/core/index-sparse/
+
+
 class DatabaseManager:
     """
     The database manager handles all request to the MongoDB instance connected to PERSEUS.
@@ -35,11 +51,13 @@ class DatabaseManager:
     _client: MongoClient
     _db: database
     _files: gridfs.GridFS
+    _indexes_ensured: set[type]
 
     def __init__(self):
         self._client = MongoClient(MONGODB_URI, tz_aware=True)
         self._db = self._client[MONGODB_DATABASE_NAME]
         self._files = gridfs.GridFS(self._client[MONGODB_DATABASE_GRID_FS_NAME])
+        self._indexes_ensured: set[type] = set()
 
     def __get_items(
         self,
@@ -183,6 +201,54 @@ class DatabaseManager:
             development_logger.critical(exception, exc_info=True)
         return None  # pragma: no cover
 
+    def __get_index_definitions(
+        self, cls: type[DatabaseItem], prefix: str = ""
+    ) -> list[IndexDefinition]:
+        indexes: list[IndexDefinition] = []
+        hints = typing.get_type_hints(cls)
+
+        for f in fields(cls):
+            hint = hints[f.name]
+
+            # Recurse into list[DatabaseItem] fields (embedded documents)
+            if get_origin(hint) is list:
+                args = get_args(hint)
+                if (
+                    args
+                    and isinstance(args[0], type)
+                    and issubclass(args[0], DatabaseItem)
+                ):
+                    indexes.extend(
+                        self.__get_index_definitions(
+                            args[0], prefix=f"{prefix}{f.name}."
+                        )
+                    )
+                    continue
+
+            db_metadata = f.metadata.get("db")
+            if not db_metadata:
+                continue
+
+            unique = db_metadata.get("unique", False)
+            index = db_metadata.get("index", False)
+            sparse = db_metadata.get("sparse", False)
+
+            # unique and sparse both imply index
+            if unique or sparse:
+                index = True
+
+            if unique or index or sparse:
+                indexes.append(
+                    IndexDefinition(
+                        field=f"{prefix}{f.name}",
+                        unique=unique,
+                        index=index,
+                        sparse=sparse,
+                    )
+                )
+
+        return indexes
+
     def add_item(self, item: DatabaseItem) -> ObjectId | None:
         """
         Adds a new item to the database or updates an existing one.
@@ -198,23 +264,34 @@ class DatabaseManager:
         del object_dict[
             "_id"
         ]  # remove potential _id field from database item so MongoDB will set it automatically
+
+        self.ensure_indexes(type(item))
+
         try:
-            if (
-                object_id is not None
-                and self._db[type(item).__name__].count_documents(
-                    {"_id": ObjectId(str(object_id))}
-                )
-                > 0
-            ):  # if entry already exists in database
-                self._db[type(item).__name__].replace_one(
-                    {"_id": ObjectId(str(object_id))}, object_dict
-                )
-                return object_id
-            returned_id = (
-                self._db[type(item).__name__].insert_one(object_dict).inserted_id
-            )
+            collection = self._db[type(item).__name__]
+            if object_id is not None:
+                search_filter = {"_id": ObjectId(str(object_id))}
+                old_db_item = collection.find_one(search_filter)
+                if old_db_item is not None:  # if entry already exists in database
+                    old_item = None
+                    try:
+                        old_item = type(item).load(
+                            **kwargs_by_dataclass(type(item), **old_db_item)
+                        )
+                    except TypeError as exception:
+                        development_logger.error(exception, exc_info=True)
+
+                    collection.replace_one(search_filter, object_dict)
+                    if old_item is not None:
+                        item.emit_events_update(old_item)
+                    return object_id
+
+            returned_id = collection.insert_one(object_dict).inserted_id
             item._id = returned_id
+            item.emit_events_creation()
             return returned_id
+        except DuplicateKeyError:
+            raise  # let callers handle this specifically
         except ConnectionFailure as exception:  # pragma: no cover
             production_logger.critical(
                 "PERSEUS lost the connection to the database while trying to insert an object. "
@@ -258,6 +335,9 @@ class DatabaseManager:
         :return: A list of all instances or None if an error occurred
         :rtype: list[T] | None
         """
+
+        self.ensure_indexes(cls)
+
         return self.__get_items(
             cls.__name__,
             search_filter=search_filter,
@@ -285,6 +365,9 @@ class DatabaseManager:
         :return: The instance or None if an error occurred
         :rtype: S | None
         """
+
+        self.ensure_indexes(cls)
+
         if oid is not None:
             if search_filter is None:
                 search_filter = {}
@@ -309,7 +392,12 @@ class DatabaseManager:
         class_name = type(item).__name__
         try:
             result = self._db[class_name].delete_one({"_id": ObjectId(str(item.db_id))})
-            return result.deleted_count > 0
+            are_items_deleted = result.deleted_count > 0
+
+            if are_items_deleted:
+                item.emit_events_deletion()
+
+            return are_items_deleted
         except ConnectionFailure as exception:  # pragma: no cover
             production_logger.critical(
                 "PERSEUS lost the connection to the database while trying to delete an object from type %s. "
@@ -435,6 +523,40 @@ class DatabaseManager:
         """
         return self._files.get(file_id)
 
+    def ensure_indexes(self, cls: type[DatabaseItem]):
+        # an index must only be ensured once per class/collection, so we keep track of which ones have been ensured
+        if cls in self._indexes_ensured:
+            return
+
+        collection = self._db[cls.__name__]
+
+        for index in self.__get_index_definitions(cls):
+            if index.index:
+                try:
+                    collection.create_index(
+                        [(index.field, 1)],
+                        unique=index.unique,
+                        sparse=index.sparse,
+                        background=True,
+                    )
+                except pymongo.errors.OperationFailure as e:
+                    # Handle index already exists with different options
+                    if "already exists with different options" in str(e):
+                        production_logger.warning(
+                            f"Index on {cls.__name__}.{index.field} exists with different options: {e}"
+                        )
+                    else:
+                        raise
+                except pymongo.errors.PyMongoError as e:
+                    production_logger.error(
+                        f"Failed to create index on {cls.__name__}.{index.field}: {e}"
+                    )
+                    raise
+
+        self._indexes_ensured.add(cls)
+
+        self._indexes_ensured.add(cls)
+
     def execute_backup(self):
         """
         Produces a backup of the current state of the database.
@@ -478,20 +600,21 @@ class DatabaseManager:
         """
         # pylint: disable=W0212,W0718
         try:
-            for collection in self._db.list_collections():
-                self._db[collection["name"]].drop()
-            for db_file in self._files.find():
-                self._files.delete(db_file._id)
             path = f"{pathlib.Path(__file__).parent.resolve()}/../backups/{backup_id}"
             if not os.path.isfile(f"{path}.tar"):
                 production_logger.warning(
                     "Cannot open backup - no file '%s.tar' found", backup_id
                 )
-                return
+                return False
             if os.path.exists(path):
                 shutil.rmtree(path)
             os.mkdir(path)
             shutil.unpack_archive(f"{path}.tar", path)
+
+            for collection in self._db.list_collections():
+                self._db[collection["name"]].drop()
+            for db_file in self._files.find():
+                self._files.delete(db_file._id)
 
             for file in os.listdir(path):
                 if file.endswith(".bson"):
@@ -508,20 +631,24 @@ class DatabaseManager:
                             ).decode()
                             self._db[file.split(".")[0]].insert_one(doc)
 
-            for file in os.listdir(f"{path}/files"):
-                oid, filename = file.split("-", 1)
-                with open(f"{path}/files/{file}", "rb") as f:
-                    self._files.put(
-                        f.read(), filename=os.path.basename(filename), _id=ObjectId(oid)
-                    )
+            files_path = f"{path}/files"
+            if os.path.isdir(files_path):
+                for file in os.listdir(files_path):
+                    oid, filename = file.split("-", 1)
+                    with open(f"{files_path}/{file}", "rb") as f:
+                        self._files.put(
+                            f.read(), filename=os.path.basename(filename), _id=ObjectId(oid)
+                        )
 
             shutil.rmtree(path)
 
             production_logger.info(
                 "Successfully restored from backup '%s.tar'", backup_id
             )
+            return True
         except Exception as e:
             production_logger.critical(
                 "Could not finish restoring from backup '%s.tar'", backup_id
             )
             production_logger.critical(e, exc_info=True)
+            return False

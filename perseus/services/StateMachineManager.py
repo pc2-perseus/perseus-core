@@ -11,6 +11,7 @@ from .BaseService import BaseService
 import perseus.states.custom
 from perseus.documentation import (
     EndpointDocumentation,
+    EndpointDocumentationParameter,
     EndpointDocumentationProperty,
     EndpointDocumentationPropertyType,
 )
@@ -28,7 +29,7 @@ class StateMachineManager(BaseService):
         get_states_doc = EndpointDocumentation("states", "Get list of available states")
         get_states_doc.add_response(
             200,
-            "Action was completed successfully",
+            "Available states were retrieved successfully",
             [
                 EndpointDocumentationProperty(
                     "states",
@@ -36,9 +37,11 @@ class StateMachineManager(BaseService):
                     items=EndpointDocumentationProperty(
                         "items", EndpointDocumentationPropertyType.STRING
                     ),
-                )
+                ),
             ],
-            {"states": ["InitialState", "ComputeProjectRunning", "Archive"]},
+            {
+                "states": ["InitialState", "ComputeProjectRunning", "Archive"],
+            },
         )
         StateMachineManager.add_get_documentation(get_states_doc)
 
@@ -48,7 +51,7 @@ class StateMachineManager(BaseService):
         )
         get_sms_doc.add_response(
             200,
-            "Action was completed successfully",
+            "Stored state machines were retrieved successfully",
             [
                 EndpointDocumentationProperty(
                     "state_machines",
@@ -56,7 +59,7 @@ class StateMachineManager(BaseService):
                     items=StoredStateMachine.openapi_documentation_property(
                         property_name="items"
                     ),
-                )
+                ),
             ],
             {
                 "state_machines": [
@@ -69,7 +72,7 @@ class StateMachineManager(BaseService):
                             "graph": "graph TD; ...",
                         },
                     }
-                ]
+                ],
             },
         )
         StateMachineManager.add_get_documentation(get_sms_doc)
@@ -93,7 +96,7 @@ class StateMachineManager(BaseService):
         )
         post_test_doc.add_response(
             200,
-            "Action was completed successfully",
+            "State machine graph was validated successfully",
             [
                 EndpointDocumentationProperty(
                     "graph",
@@ -123,7 +126,7 @@ class StateMachineManager(BaseService):
         )
         post_update_doc.add_response(
             200,
-            "Action was completed successfully",
+            "Stored state machine was updated successfully",
             [
                 EndpointDocumentationProperty(
                     "result", EndpointDocumentationPropertyType.BOOLEAN
@@ -151,7 +154,7 @@ class StateMachineManager(BaseService):
         )
         post_create_doc.add_response(
             200,
-            "Action was completed successfully",
+            "Stored state machine was created successfully",
             [
                 EndpointDocumentationProperty(
                     "result", EndpointDocumentationPropertyType.BOOLEAN
@@ -165,9 +168,18 @@ class StateMachineManager(BaseService):
         delete_doc = EndpointDocumentation(
             "{state_machine_id}", "Delete a stored state machine"
         )
+        delete_doc.add_parameter(
+            EndpointDocumentationParameter(
+                name="state_machine_id",
+                description="The id of the stored state machine to delete",
+                parameter_type="path",
+                property_type=EndpointDocumentationPropertyType.STRING,
+                required=True,
+            )
+        )
         delete_doc.add_response(
             200,
-            "Action was completed successfully",
+            "Stored state machine was deleted successfully",
             [
                 EndpointDocumentationProperty(
                     "result", EndpointDocumentationPropertyType.BOOLEAN

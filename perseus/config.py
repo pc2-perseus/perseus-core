@@ -31,6 +31,13 @@ CROSS_SITE_COOKIES: bool = getenv("CROSS_SITE_COOKIES", "False").lower() in [
 ]  # Set to True if frontend and core are served on different origins
 
 """
+Andromeda configuration
+"""
+ANDROMEDA_URL: str | None = getenv(
+    "ANDROMEDA_URL", None
+)  # Origin of the andromeda frontend
+
+"""
 MongoDB configuration
 """
 
@@ -97,6 +104,8 @@ LDAP_USER_FILTER: str = getenv(
     "LDAP_USER_FILTER", "(&(objectClass=person)(uid={username}))"
 )
 
+LDAP_USER_ATTRIBUTE: str = getenv("LDAP_USER_ATTRIBUTE", "uid")
+
 LDAP_USER_EMAIL_ATTRIBUTE: str = getenv("LDAP_USER_EMAIL_ATTRIBUTE", "mail")
 LDAP_USER_FULL_NAME_ATTRIBUTE: str = getenv(
     "LDAP_USER_FULL_NAME_ATTRIBUTE", "displayName"
@@ -129,6 +138,12 @@ DATA PRIVACY CONFIGURATION
 DELETE_UNASSIGNED_PERSONS: bool = getenv(
     "DELETE_UNASSIGNED_PERSONS", "True"
 ).lower() in ["true", "1"]
+
+# Grace period for created person objects so that they will be deleted after this amount of days after creation (earliest)
+DELETE_UNASSIGNED_PERSONS_CREATION_GRACE_PERIOD: int = int(
+    getenv("DELETE_UNASSIGNED_PERSONS_CREATION_GRACE_PERIOD", "366")
+)
+
 # After this amount of days, PERSEUS will delete old logs
 LOGS_STORE_PERIOD: int = int(getenv("LOGS_STORE_PERIOD", "90"))
 

@@ -1,22 +1,29 @@
 # pylint: disable=E0401
-import sys
 import os
+import sys
 import time
-from pathlib import Path
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Any
-from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 
 from api import (
-    version_router,
-    menu_router,
     authentication_router,
-    states_router,
-    services_router,
     country_router,
     file_router,
+    initialize_permissions,
+    menu_router,
+    services_router,
+    states_router,
+    tickets_router,
+    version_router,
 )
-from config import FRONTEND_URL, PERSEUS_PATH_PREFIX, DEMO
+from config import (
+    DEMO,
+    FRONTEND_URL,
+    PERSEUS_BACKUP_RESTORE_ID,
+    PERSEUS_PATH_PREFIX,
+    RESTORE_BACKUPS,
+)
 from documentation import openapi
 from fastapi import FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
@@ -24,19 +31,24 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.utils import get_openapi
 from logger import development_logger, production_logger
 from mockdata import start_demo
-from perseus.security import delete_worker_token
 from security import check_authentication
 from utils import (
     add_cronjob,
-    clear_temp,
-    startup_cleanup,
-    initialize_keys,
     build_checksum,
+    clear_temp,
+    initialize_keys,
     initialize_roles,
+    startup_cleanup,
 )
 from utils.initialize_services import initialize_services
 from utils.initialize_states import initialize_states
+from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 from version import PERSEUS_VERSION
+
+from perseus.datamanager import DatabaseManager
+from perseus.security import delete_worker_token
+
+PERSEUS_TOKEN_SECURITY_SCHEME_NAME = "PerseusToken"
 
 
 @asynccontextmanager
@@ -61,10 +73,21 @@ async def lifespan(_app: FastAPI):
             startup_cleanup()
             initialize_keys()
             initialize_roles()
+            initialize_permissions()
             initialize_services()
             initialize_states()
             build_checksum()
             add_cronjob(clear_temp, "0 3 * * *")
+            if RESTORE_BACKUPS and PERSEUS_BACKUP_RESTORE_ID:
+                production_logger.info(
+                    "Restoring backup '%s'",
+                    PERSEUS_BACKUP_RESTORE_ID,
+                )
+                db_manager = DatabaseManager()
+                if db_manager.restore_from_backup(PERSEUS_BACKUP_RESTORE_ID):
+                    production_logger.info(
+                        "Restore finished. Unset RESTORE_BACKUPS and PERSEUS_BACKUP_RESTORE_ID before the next restart."
+                    )
             production_logger.info("PERSEUS started up successfully")
             if DEMO:
                 production_logger.info("PERSEUS is started in demo mode")
@@ -76,7 +99,7 @@ async def lifespan(_app: FastAPI):
             development_logger.critical(
                 "PERSEUS could not finish the startup process", exc_info=True
             )
-            print("A critical error occurred. Exiting.")
+            print("A critical error occurred. Exiting.")  # noqa: T201
             sys.exit(255)
     yield
     production_logger.info("PERSEUS is shutting down")
@@ -132,6 +155,28 @@ async def preprocessing_request(request: Request, call_next):
     return response
 
 
+def add_perseus_token_authentication(openapi_schema: dict[str, Any]) -> dict[str, Any]:
+    """
+    Add PERSEUS API-token authentication to the OpenAPI schema
+    to Swagger UI show the Authorize button
+    """
+    openapi_schema.setdefault("components", {}).setdefault("securitySchemes", {})[
+        PERSEUS_TOKEN_SECURITY_SCHEME_NAME
+    ] = {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Perseus-Token",
+        "description": (
+            "PERSEUS API token. Paste only the token value, "
+            "without Bearer or any other prefix."
+        ),
+    }
+
+    openapi_schema["security"] = [{PERSEUS_TOKEN_SECURITY_SCHEME_NAME: []}]
+
+    return openapi_schema
+
+
 def manipulate_openapi() -> dict[str, Any]:
     """
     Manipulate OpenAPI documentation for better overview
@@ -145,7 +190,11 @@ def manipulate_openapi() -> dict[str, Any]:
         version=PERSEUS_VERSION,
         routes=app.routes,
     )
-    app.openapi_schema = openapi(openapi_schema)
+
+    openapi_schema = openapi(openapi_schema)
+    openapi_schema = add_perseus_token_authentication(openapi_schema)
+
+    app.openapi_schema = openapi_schema
     return app.openapi_schema
 
 
@@ -155,6 +204,7 @@ app.include_router(version_router)
 app.include_router(menu_router)
 app.include_router(authentication_router)
 app.include_router(states_router)
+app.include_router(tickets_router)
 app.include_router(services_router)
 app.include_router(country_router)
 app.include_router(file_router)

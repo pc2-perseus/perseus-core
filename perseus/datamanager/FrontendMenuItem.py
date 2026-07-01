@@ -90,6 +90,7 @@ FrontendMenuItemIcon = Literal[
     "Analytics",
     "Anchor",
     "Android",
+    "Andromeda",
     "Animation",
     "Announcement",
     "Aod",

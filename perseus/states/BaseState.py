@@ -22,6 +22,7 @@ from perseus.security import CoreRoleName, ldap_data
 from perseus.state_machine import Event, StateMachine, Path
 from perseus.utils import add_cronjob
 from perseus.logger import production_logger, development_logger
+from perseus.config import LDAP_USER_FILTER
 
 from .Task import Task
 
@@ -168,7 +169,10 @@ class BaseState(ABC):
             if user in role_data.users:
                 activated_notifications.append(user)
                 continue
-            ldap_data_fetch = ldap_data(user)
+            _search_filter = LDAP_USER_FILTER.replace("{username}", user)
+            ldap_data_fetch = ldap_data(
+                search_filter=_search_filter, return_user_data=True
+            )
             if "groups" in ldap_data_fetch and any(
                 g for g in role_data.groups if g in ldap_data_fetch["groups"]
             ):
@@ -205,31 +209,39 @@ class BaseState(ABC):
         include_person_of_contact: bool = True,
         subject: str | None = None,
         template_id: str | None = None,
+        template: EmailTemplate | None = None,
     ):
-        if template_id is None:
-            template_id = cls.__name__
         db_manager = DatabaseManager()
-        email_template = db_manager.get_item(
-            EmailTemplate,
-            search_filter={
-                "template_id": template_id,
-                "email_template_type": EmailTemplateType.EXTERNAL.value,
-            },
-        )
-        if email_template is None:
-            production_logger.error(
-                "Email template not found, abort sending email in state %s for project %s",
-                cls.__name__,
-                str(project.db_id),
-            )
-            development_logger.error(
-                "Email template not found, abort sending email in state %s for project %s",
-                cls.__name__,
-                str(project.db_id),
-            )
-            return
 
+        if template is not None:
+            email_template = template
+        else:
+            if template_id is None:
+                template_id = cls.__name__
+
+            email_template = db_manager.get_item(
+                EmailTemplate,
+                search_filter={
+                    "template_id": template_id,
+                    "email_template_type": EmailTemplateType.EXTERNAL.value,
+                },
+            )
+            if email_template is None:
+                production_logger.error(
+                    "Email template not found, abort sending email in state %s for project %s",
+                    cls.__name__,
+                    str(project.db_id),
+                )
+                development_logger.error(
+                    "Email template not found, abort sending email in state %s for project %s",
+                    cls.__name__,
+                    str(project.db_id),
+                )
+                return
+
+        # we are using a set so that an email address cannot be set twice
         email_addresses = set()
+
         if include_principal_investigator:
             principal_investigator = db_manager.get_item(
                 Person, oid=project.principal_investigator_id

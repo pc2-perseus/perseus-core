@@ -28,7 +28,7 @@ post_documentation.add_response(status.HTTP_404_NOT_FOUND, "Could not find servi
 
 
 @services_router.post(
-    "/service/{service_id}/{sub_path}",
+    "/service/{service_id}/{sub_path:path}",
     openapi_extra=post_documentation.to_openapi(),
     tags=["Services"],
 )
@@ -52,6 +52,7 @@ async def service_post(
             try:
                 return item[1].handle_post(
                     sub_path,
+                    **request.query_params,
                     **(await request.json()),
                     fastapi_request=request,
                     fastapi_session=session,
@@ -65,7 +66,7 @@ async def service_post(
 
 
 @services_router.get(
-    "/service/{service_id}/{sub_path}",
+    "/service/{service_id}/{sub_path:path}",
     openapi_extra=post_documentation.to_openapi(),
     tags=["Services"],
 )
@@ -87,6 +88,8 @@ async def service_get(
             and item[0] == service_id
         ):
             try:
+                if sub_path == "check":
+                    return {}
                 return item[1].handle_get(
                     sub_path,
                     **request.query_params,
@@ -102,7 +105,7 @@ async def service_get(
 
 
 @services_router.delete(
-    "/service/{service_id}/{sub_path}",
+    "/service/{service_id}/{sub_path:path}",
     openapi_extra=post_documentation.to_openapi(),
     tags=["Services"],
 )
@@ -122,6 +125,8 @@ async def service_delete(
             try:
                 return item[1].handle_delete(
                     sub_path,
+                    **request.query_params,
+                    fastapi_request=request,
                     headers={k: request.headers.get(k) for k in request.headers.keys()},
                 )
             except JSONDecodeError:

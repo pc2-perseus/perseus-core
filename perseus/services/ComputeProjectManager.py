@@ -35,6 +35,17 @@ class ComputeProjectManager(BaseService):
         ComputeProjectManager.add_permission(CoreRoleName.ALLOCATION_BOARD_CHAIR)
         ComputeProjectManager.add_permission(CoreRoleName.ALLOCATION_BOARD_DELEGATE)
 
+        get_check_doc = EndpointDocumentation(
+            "check", "Check compute project manager availability"
+        )
+        get_check_doc.add_response(
+            200,
+            "Compute project manager check completed successfully",
+            [],
+            {},
+        )
+        ComputeProjectManager.add_get_documentation(get_check_doc)
+
         # POST /service/ComputeProjectManager/compute-project-add
         post_add_doc = EndpointDocumentation(
             "compute-project-add", "Add a compute project to a project"
@@ -50,13 +61,15 @@ class ComputeProjectManager(BaseService):
                     "compute_project_id", EndpointDocumentationPropertyType.STRING
                 ),
                 EndpointDocumentationProperty(
-                    "custom_fields", EndpointDocumentationPropertyType.OBJECT
+                    "custom_fields",
+                    EndpointDocumentationPropertyType.OBJECT,
+                    EndpointDocumentationPropertyType.NULL,
                 ),
             ],
         )
         post_add_doc.add_response(
             200,
-            "Action was completed successfully",
+            "Compute project was added successfully",
             [
                 EndpointDocumentationProperty(
                     "result", EndpointDocumentationPropertyType.BOOLEAN
@@ -81,7 +94,9 @@ class ComputeProjectManager(BaseService):
                     "compute_project_id", EndpointDocumentationPropertyType.STRING
                 ),
                 EndpointDocumentationProperty(
-                    "custom_fields", EndpointDocumentationPropertyType.OBJECT
+                    "custom_fields",
+                    EndpointDocumentationPropertyType.OBJECT,
+                    EndpointDocumentationPropertyType.NULL,
                 ),
                 EndpointDocumentationProperty(
                     "resource_changes",
@@ -131,7 +146,7 @@ class ComputeProjectManager(BaseService):
         )
         post_edit_doc.add_response(
             200,
-            "Action was completed successfully",
+            "Compute project was updated successfully",
             [
                 EndpointDocumentationProperty(
                     "result", EndpointDocumentationPropertyType.BOOLEAN
@@ -205,7 +220,7 @@ class ComputeProjectManager(BaseService):
         )
         post_res_ovr_doc.add_response(
             200,
-            "Action was completed successfully",
+            "Resource overwrite was created or updated successfully",
             [
                 EndpointDocumentationProperty(
                     "result", EndpointDocumentationPropertyType.BOOLEAN
@@ -242,7 +257,7 @@ class ComputeProjectManager(BaseService):
         )
         post_res_block_doc.add_response(
             200,
-            "Action was completed successfully",
+            "Resource grant was blocked successfully",
             [
                 EndpointDocumentationProperty(
                     "result", EndpointDocumentationPropertyType.BOOLEAN
@@ -279,7 +294,7 @@ class ComputeProjectManager(BaseService):
         )
         post_res_unblock_doc.add_response(
             200,
-            "Action was completed successfully",
+            "Resource grant was unblocked successfully",
             [
                 EndpointDocumentationProperty(
                     "result", EndpointDocumentationPropertyType.BOOLEAN
@@ -348,7 +363,7 @@ class ComputeProjectManager(BaseService):
         )
         post_limit_ovr_doc.add_response(
             200,
-            "Action was completed successfully",
+            "Limit overwrite was created or updated successfully",
             [
                 EndpointDocumentationProperty(
                     "result", EndpointDocumentationPropertyType.BOOLEAN

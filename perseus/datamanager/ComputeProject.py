@@ -13,7 +13,19 @@ from .DatabaseItem import DatabaseItem
 
 @dataclass(kw_only=True)
 class ComputeProject(DatabaseItem):
+    """
+    This class represents a compute project inside PERSEUS.
+
+    :param compute_project_id: The id of the compute project
+    :type compute_project_id: str
+    :param member_ids: The ids of the members that are allowed to compute on the project
+    :type member_ids: list[str]
+    :param custom_fields: Custom fields for the compute project
+    :type custom_fields: dict[str, Any]
+    """
+
     compute_project_id: str
+    member_ids: list[str] = field(default_factory=list)
     custom_fields: dict[str, Any] = field(default_factory=dict)
 
     @classmethod
@@ -36,6 +48,13 @@ class ComputeProject(DatabaseItem):
             [
                 EndpointDocumentationProperty(
                     "compute_project_id", EndpointDocumentationPropertyType.STRING
+                ),
+                EndpointDocumentationProperty(
+                    "member_ids",
+                    EndpointDocumentationPropertyType.ARRAY,
+                    items=EndpointDocumentationProperty(
+                        "items", EndpointDocumentationPropertyType.STRING
+                    ),
                 ),
                 EndpointDocumentationProperty(
                     "custom_fields",

@@ -18,6 +18,7 @@ from perseus.security import (
     get_token_expiration,
 )
 from perseus.security.ldap import ldap_authenticate, ldap_data
+from perseus.config import LDAP_USER_FILTER
 
 authentication_router: APIRouter = APIRouter()
 
@@ -178,7 +179,9 @@ async def validate(
         token_username = get_token_username(session)
         expiration_date = get_token_expiration(session)
         if token_username is not None and expiration_date is not None:
-            user_data = ldap_data(token_username)
+
+            _search_filter = LDAP_USER_FILTER.replace("{username}", token_username)
+            user_data = ldap_data(_search_filter, True, False)
             try:
                 return {
                     "username": user_data["username"],

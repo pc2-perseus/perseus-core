@@ -114,13 +114,17 @@ def mock_persons():
 
     mockdata_count: int = 10 if DEMO_REDUCED_MOCK_DATA else 100
 
+    titles = [None, "Dr.", "Prof. Dr."]
+
     for i in range(mockdata_count):
         firstname = random.choice(firstnames)
         lastname = random.choice(lastnames)
         db_manager.add_item(
             Person(
                 username=f"{firstname}.{lastname}",
-                title=random.choice([None, "Dr.", "Prof. Dr."]),
+                title=titles[
+                    i % len(titles)
+                ],  # deterministic cycle so demo data always contains both titled and untitled people
                 firstname=firstname,
                 lastname=lastname,
                 email=f"{firstname}.{lastname}@mail-provider.com",

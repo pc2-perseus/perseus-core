@@ -1,5 +1,6 @@
 from perseus.datamanager import DatabaseManager, ActiveSession, Role
 from perseus.security.ldap import ldap_data
+from perseus.config import LDAP_USER_FILTER
 
 
 def get_user_permissions(username: str) -> list[tuple[str, str]]:
@@ -25,7 +26,9 @@ def get_user_permissions(username: str) -> list[tuple[str, str]]:
             ]
 
     permissions = []
-    ldap_user_data = ldap_data(username)
+    _search_filter = LDAP_USER_FILTER.replace("{username}", username)
+    ldap_user_data = ldap_data(search_filter=_search_filter, return_user_data=True)
+    # ldap_user_data = ldap_data(username)
     ldap_groups = ldap_user_data["groups"] if "groups" in ldap_user_data else []
 
     all_roles = db_manager.get_items(Role)

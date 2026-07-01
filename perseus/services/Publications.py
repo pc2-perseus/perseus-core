@@ -33,6 +33,20 @@ class Publications(BaseService):
         Publications.add_permission(CoreRoleName.SUPPORT_L3)
         Publications.add_permission(CoreRoleName.SCIENTIFIC_SUPPORT)
 
+        get_check_doc = EndpointDocumentation(
+            "check", "Health check for the Publications service"
+        )
+        get_check_doc.add_response(
+            200,
+            "Service is reachable",
+            [],
+            {},
+        )
+        Publications.add_get_documentation(
+            get_check_doc,
+            "Returns an empty object. Used to check if the service is reachable.",
+        )
+
         post_doc = EndpointDocumentation("add", "Add publication")
         post_doc.request_body = EndpointDocumentationProperty(
             "object",
@@ -55,7 +69,7 @@ class Publications(BaseService):
         )
         post_doc.add_response(
             200,
-            "Action was completed",
+            "Publication was added successfully",
             [
                 EndpointDocumentationProperty(
                     "result", EndpointDocumentationPropertyType.BOOLEAN
@@ -248,4 +262,4 @@ class Publications(BaseService):
             project.publications.append(publication)
 
             return {"result": Publications.get_publication_details(project)}
-        return {}
+        return {"result": False}
