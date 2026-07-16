@@ -1,3 +1,4 @@
+import re
 from dataclasses import dataclass
 
 from perseus.documentation.EndpointDocumentationProperty import (
@@ -14,6 +15,15 @@ from .DatabaseItem import DatabaseItem
 class ResourcePriority(DatabaseItem):
     priority_id: str
     value: int
+    indicator_color: str | None = None
+
+    def __post_init__(self):
+        if self.indicator_color is not None and not re.fullmatch(
+            r"#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})", self.indicator_color
+        ):
+            raise ValueError(
+                f"indicator_color must be a hex color string (e.g. #RGB or #RRGGBB), got: {self.indicator_color!r}"
+            )
 
     @classmethod
     def openapi_documentation_property(
@@ -38,6 +48,9 @@ class ResourcePriority(DatabaseItem):
                 ),
                 EndpointDocumentationProperty(
                     "value", EndpointDocumentationPropertyType.NUMBER
+                ),
+                EndpointDocumentationProperty(
+                    "indicator_color", EndpointDocumentationPropertyType.STRING
                 ),
             ]
         )

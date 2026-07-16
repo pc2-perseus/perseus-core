@@ -21,6 +21,7 @@ from perseus.datamanager import (
 
 from perseus.state_machine import StateMachine, Choice, Fork, Path, Event
 from perseus.services.Publications import Publications
+from perseus.mockdata.mock_jobs import mock_jobs
 
 
 def global_state_machine() -> StateMachine:
@@ -518,7 +519,9 @@ def mock_projects():
                         },
                     )
                 )
+                project_cluster_ids: set[str] = set()
                 for rv in new_project.requested_resources:
+                    project_cluster_ids.add(rv.resource_id.split("_")[0])
                     partitions = []
                     resource_type = "cumulative"
                     if rv.resource_id.endswith("cpu_core_h"):
@@ -639,6 +642,17 @@ def mock_projects():
             for u in resource_usages:
                 u.project_oid = predecessor_oid
                 db_manager.add_item(u)
+
+            if new_project.compute_projects:
+                mock_jobs(
+                    db_manager,
+                    project_oid=predecessor_oid,
+                    compute_project_id=new_project.abbreviation,
+                    abbreviation=new_project.abbreviation,
+                    cluster_ids=project_cluster_ids,
+                    start=start,
+                    end=min(end, now),
+                )
 
             db_manager.add_associated_file(
                 db_manager.get_item(Project, predecessor_oid),

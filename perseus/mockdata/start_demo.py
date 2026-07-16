@@ -13,6 +13,7 @@ from perseus.datamanager import (
     ResourceUsage,
     ResourcePriority,
     EmailTemplate,
+    Job,
 )
 
 from .mock_affiliations import mock_affiliations
@@ -99,6 +100,10 @@ def start_demo():
     if all_usage_elements is not None:
         for usage_element in all_usage_elements:
             db_manager.delete_item(usage_element)
+    all_jobs = db_manager.get_items(Job)
+    if all_jobs is not None:
+        for job in all_jobs:
+            db_manager.delete_item(job)
     mock_projects()
 
     development_logger.info(

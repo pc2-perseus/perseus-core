@@ -2,7 +2,7 @@ from typing import Any, Annotated
 from datetime import datetime
 from uuid import uuid4
 
-from fastapi import Cookie
+from fastapi import Cookie, HTTPException, status
 
 from perseus.security import CoreRoleName, get_token_username
 from perseus.state_machine import Event
@@ -400,10 +400,16 @@ class ComputeProjectManager(BaseService):
         **kwargs,
     ) -> dict[str, Any]:
         if fastapi_session is None:
-            return {"result": False}
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Could not resolve caller identity",
+            )
         token_username = get_token_username(fastapi_session)
         if token_username is None:
-            return {"result": False}
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Could not resolve caller identity",
+            )
 
         if project_oid is None:
             return {"result": False}

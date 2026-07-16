@@ -6,6 +6,7 @@ from perseus.datamanager import AndromedaConfiguration, DatabaseManager
 from perseus.security import CoreRoleName
 
 from ..BaseService import BaseService
+from .ComputeProjects import ComputeProjects
 from .ComputeProposals import ComputeProposals
 from .Jobs import Jobs
 from .Module import Module
@@ -33,6 +34,9 @@ class Andromeda(BaseService):
                 raise HTTPException(status_code=404, detail="Config not found")
 
             return config.json_repr()
+
+        if path == "compute-projects":
+            return ComputeProjects.handle_get(path="", headers=headers, **kwargs)
 
         if path.startswith("compute-proposal/"):
             return ComputeProposals.handle_get(

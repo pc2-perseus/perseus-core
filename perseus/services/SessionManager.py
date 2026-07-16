@@ -1,5 +1,5 @@
 from typing import Any, Annotated
-from fastapi import Cookie
+from fastapi import Cookie, HTTPException, status
 from datetime import datetime, timezone, timedelta
 import jwt
 
@@ -309,10 +309,16 @@ class SessionManager(BaseService):
                 token_dict, get_private_key(), algorithm="RS256"
             )
             if fastapi_session is None:
-                return {"result": False}
+                raise HTTPException(
+                    status_code=status.HTTP_401_UNAUTHORIZED,
+                    detail="Could not resolve caller identity",
+                )
             requested_by = get_token_username(fastapi_session)
             if requested_by is None:
-                return {"result": False}
+                raise HTTPException(
+                    status_code=status.HTTP_401_UNAUTHORIZED,
+                    detail="Could not resolve caller identity",
+                )
 
             verified_token = SessionManager.verify_token_name(token_name, requested_by)
             if verified_token is False:

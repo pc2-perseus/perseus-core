@@ -1,5 +1,5 @@
 from typing import Any, Annotated
-from fastapi import Cookie
+from fastapi import Cookie, HTTPException, status
 
 from perseus.datamanager import DatabaseManager, UserSettingValue, UserSetting
 from perseus.security import CoreRoleName, get_token_username
@@ -90,10 +90,16 @@ class Settings(BaseService):
     ) -> dict[str, Any]:
         if path == "items":
             if fastapi_session is None:
-                return {"items": []}
+                raise HTTPException(
+                    status_code=status.HTTP_401_UNAUTHORIZED,
+                    detail="Could not resolve caller identity",
+                )
             token_username = get_token_username(fastapi_session)
             if token_username is None:
-                return {"items": []}
+                raise HTTPException(
+                    status_code=status.HTTP_401_UNAUTHORIZED,
+                    detail="Could not resolve caller identity",
+                )
             db_manager = DatabaseManager()
             settings = db_manager.get_items(UserSetting)
             settings_values = db_manager.get_items(
@@ -130,7 +136,10 @@ class Settings(BaseService):
             db_manager = DatabaseManager()
             token_username = get_token_username(fastapi_session)
             if token_username is None:
-                return {"result": False}
+                raise HTTPException(
+                    status_code=status.HTTP_401_UNAUTHORIZED,
+                    detail="Could not resolve caller identity",
+                )
             user_settings = db_manager.get_items(
                 UserSettingValue, {"user": token_username}
             )

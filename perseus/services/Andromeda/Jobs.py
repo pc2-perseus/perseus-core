@@ -10,8 +10,9 @@ from perseus.documentation import (
     EndpointDocumentationPropertyType,
 )
 
-from ..BaseService import BaseService
 from ...security import get_user_from_headers
+from ..BaseService import BaseService
+from ..JobManager import JobManager
 
 
 class Jobs(BaseService):
@@ -94,7 +95,88 @@ class Jobs(BaseService):
             {"detail": "Project not found"},
         )
 
+        get_group_doc = EndpointDocumentation(
+            "{project_oid}/{compute_project_id}/group/{group_id}",
+            "Get all jobs of a group job, ordered by ascending group index",
+        )
+        get_group_doc.add_parameter(
+            EndpointDocumentationParameter(
+                name="project_oid",
+                description="The object id of the project",
+                parameter_type="path",
+                property_type=EndpointDocumentationPropertyType.STRING,
+                required=True,
+            )
+        )
+        get_group_doc.add_parameter(
+            EndpointDocumentationParameter(
+                name="compute_project_id",
+                description="The id of the compute project within the project",
+                parameter_type="path",
+                property_type=EndpointDocumentationPropertyType.STRING,
+                required=True,
+            )
+        )
+        get_group_doc.add_parameter(
+            EndpointDocumentationParameter(
+                name="group_id",
+                description="Group id shared by all jobs of the group job",
+                parameter_type="path",
+                property_type=EndpointDocumentationPropertyType.NUMBER,
+                required=True,
+            )
+        )
+        get_group_doc.add_parameter(
+            EndpointDocumentationParameter(
+                name="page",
+                description="Page number, starting at 1",
+                parameter_type="query",
+                property_type=EndpointDocumentationPropertyType.NUMBER,
+                required=False,
+            )
+        )
+        get_group_doc.add_parameter(
+            EndpointDocumentationParameter(
+                name="page_size",
+                description="Page size, max 100",
+                parameter_type="query",
+                property_type=EndpointDocumentationPropertyType.NUMBER,
+                required=False,
+            )
+        )
+        get_group_doc.add_response(
+            200,
+            "Group jobs were retrieved successfully",
+            [
+                EndpointDocumentationProperty(
+                    "jobs",
+                    EndpointDocumentationPropertyType.ARRAY,
+                    items=Job.openapi_documentation_property(),
+                )
+            ],
+            {"jobs": []},
+        )
+        get_group_doc.add_response(
+            400,
+            "Invalid pagination parameters",
+            error_response,
+            {"detail": "Invalid pagination parameters"},
+        )
+        get_group_doc.add_response(
+            403,
+            "Username missing",
+            error_response,
+            {"detail": "Username missing"},
+        )
+        get_group_doc.add_response(
+            404,
+            "Resource or job group not found",
+            error_response,
+            {"detail": "Job group not found"},
+        )
+
         Jobs.add_get_documentation(get_doc)
+        Jobs.add_get_documentation(get_group_doc)
 
     @classmethod
     def _get_project_for_user(
@@ -145,11 +227,7 @@ class Jobs(BaseService):
         page_size: str | int | None = None,
         **kwargs,
     ) -> dict[str, Any]:
-        path_parts = path.split("/")
-        if len(path_parts) != 2:
-            raise HTTPException(status_code=404, detail="Not found")
-
-        project_oid, compute_project_id = path_parts
+        project_oid, compute_project_id, group_id = JobManager.parse_job_group_path(path)
         user = get_user_from_headers(headers, throw=True)
 
         db_manager = DatabaseManager()
@@ -157,10 +235,9 @@ class Jobs(BaseService):
         project = cls._get_project_for_user(db_manager, project_oid, user)
         cls._validate_compute_project(project, compute_project_id)
 
-        search_filter = {
-            "project_oid": str(project.db_id),
-            "compute_project_id": compute_project_id,
-        }
+        search_filter, sort_by = JobManager.build_job_search_filter(
+            str(project.db_id), compute_project_id, group_id
+        )
         if not cls._can_view_project_jobs(project, user):
             search_filter["user"] = user.username
 
@@ -168,11 +245,18 @@ class Jobs(BaseService):
         jobs = db_manager.get_items(
             Job,
             search_filter=search_filter,
-            sort_by={"submitted": -1, "job_id": 1},
+            sort_by=sort_by,
             page=parsed_page,
             size=parsed_page_size,
         )
         if jobs is None:
             jobs = []
+
+        if group_id is not None and not jobs:
+            group_exists = (
+                db_manager.get_item(Job, search_filter=search_filter) is not None
+            )
+            if not group_exists:
+                raise HTTPException(status_code=404, detail="Job group not found")
 
         return {"jobs": [job.json_repr() for job in jobs]}

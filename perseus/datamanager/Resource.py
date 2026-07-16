@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Literal
 
 from perseus.documentation.EndpointDocumentationProperty import (
@@ -24,6 +24,24 @@ class Resource(DatabaseItem):
     :type cluster_id: str
     :param name: The name of the resource
     :type name: str
+    :param resource_type: The type of the resource
+    :type resource_type: ResourceType
+    :param display_unit: The optional display unit of the resource
+    :type display_unit: str | None
+    :param display_unit_factor: The factor used to convert the resource value to the display unit
+    :type display_unit_factor: float
+    :param parent_oid: The oid of the parent resource if existing
+    :type parent_oid: str | None
+    :param default_partitions: The list of default partitions this resource should allow access to
+    :type default_partitions: list[str]
+    :param trackable_resources: A list of trackable resources which will be billed when using this resource
+    :type trackable_resources: list[str]
+    :param minimum: The minimum value assignable to this resource
+    :type minimum: int | None
+    :param maximum: The maximum value assignable to this resource
+    :type maximum: int | None
+    :param default_value: The default value associated with this resource
+    :type default_value: int | None
     """
 
     id: str
@@ -32,6 +50,12 @@ class Resource(DatabaseItem):
     resource_type: ResourceType
     display_unit: str | None = None
     display_unit_factor: float = 1
+    parent_oid: str | None = None
+    default_partitions: list[str] = field(default_factory=list)
+    trackable_resources: list[str] = field(default_factory=list)
+    minimum: int | None = None
+    maximum: int | None = None
+    default_value: int | None = None
 
     @classmethod
     def openapi_documentation_property(
@@ -61,12 +85,44 @@ class Resource(DatabaseItem):
                     "name", EndpointDocumentationPropertyType.STRING
                 ),
                 EndpointDocumentationProperty(
+                    "resource_type",
+                    EndpointDocumentationPropertyType.STRING,
+                ),
+                EndpointDocumentationProperty(
                     "display_unit",
                     EndpointDocumentationPropertyType.STRING,
                     EndpointDocumentationPropertyType.NULL,
                 ),
                 EndpointDocumentationProperty(
                     "display_unit_factor", EndpointDocumentationPropertyType.NUMBER
+                ),
+                EndpointDocumentationProperty(
+                    "parent_oid",
+                    EndpointDocumentationPropertyType.STRING,
+                    EndpointDocumentationPropertyType.NULL,
+                ),
+                EndpointDocumentationProperty(
+                    "default_partitions",
+                    EndpointDocumentationPropertyType.ARRAY,
+                ),
+                EndpointDocumentationProperty(
+                    "trackable_resources",
+                    EndpointDocumentationPropertyType.ARRAY,
+                ),
+                EndpointDocumentationProperty(
+                    "minimum",
+                    EndpointDocumentationPropertyType.NUMBER,
+                    EndpointDocumentationPropertyType.NULL,
+                ),
+                EndpointDocumentationProperty(
+                    "maximum",
+                    EndpointDocumentationPropertyType.NUMBER,
+                    EndpointDocumentationPropertyType.NULL,
+                ),
+                EndpointDocumentationProperty(
+                    "default_value",
+                    EndpointDocumentationPropertyType.NUMBER,
+                    EndpointDocumentationPropertyType.NULL,
                 ),
             ]
         )

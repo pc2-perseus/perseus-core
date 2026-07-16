@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 from typing import Any, Annotated
-from fastapi import Cookie
+from fastapi import Cookie, HTTPException, status
 from ldap3.utils.conv import escape_filter_chars
 from re import findall
 
@@ -166,10 +166,16 @@ class Notes(BaseService):
     ) -> dict[str, Any]:
         if path == "add":
             if fastapi_session is None:
-                return {"result": False}
+                raise HTTPException(
+                    status_code=status.HTTP_401_UNAUTHORIZED,
+                    detail="Could not resolve caller identity",
+                )
             token_username = get_token_username(fastapi_session)
             if token_username is None:
-                return {"result": False}
+                raise HTTPException(
+                    status_code=status.HTTP_401_UNAUTHORIZED,
+                    detail="Could not resolve caller identity",
+                )
             if project_oid is None or note is None:
                 return {"result": False}
             db_manager = DatabaseManager()

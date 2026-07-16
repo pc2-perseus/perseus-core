@@ -1,5 +1,5 @@
 from typing import Any, Annotated
-from fastapi import Cookie
+from fastapi import Cookie, HTTPException, status
 from datetime import datetime
 
 from perseus.security import CoreRoleName, get_token_username
@@ -103,10 +103,16 @@ class GrantedResourceChanges(BaseService):
         if project is None:
             return {"result": False}
         if fastapi_session is None:
-            return {"result": False}
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Could not resolve caller identity",
+            )
         token_username = get_token_username(fastapi_session)
         if token_username is None:
-            return {"result": False}
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Could not resolve caller identity",
+            )
         if updated_resource_values is None or len(updated_resource_values) == 0:
             return {"result": False}
         changed_resources = {}

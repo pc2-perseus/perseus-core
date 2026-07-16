@@ -1,4 +1,4 @@
-FROM docker.io/library/python:3.12.7-bookworm AS base
+FROM docker.io/library/python:3.14.6-trixie AS base
 
 # Setup env
 ENV LANG=C.UTF-8

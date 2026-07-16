@@ -1,7 +1,5 @@
 from typing import Any
 
-from perseus.datamanager import DatabaseManager, OpenapiDatabaseItem
-
 
 def openapi(schema: dict[str, Any]) -> dict[str, Any]:
     """
@@ -40,13 +38,19 @@ def openapi(schema: dict[str, Any]) -> dict[str, Any]:
                         ]["schema"].pop("additionalProperties", None)
     except (KeyError, TypeError):  # pragma: no cover
         pass
+
+    # Import lazily to avoid circular imports while perseus.datamanager is initializing.
+    from perseus.datamanager import DatabaseManager, OpenapiDatabaseItem
+
     db_manager = DatabaseManager()
     items = db_manager.get_items(OpenapiDatabaseItem)
+
     if items is not None:
         for item in items:
             if item.endpoint not in schema["paths"]:
                 schema["paths"][item.endpoint] = {}
-            schema["paths"][item.endpoint][
-                item.http_method
-            ] = item.openapi_specification
+            schema["paths"][item.endpoint][item.http_method] = (
+                item.openapi_specification
+            )
+
     return schema

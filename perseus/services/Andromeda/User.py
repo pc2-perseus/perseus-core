@@ -1,3 +1,5 @@
+import re
+
 from fastapi import HTTPException
 
 from typing import Any
@@ -16,6 +18,8 @@ from perseus.documentation import (
 from ..BaseService import BaseService
 from ..ProjectCreate import ProjectCreate
 from ...security import get_user_from_headers
+
+EMAIL_REGEX = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
 class User(BaseService):
@@ -168,10 +172,46 @@ class User(BaseService):
             {"detail": "Nationality not found"},
         )
 
+        post_email_doc = EndpointDocumentation(
+            "update/email", "Update current user's email address"
+        )
+        post_email_doc.request_body = EndpointDocumentationProperty(
+            "object",
+            EndpointDocumentationPropertyType.OBJECT,
+            properties=[
+                EndpointDocumentationProperty(
+                    "email", EndpointDocumentationPropertyType.STRING
+                ),
+            ],
+        )
+        post_email_doc.add_response(
+            200,
+            "User email was updated successfully",
+            [
+                EndpointDocumentationProperty(
+                    "success", EndpointDocumentationPropertyType.BOOLEAN
+                )
+            ],
+            {"success": True},
+        )
+        post_email_doc.add_response(
+            400,
+            "Missing body parameter or invalid email address",
+            error_response,
+            {"detail": "Invalid email address"},
+        )
+        post_email_doc.add_response(
+            403,
+            "Forbidden",
+            error_response,
+            {"detail": "Forbidden"},
+        )
+
         User.add_get_documentation(get_current_doc)
         User.add_get_documentation(get_search_doc)
         User.add_post_documentation(post_affiliation_doc)
         User.add_post_documentation(post_nationalities_doc)
+        User.add_post_documentation(post_email_doc)
 
     @classmethod
     def handle_get(
@@ -211,6 +251,7 @@ class User(BaseService):
         headers: dict[str, str] | None = None,
         affiliation_oid: str | None = None,
         nationalities: list[str] | None = None,
+        email: str | None = None,
         **kwargs,
     ) -> dict[str, Any]:
         user = get_user_from_headers(headers)
@@ -242,6 +283,23 @@ class User(BaseService):
                     raise HTTPException(status_code=404, detail="Nationality not found")
 
             user.nationalities = [c for c in Country if c.name in nationalities]
+            db_manager.add_item(user)
+            return {
+                "success": True,
+            }
+
+        if path == "update/email":
+            if email is None:
+                raise HTTPException(status_code=400, detail="Missing body parameter")
+
+            if not isinstance(email, str):
+                raise HTTPException(status_code=400, detail="Invalid email address")
+
+            email = email.strip().lower()
+            if EMAIL_REGEX.match(email) is None:
+                raise HTTPException(status_code=400, detail="Invalid email address")
+
+            user.email = email
             db_manager.add_item(user)
             return {
                 "success": True,

@@ -5,17 +5,18 @@ from fastapi import HTTPException
 
 from perseus.datamanager import (
     DatabaseManager,
-    ResourcePriority,
     Project,
+    ResourcePriority,
     ResourceValue,
 )
 from perseus.documentation import (
     EndpointDocumentation,
+    EndpointDocumentationParameter,
     EndpointDocumentationProperty,
     EndpointDocumentationPropertyType,
-    EndpointDocumentationParameter,
 )
 from perseus.security import CoreRoleName
+
 from .BaseService import BaseService
 
 
@@ -24,6 +25,10 @@ class PriorityManager(BaseService):
     def initialize(cls):
         PriorityManager.add_permission(CoreRoleName.OWNER)
         PriorityManager.add_permission(CoreRoleName.CLUSTER_ADMIN)
+        PriorityManager.add_permission(CoreRoleName.SUPPORT_L1)
+        PriorityManager.add_permission(CoreRoleName.SUPPORT_L2)
+        PriorityManager.add_permission(CoreRoleName.SUPPORT_L3)
+        PriorityManager.add_permission(CoreRoleName.SCIENTIFIC_SUPPORT)
         PriorityManager.add_permission(CoreRoleName.ALLOCATION_BOARD_CHAIR)
         PriorityManager.add_permission(CoreRoleName.ALLOCATION_BOARD_DELEGATE)
         PriorityManager.add_frontend_menu_item("Priority Manager", "FormatListNumbered")
@@ -45,16 +50,19 @@ class PriorityManager(BaseService):
                         "_id": "123456789abc",
                         "priority_id": "low",
                         "value": -10,
+                        "indicator_color": "#12ABCF",
                     },
                     {
                         "_id": "23456789abcd",
                         "priority_id": "normal",
                         "value": 0,
+                        "indicator_color": "BEEF67",
                     },
                     {
                         "_id": "3456789abcde",
                         "priority_id": "high",
                         "value": 10,
+                        "indicator_color": "FACE42",
                     },
                 ]
             },
@@ -72,6 +80,9 @@ class PriorityManager(BaseService):
                     ),
                     EndpointDocumentationProperty(
                         "value", EndpointDocumentationPropertyType.NUMBER
+                    ),
+                    EndpointDocumentationProperty(
+                        "indicator_color", EndpointDocumentationPropertyType.STRING
                     ),
                 ],
             ),
@@ -100,6 +111,9 @@ class PriorityManager(BaseService):
                     ),
                     EndpointDocumentationProperty(
                         "value", EndpointDocumentationPropertyType.NUMBER
+                    ),
+                    EndpointDocumentationProperty(
+                        "indicator_color", EndpointDocumentationPropertyType.STRING
                     ),
                 ],
             ),
@@ -229,6 +243,7 @@ class PriorityManager(BaseService):
         path: str,
         priority_id: str | None = None,
         value: int | None = None,
+        indicator_color: str | None = None,
         project_oid: str | None = None,
         compute_project_id: str | None = None,
         resource_id: str | None = None,
@@ -241,7 +256,11 @@ class PriorityManager(BaseService):
                 return {"result": False}
             return {
                 "result": db_manager.add_item(
-                    ResourcePriority(priority_id=priority_id, value=value)
+                    ResourcePriority(
+                        priority_id=priority_id,
+                        value=value,
+                        indicator_color=indicator_color,
+                    )
                 )
                 is not None
             }
@@ -261,6 +280,7 @@ class PriorityManager(BaseService):
             resource_priority.priority_id = priority_id
         if value is not None:
             resource_priority.value = value
+        resource_priority.indicator_color = indicator_color
         return {"result": db_manager.add_item(resource_priority) is not None}
 
     @classmethod

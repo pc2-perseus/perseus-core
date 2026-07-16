@@ -22,6 +22,10 @@ class JobManager(BaseService):
     def initialize(cls):
         JobManager.add_permission(CoreRoleName.OWNER)
         JobManager.add_permission(CoreRoleName.CLUSTER_ADMIN)
+        JobManager.add_permission(CoreRoleName.SUPPORT_L1)
+        JobManager.add_permission(CoreRoleName.SUPPORT_L2)
+        JobManager.add_permission(CoreRoleName.SUPPORT_L3)
+        JobManager.add_permission(CoreRoleName.SCIENTIFIC_SUPPORT)
 
         get_doc = EndpointDocumentation(
             "{project_oid}/{compute_project_id}",
@@ -96,6 +100,88 @@ class JobManager(BaseService):
             {"detail": "Project not found"},
         )
 
+        get_group_doc = EndpointDocumentation(
+            "{project_oid}/{compute_project_id}/group/{group_id}",
+            "Fetch all jobs of a group job, ordered by ascending group index",
+        )
+        get_group_doc.add_parameter(
+            EndpointDocumentationParameter(
+                name="project_oid",
+                parameter_type="path",
+                property_type=EndpointDocumentationPropertyType.STRING,
+                required=True,
+                description="Project id",
+            )
+        )
+        get_group_doc.add_parameter(
+            EndpointDocumentationParameter(
+                name="compute_project_id",
+                parameter_type="path",
+                property_type=EndpointDocumentationPropertyType.STRING,
+                required=True,
+                description="Compute project id",
+            )
+        )
+        get_group_doc.add_parameter(
+            EndpointDocumentationParameter(
+                name="group_id",
+                parameter_type="path",
+                property_type=EndpointDocumentationPropertyType.NUMBER,
+                required=True,
+                description="Group id shared by all jobs of the group job",
+            )
+        )
+        get_group_doc.add_parameter(
+            EndpointDocumentationParameter(
+                name="page",
+                parameter_type="query",
+                property_type=EndpointDocumentationPropertyType.NUMBER,
+                required=False,
+                description="Page number, starting at 1",
+            )
+        )
+        get_group_doc.add_parameter(
+            EndpointDocumentationParameter(
+                name="page_size",
+                parameter_type="query",
+                property_type=EndpointDocumentationPropertyType.NUMBER,
+                required=False,
+                description="Page size, max 100",
+            )
+        )
+        get_group_doc.add_response(
+            200,
+            "Group jobs were retrieved successfully",
+            [
+                EndpointDocumentationProperty(
+                    "jobs",
+                    EndpointDocumentationPropertyType.ARRAY,
+                    items=Job.openapi_documentation_property(),
+                )
+            ],
+            {"jobs": []},
+        )
+        get_group_doc.add_response(
+            400,
+            "Invalid pagination parameters",
+            [
+                EndpointDocumentationProperty(
+                    "detail", EndpointDocumentationPropertyType.STRING
+                )
+            ],
+            {"detail": "Invalid pagination parameters"},
+        )
+        get_group_doc.add_response(
+            404,
+            "Endpoint, project, compute project, or job group not found",
+            [
+                EndpointDocumentationProperty(
+                    "detail", EndpointDocumentationPropertyType.STRING
+                )
+            ],
+            {"detail": "Job group not found"},
+        )
+
         post_doc = EndpointDocumentation(
             "add",
             "Add or update jobs",
@@ -143,6 +229,7 @@ class JobManager(BaseService):
         )
 
         JobManager.add_get_documentation(get_doc)
+        JobManager.add_get_documentation(get_group_doc)
         JobManager.add_post_documentation(post_doc)
 
     @classmethod
@@ -166,6 +253,74 @@ class JobManager(BaseService):
             raise HTTPException(status_code=404, detail="Cluster not found")
 
     @classmethod
+    def parse_job_group_path(cls, path: str) -> tuple[str, str, int | None]:
+        """
+        Parses a jobs path into project_oid, compute_project_id, and an
+        optional group_id. Accepts either "{project_oid}/{compute_project_id}"
+        or "{project_oid}/{compute_project_id}/group/{group_id}".
+
+        :param path: The sub path of the request
+        :type path: str
+        :return: The project oid, compute project id, and group id (None if
+            the path does not refer to a job group)
+        :rtype: tuple[str, str, int | None]
+        """
+        path_parts = path.split("/")
+        if len(path_parts) == 2:
+            project_oid, compute_project_id = path_parts
+            return project_oid, compute_project_id, None
+        if len(path_parts) == 4 and path_parts[2] == "group":
+            project_oid, compute_project_id, _, group_id_str = path_parts
+            try:
+                group_id = int(group_id_str)
+            except ValueError as exception:
+                raise HTTPException(
+                    status_code=404, detail="Job group ID must be a number"
+                ) from exception
+            return project_oid, compute_project_id, group_id
+        raise HTTPException(status_code=404, detail="Endpoint not found")
+
+    @classmethod
+    def build_job_search_filter(
+        cls, project_oid: str, compute_project_id: str, group_id: int | None
+    ) -> tuple[dict[str, Any], dict[str, int]]:
+        """
+        Builds the job search filter and sort order for a jobs query.
+
+        Jobs that are not part of a group (or are the first job of a group)
+        are matched when group_id is None; otherwise all jobs of the given
+        group are matched, sorted by ascending group index.
+
+        :param project_oid: The project oid
+        :type project_oid: str
+        :param compute_project_id: The compute project id
+        :type compute_project_id: str
+        :param group_id: The job group id, or None to fetch ungrouped jobs
+        :type group_id: int | None
+        :return: The search filter and sort order
+        :rtype: tuple[dict[str, Any], dict[str, int]]
+        """
+        if group_id is None:
+            search_filter = {
+                "project_oid": project_oid,
+                "compute_project_id": compute_project_id,
+                "$or": [
+                    {"group_id": {"$exists": False}},
+                    {"group_id": None},
+                    {"group_index": 0},
+                ],
+            }
+            sort_by = {"submitted": -1, "job_id": 1}
+        else:
+            search_filter = {
+                "project_oid": project_oid,
+                "compute_project_id": compute_project_id,
+                "group_id": group_id,
+            }
+            sort_by = {"group_index": 1}
+        return search_filter, sort_by
+
+    @classmethod
     def handle_get(
         cls,
         path: str,
@@ -174,34 +329,34 @@ class JobManager(BaseService):
         **kwargs,
     ) -> dict[str, Any]:
         db_manager = DatabaseManager()
-        path_parts = path.split("/")
+        project_oid, compute_project_id, group_id = cls.parse_job_group_path(path)
 
-        if len(path_parts) == 2:
-            project_oid, compute_project_id = path_parts
-            parsed_page, parsed_page_size = cls.parse_page(page, page_size)
+        parsed_page, parsed_page_size = cls.parse_page(page, page_size)
 
-            project = db_manager.get_item(Project, oid=project_oid)
-            if project is None:
-                raise HTTPException(status_code=404, detail="Project not found")
+        project = db_manager.get_item(Project, oid=project_oid)
+        if project is None:
+            raise HTTPException(status_code=404, detail="Project not found")
 
-            cls._validate_compute_project(project, compute_project_id)
+        cls._validate_compute_project(project, compute_project_id)
 
-            jobs = db_manager.get_items(
-                Job,
-                search_filter={
-                    "project_oid": project_oid,
-                    "compute_project_id": compute_project_id,
-                },
-                sort_by={"submitted": -1, "job_id": 1},
-                page=parsed_page,
-                size=parsed_page_size,
-            )
-            if jobs is None:
-                jobs = []
+        search_filter, sort_by = cls.build_job_search_filter(
+            project_oid, compute_project_id, group_id
+        )
 
-            return {"jobs": [job.json_repr() for job in jobs]}
+        jobs = db_manager.get_items(
+            Job,
+            search_filter=search_filter,
+            sort_by=sort_by,
+            page=parsed_page,
+            size=parsed_page_size,
+        )
 
-        raise HTTPException(status_code=404, detail="Endpoint not found")
+        if group_id is not None and not jobs:
+            group_exists = db_manager.get_item(Job, search_filter=search_filter) is not None
+            if not group_exists:
+                raise HTTPException(status_code=404, detail="Job group not found")
+
+        return {"jobs": [job.json_repr() for job in (jobs or [])]}
 
     @classmethod
     def handle_post(

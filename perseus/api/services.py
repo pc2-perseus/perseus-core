@@ -42,6 +42,12 @@ async def service_post(
     """
     Process a POST request on a service.
     """
+    # Mirrors the precedence in main.py's preprocessing_request middleware,
+    # which uses `is None` rather than truthiness so an empty (but present)
+    # Perseus-Token header is used as-is instead of falling back to session.
+    fastapi_session = request.headers.get("Perseus-Token")
+    if fastapi_session is None:
+        fastapi_session = session
     inspect.getmembers(perseus.services, inspect.isclass)
     for item in inspect.getmembers(perseus.services, inspect.isclass):
         if (
@@ -55,7 +61,7 @@ async def service_post(
                     **request.query_params,
                     **(await request.json()),
                     fastapi_request=request,
-                    fastapi_session=session,
+                    fastapi_session=fastapi_session,
                     headers={k: request.headers.get(k) for k in request.headers.keys()},
                 )
             except JSONDecodeError:
@@ -80,6 +86,12 @@ async def service_get(
     """
     Process a GET request on a service.
     """
+    # Mirrors the precedence in main.py's preprocessing_request middleware,
+    # which uses `is None` rather than truthiness so an empty (but present)
+    # Perseus-Token header is used as-is instead of falling back to session.
+    fastapi_session = request.headers.get("Perseus-Token")
+    if fastapi_session is None:
+        fastapi_session = session
     inspect.getmembers(perseus.services, inspect.isclass)
     for item in inspect.getmembers(perseus.services, inspect.isclass):
         if (
@@ -94,7 +106,7 @@ async def service_get(
                     sub_path,
                     **request.query_params,
                     fastapi_request=request,
-                    fastapi_session=session,
+                    fastapi_session=fastapi_session,
                     headers={k: request.headers.get(k) for k in request.headers.keys()},
                 )
             except JSONDecodeError:

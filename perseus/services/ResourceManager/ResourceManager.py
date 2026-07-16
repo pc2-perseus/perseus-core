@@ -267,7 +267,7 @@ class ResourceManager(BaseService):
 
         ResourceManager.add_post_documentation(
             ClusterResourceManager.get_post_documentation(),
-            description="Create a new resource or update existing resource. When creating, provide item_id, cluster_id, name and resource_type; optionally display_unit and display_unit_factor. When updating, provide resource_id and cluster_id; optionally name, resource_type, display_unit, display_unit_factor.",
+            description="Create a new resource or update existing resource. When creating, provide item_id, cluster_id, name and resource_type; optionally display_unit, display_unit_factor, parent_oid, default_partitions, trackable_resources, minimum, maximum and default_value. When updating, provide resource_id and cluster_id; optionally name, resource_type, display_unit, display_unit_factor, parent_oid, default_partitions, trackable_resources, minimum, maximum and default_value.",
         )
 
         ResourceManager.add_post_documentation(
@@ -303,7 +303,7 @@ class ResourceManager(BaseService):
         cluster_id: str | None = None,
         node_name: str | None = None,
         partition: str | None = None,
-        **kwargs
+        **kwargs,
     ) -> dict[str, Any]:
         # pylint: disable=R0911,R0912,R0914,R0915
         if path.startswith("node"):
@@ -312,7 +312,7 @@ class ResourceManager(BaseService):
                 cluster_id=cluster_id,
                 node_name=node_name,
                 partition=partition,
-                **kwargs
+                **kwargs,
             )
         if path == "all":
             db_manager = DatabaseManager()
@@ -366,9 +366,15 @@ class ResourceManager(BaseService):
         resource_type: ResourceType | None = None,
         display_unit: str | None = None,
         display_unit_factor: float | None = None,
+        parent_oid: str | None = None,
+        default_partitions: list[str] | None = None,
+        trackable_resources: list[str] | None = None,
+        minimum: int | None = None,
+        maximum: int | None = None,
+        default_value: int | None = None,
         nodes: list[dict[str, Any]] | None = None,
         node_availabilities: list[dict[str, Any]] | None = None,
-        **kwargs
+        **kwargs,
     ) -> dict[str, Any]:
         # pylint: disable=R0911,R0912,R0913,R0914,R0915,R0917
         if path == "limit":
@@ -390,7 +396,13 @@ class ResourceManager(BaseService):
                 resource_type=resource_type,
                 display_unit=display_unit,
                 display_unit_factor=display_unit_factor,
-                **kwargs
+                parent_oid=parent_oid,
+                default_partitions=default_partitions,
+                trackable_resources=trackable_resources,
+                minimum=minimum,
+                maximum=maximum,
+                default_value=default_value,
+                **kwargs,
             )
         if path == "cluster":
             return ClusterManager.handle_post(
@@ -401,7 +413,7 @@ class ResourceManager(BaseService):
                 path=path,
                 nodes=nodes,
                 node_availabilities=node_availabilities,
-                **kwargs
+                **kwargs,
             )
         raise HTTPException(status_code=400, detail="Invalid request")
 
