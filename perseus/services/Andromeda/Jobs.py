@@ -16,6 +16,8 @@ from ..JobManager import JobManager
 
 
 class Jobs(BaseService):
+    OPENAPI_SERVICE_PATH = "Andromeda/jobs"
+
     @classmethod
     def initialize(cls):
         error_response = [
@@ -72,9 +74,13 @@ class Jobs(BaseService):
                     "jobs",
                     EndpointDocumentationPropertyType.ARRAY,
                     items=Job.openapi_documentation_property(),
-                )
+                ),
+                EndpointDocumentationProperty(
+                    "count",
+                    EndpointDocumentationPropertyType.NUMBER,
+                ),
             ],
-            {"jobs": []},
+            {"jobs": [], "count": 0},
         )
         get_doc.add_response(
             400,
@@ -152,9 +158,13 @@ class Jobs(BaseService):
                     "jobs",
                     EndpointDocumentationPropertyType.ARRAY,
                     items=Job.openapi_documentation_property(),
-                )
+                ),
+                EndpointDocumentationProperty(
+                    "count",
+                    EndpointDocumentationPropertyType.NUMBER,
+                ),
             ],
-            {"jobs": []},
+            {"jobs": [], "count": 0},
         )
         get_group_doc.add_response(
             400,
@@ -227,7 +237,9 @@ class Jobs(BaseService):
         page_size: str | int | None = None,
         **kwargs,
     ) -> dict[str, Any]:
-        project_oid, compute_project_id, group_id = JobManager.parse_job_group_path(path)
+        project_oid, compute_project_id, group_id = JobManager.parse_job_group_path(
+            path
+        )
         user = get_user_from_headers(headers, throw=True)
 
         db_manager = DatabaseManager()
@@ -259,4 +271,7 @@ class Jobs(BaseService):
             if not group_exists:
                 raise HTTPException(status_code=404, detail="Job group not found")
 
-        return {"jobs": [job.json_repr() for job in jobs]}
+        return {
+            "jobs": [job.json_repr() for job in jobs],
+            "count": db_manager.count_items(Job, search_filter=search_filter),
+        }

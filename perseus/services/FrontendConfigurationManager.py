@@ -185,7 +185,7 @@ class FrontendConfigurationManager(BaseService):
         project_type_colors: dict[str, str] | None = None,
         state_event_colors: dict[str, str] | None = None,
         state_event_names: dict[str, str] | None = None,
-        **kwargs
+        **kwargs,
     ) -> dict[str, Any]:
         db_manager = DatabaseManager()
         configuration = db_manager.get_item(FrontendConfiguration)

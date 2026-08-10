@@ -48,7 +48,7 @@ async def get_file_tags():
     )
     if all_projects is None:
         return {"items": []}
-    
+
     all_tags = set()
     for project in all_projects:
         for tag_list in project.file_tags.values():
@@ -87,23 +87,31 @@ async def post_file(
     oid = db_manager.add_associated_file(project, open(path, "rb"), safe_filename, tags)
     if oid is not None:
         production_logger.info(f"File upload successful for project {project_id}")
-        development_logger.info(f"File uploaded: name={safe_filename}, oid={oid}, tags={tags}, project={project_id}")
+        development_logger.info(
+            f"File uploaded: name={safe_filename}, oid={oid}, tags={tags}, project={project_id}"
+        )
         updated_project = db_manager.get_item(Project, oid=project_id)
         if session is not None and updated_project is not None:
-            development_logger.info(f"Session found, resolving token username for project {project_id}")
+            development_logger.info(
+                f"Session found, resolving token username for project {project_id}"
+            )
             token_username = get_token_username(session)
             if token_username is not None:
-                development_logger.info(f"Adding FILE_UPLOAD event for user: {token_username}, file: {safe_filename}")
+                development_logger.info(
+                    f"Adding FILE_UPLOAD event for user: {token_username}, file: {safe_filename}"
+                )
                 updated_project.state_machine.add_event(
                     Event(
                         "FILE_UPLOAD",
                         value="NOTE",
-                        comment=f"Uploaded file {safe_filename}{f" ({", ".join(tags)})" if tags is not None and len(tags) > 0 else ""}",
+                        comment=f"Uploaded file {safe_filename}{f' ({", ".join(tags)})' if tags is not None and len(tags) > 0 else ''}",
                         by=token_username,
                     )
                 )
                 db_manager.add_item(updated_project)
     else:
         production_logger.error(f"File upload failed for project {project_id}")
-        development_logger.error(f"File upload failed: name={safe_filename}, project={project_id}, tags={tags}")
+        development_logger.error(
+            f"File upload failed: name={safe_filename}, project={project_id}, tags={tags}"
+        )
     return {"response": oid is not None}

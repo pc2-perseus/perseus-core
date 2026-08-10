@@ -38,6 +38,11 @@ class ClusterManager(BaseService):
                     EndpointDocumentationPropertyType.STRING,
                     EndpointDocumentationPropertyType.NULL,
                 ),
+                EndpointDocumentationProperty(
+                    "is_active",
+                    EndpointDocumentationPropertyType.BOOLEAN,
+                    EndpointDocumentationPropertyType.NULL,
+                ),
             ],
         )
         post_cluster.add_response(
@@ -70,7 +75,8 @@ class ClusterManager(BaseService):
         cluster_id: str | None = None,
         item_id: str | None = None,
         name: str | None = None,
-        **kwargs
+        is_active: bool | None = None,
+        **kwargs,
     ) -> dict[str, Any]:
         db_manager = DatabaseManager()
         if cluster_id is not None:
@@ -85,11 +91,15 @@ class ClusterManager(BaseService):
                 return {"result": False}
             if name is not None:
                 cluster.name = name
+            if is_active is not None:
+                cluster.is_active = is_active
             oid = db_manager.add_item(cluster)
             if oid is not None:
                 return {"result": True}
         if cluster_id is None and item_id is not None and name is not None:
             cluster = Cluster(id=item_id, name=name)
+            if is_active is not None:
+                cluster.is_active = is_active
             oid = db_manager.add_item(cluster)
             if oid is not None:
                 return {"result": True}

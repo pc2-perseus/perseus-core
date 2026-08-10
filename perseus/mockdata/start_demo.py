@@ -14,6 +14,7 @@ from perseus.datamanager import (
     ResourcePriority,
     EmailTemplate,
     Job,
+    AndromedaConfiguration,
 )
 
 from .mock_affiliations import mock_affiliations
@@ -22,6 +23,7 @@ from .mock_resources import mock_resources
 from .mock_projects import mock_projects
 from .mock_priorities import mock_priorities
 from .mock_email_templates import mock_email_templates
+from .mock_andromeda_config import mock_andromeda_config
 from perseus.logger import development_logger, production_logger
 from perseus.config import DEMO_REDUCED_MOCK_DATA
 
@@ -105,6 +107,13 @@ def start_demo():
         for job in all_jobs:
             db_manager.delete_item(job)
     mock_projects()
+
+    # mock andromeda config
+    all_andromeda_configs = db_manager.get_items(AndromedaConfiguration)
+    if all_andromeda_configs is not None:
+        for andromeda_config in all_andromeda_configs:
+            db_manager.delete_item(andromeda_config)
+    mock_andromeda_config()
 
     development_logger.info(
         f"Finished mock data generation in {time.time() - start_time:.2f} seconds."

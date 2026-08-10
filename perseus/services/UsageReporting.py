@@ -200,7 +200,7 @@ class UsageReporting(BaseService):
         try:
             start = datetime.fromisoformat(start)
             end = datetime.fromisoformat(end)
-        except (ValueError, TypeError):
+        except ValueError, TypeError:
             return {"result": False}
 
         if contingent_factor is None:

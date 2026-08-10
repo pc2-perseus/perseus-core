@@ -20,9 +20,38 @@ from ..ProjectCreate import ProjectCreate
 from ...security import get_user_from_headers
 
 EMAIL_REGEX = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+ORCID_REGEX = re.compile(r"\d{4}-\d{4}-\d{4}-\d{3}[\dX]")
+
+
+def _validate_orcid(orcid: Any) -> str:
+    """Type-check, normalise, and validate an ORCID iD, returning the
+    normalised value. Raises HTTPException(400) if it is not a valid ORCID iD.
+
+    The trailing check digit follows the ISO 7064 11,2 scheme.
+    See https://support.orcid.org/hc/en-us/articles/360006897674-Structure-of-the-ORCID-Identifier
+    """
+    if not isinstance(orcid, str):
+        raise HTTPException(status_code=400, detail="Invalid ORCID")
+
+    orcid = orcid.strip().upper()
+    if ORCID_REGEX.fullmatch(orcid) is None:
+        raise HTTPException(status_code=400, detail="Invalid ORCID")
+
+    digits = orcid.replace("-", "")
+    total = 0
+    for char in digits[:-1]:
+        total = (total + int(char)) * 2
+    result = (12 - total % 11) % 11
+    expected = "X" if result == 10 else str(result)
+    if expected != digits[-1]:
+        raise HTTPException(status_code=400, detail="Invalid ORCID")
+
+    return orcid
 
 
 class User(BaseService):
+    OPENAPI_SERVICE_PATH = "Andromeda/user"
+
     @classmethod
     def initialize(cls):
         error_response = [
@@ -207,11 +236,47 @@ class User(BaseService):
             {"detail": "Forbidden"},
         )
 
+        post_orcid_doc = EndpointDocumentation(
+            "update/orcid", "Update current user's ORCID iD"
+        )
+        post_orcid_doc.request_body = EndpointDocumentationProperty(
+            "object",
+            EndpointDocumentationPropertyType.OBJECT,
+            properties=[
+                EndpointDocumentationProperty(
+                    "orcid", EndpointDocumentationPropertyType.STRING
+                ),
+            ],
+        )
+        post_orcid_doc.add_response(
+            200,
+            "User ORCID was updated successfully",
+            [
+                EndpointDocumentationProperty(
+                    "success", EndpointDocumentationPropertyType.BOOLEAN
+                )
+            ],
+            {"success": True},
+        )
+        post_orcid_doc.add_response(
+            400,
+            "Missing body parameter or invalid ORCID",
+            error_response,
+            {"detail": "Invalid ORCID"},
+        )
+        post_orcid_doc.add_response(
+            403,
+            "Forbidden",
+            error_response,
+            {"detail": "Forbidden"},
+        )
+
         User.add_get_documentation(get_current_doc)
         User.add_get_documentation(get_search_doc)
         User.add_post_documentation(post_affiliation_doc)
         User.add_post_documentation(post_nationalities_doc)
         User.add_post_documentation(post_email_doc)
+        User.add_post_documentation(post_orcid_doc)
 
     @classmethod
     def handle_get(
@@ -252,6 +317,7 @@ class User(BaseService):
         affiliation_oid: str | None = None,
         nationalities: list[str] | None = None,
         email: str | None = None,
+        orcid: str | None = None,
         **kwargs,
     ) -> dict[str, Any]:
         user = get_user_from_headers(headers)
@@ -300,6 +366,16 @@ class User(BaseService):
                 raise HTTPException(status_code=400, detail="Invalid email address")
 
             user.email = email
+            db_manager.add_item(user)
+            return {
+                "success": True,
+            }
+
+        if path == "update/orcid":
+            if orcid is None:
+                raise HTTPException(status_code=400, detail="Missing body parameter")
+
+            user.orcid = _validate_orcid(orcid)
             db_manager.add_item(user)
             return {
                 "success": True,

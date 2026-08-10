@@ -108,9 +108,7 @@ class SSHKeyManager(BaseService):
         )
         post_doc.add_response(400, "Missing body parameter or invalid datetime format")
         post_doc.add_response(404, "Person not found")
-        post_doc.add_response(
-            409, "SSH key with this name already exists for person"
-        )
+        post_doc.add_response(409, "SSH key with this name already exists for person")
 
         delete_doc = EndpointDocumentation("{sshkey_oid}", "Invalidate an SSH key")
         delete_doc.add_parameter(
@@ -161,13 +159,13 @@ class SSHKeyManager(BaseService):
 
     @classmethod
     def handle_post(
-            cls,
-            path: str,
-            name: str | None = None,
-            pub_ssh_key: str | None = None,
-            person_oid: str | None = None,
-            invalid_at: str | None = None,
-            **kwargs,
+        cls,
+        path: str,
+        name: str | None = None,
+        pub_ssh_key: str | None = None,
+        person_oid: str | None = None,
+        invalid_at: str | None = None,
+        **kwargs,
     ) -> dict[str, Any]:
         if path != "add":
             return {"result": None}
@@ -195,7 +193,7 @@ class SSHKeyManager(BaseService):
         if invalid_at is not None:
             try:
                 invalid_at = datetime.fromisoformat(invalid_at)
-            except (TypeError, ValueError):
+            except TypeError, ValueError:
                 raise HTTPException(status_code=400, detail="Invalid datetime format")
 
         oid = db_manager.add_item(

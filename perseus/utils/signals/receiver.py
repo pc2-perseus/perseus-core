@@ -16,4 +16,3 @@ def receiver(signal_name: str):
         return func
 
     return decorator
-

@@ -424,13 +424,15 @@ class ProjectSearch(BaseService):
                             p.granted_resources
                             for p in list(
                                 filter(
-                                    lambda p: p.is_active
-                                    or (
-                                        p.source is not None
-                                        and p.start is not None
-                                        and p.start
-                                        > datetime.now(tz=timezone.utc)
-                                        - timedelta(days=365)
+                                    lambda p: (
+                                        p.is_active
+                                        or (
+                                            p.source is not None
+                                            and p.start is not None
+                                            and p.start
+                                            > datetime.now(tz=timezone.utc)
+                                            - timedelta(days=365)
+                                        )
                                     ),
                                     projects,
                                 )
@@ -458,7 +460,7 @@ class ProjectSearch(BaseService):
                 for k2, v2 in v.items():
                     if (k, k2) in available_scientific_fields:
                         scientific_field_options.append(
-                            {"label": f"{k}/{k2} ({v2["name"]})", "value": f"{k}/{k2}"}
+                            {"label": f"{k}/{k2} ({v2['name']})", "value": f"{k}/{k2}"}
                         )
 
             resource_options = []

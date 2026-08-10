@@ -152,7 +152,7 @@ class Notes(BaseService):
             ]
 
             return {"items": usernames}
-        
+
         return {"items": []}
 
     @classmethod
@@ -186,7 +186,6 @@ class Notes(BaseService):
             # Add notification if a user is mentioned
             mentions = findall(r"@(\w+)", note)
             if len(mentions) >= 1:
-
                 project_link = (
                     f"{config.FRONTEND_URL}/ProjectSearch/{str(project.db_id)}"
                 )

@@ -36,7 +36,7 @@ def openapi(schema: dict[str, Any]) -> dict[str, Any]:
                         schema["paths"][path][method]["responses"][response]["content"][
                             "application/json"
                         ]["schema"].pop("additionalProperties", None)
-    except (KeyError, TypeError):  # pragma: no cover
+    except KeyError, TypeError:  # pragma: no cover
         pass
 
     # Import lazily to avoid circular imports while perseus.datamanager is initializing.

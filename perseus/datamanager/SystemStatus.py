@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from datetime import datetime
 from enum import Enum
-from typing import Literal, Optional, Any
+from typing import Any, Literal, Optional
 
 from perseus.datamanager import DatabaseItem
 from perseus.documentation import (
@@ -99,6 +99,7 @@ class SystemStatusCategory(str, Enum):
     INFO = "info"
     WARNING = "warning"
     ERROR = "error"
+    MAINTENANCE = "maintenance"
 
 
 @dataclass(kw_only=True)
@@ -150,11 +151,13 @@ class SystemStatusEntry(DatabaseItem):
     def load(cls, **kwargs):
         kwargs["start"] = (
             datetime.fromisoformat(kwargs["start"])
-            if kwargs["start"] is not None
-            else None
+            if isinstance(kwargs.get("start"), str)
+            else kwargs.get("start")
         )
         kwargs["end"] = (
-            datetime.fromisoformat(kwargs["end"]) if kwargs["end"] is not None else None
+            datetime.fromisoformat(kwargs["end"])
+            if isinstance(kwargs.get("end"), str)
+            else kwargs.get("end")
         )
         kwargs["category"] = SystemStatusCategory(kwargs["category"])
 

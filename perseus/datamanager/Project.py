@@ -18,6 +18,8 @@ from perseus.documentation.EndpointDocumentationPropertyType import (
 
 from .ComputeProject import ComputeProject
 from .DatabaseItem import DatabaseItem
+from .Funding import Funding
+from .PublicInformation import PublicInformation
 from .ResourceValue import ResourceValue
 from .kwargs_by_dataclass import kwargs_by_dataclass
 from .LimitValue import LimitValue
@@ -71,6 +73,10 @@ class Project(DatabaseItem):
     :type publications: list[Publication]
     :param data_deletion_periods: Data deletion periods for this project
     :type data_deletion_periods: list[DataDeletionPeriod]
+    :param funding: The funding agencies this project receives funding from
+    :type funding: list[Funding]
+    :param public_information: The publicly visible information about this project
+    :type public_information: PublicInformation
     :param state_machine: The state machine of the project
     :type state_machine: StateMachine
     :param custom_fields: The custom fields of the project, specified by services and states
@@ -101,6 +107,8 @@ class Project(DatabaseItem):
     compute_projects: list[ComputeProject] = field(default_factory=list)
     publications: list[Publication] = field(default_factory=list)
     data_deletion_periods: list[DataDeletionPeriod] = field(default_factory=list)
+    funding: list[Funding] = field(default_factory=list)
+    public_information: PublicInformation = field(default_factory=PublicInformation)
     state_machine: StateMachine
     custom_fields: dict[str, Any] = field(default_factory=dict)
     is_active: bool = False
@@ -145,6 +153,8 @@ class Project(DatabaseItem):
             data_deletion_period.db_repr()
             for data_deletion_period in self.data_deletion_periods
         ]
+        data["funding"] = [funding.db_repr() for funding in self.funding]
+        data["public_information"] = self.public_information.db_repr()
 
         data["state_machine"] = json.dumps(
             self.state_machine, cls=StateMachineJSONEncoder
@@ -276,6 +286,20 @@ class Project(DatabaseItem):
             DataDeletionPeriod.load(**kwargs_by_dataclass(DataDeletionPeriod, **data))
             for data in kwargs["data_deletion_periods"]
         ]
+
+        # Old projects in the database do not have these attributes yet, so they
+        # fall back to the defaults defined in the dataclass.
+        kwargs["funding"] = [
+            Funding.load(**kwargs_by_dataclass(Funding, **data))
+            for data in kwargs.get("funding", [])
+        ]
+
+        if kwargs.get("public_information") is not None:
+            kwargs["public_information"] = PublicInformation.load(
+                **kwargs_by_dataclass(PublicInformation, **kwargs["public_information"])
+            )
+        else:
+            kwargs.pop("public_information", None)
 
         kwargs["state_machine"] = json.loads(
             kwargs["state_machine"], cls=StateMachineJSONDecoder
@@ -431,6 +455,21 @@ class Project(DatabaseItem):
                         include_files=True,
                         include_file_tags=True,
                     ),
+                ),
+                EndpointDocumentationProperty(
+                    "funding",
+                    EndpointDocumentationPropertyType.ARRAY,
+                    items=Funding.openapi_documentation_property(
+                        include_id=True,
+                        include_files=True,
+                        include_file_tags=True,
+                    ),
+                ),
+                PublicInformation.openapi_documentation_property(
+                    include_id=True,
+                    include_files=True,
+                    include_file_tags=True,
+                    property_name="public_information",
                 ),
                 EndpointDocumentationProperty(
                     "state_machine",

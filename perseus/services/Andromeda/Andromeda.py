@@ -11,6 +11,7 @@ from .ComputeProposals import ComputeProposals
 from .Jobs import Jobs
 from .Module import Module
 from .Projects import Projects
+from .Publications import Publications
 from .SSHKey import SSHKeyService
 from .Usage import Usage
 from .User import User
@@ -21,6 +22,22 @@ class Andromeda(BaseService):
     def initialize(cls):
         Andromeda.add_permission(CoreRoleName.OWNER)
         Andromeda.add_frontend_menu_item("Andromeda", "Andromeda")
+
+        # Sub-services are not top-level members of perseus.services, so
+        # initialize_services() never reaches them. Register their OpenAPI
+        # documentation (and any other setup) here.
+        for sub_service in (
+            ComputeProjects,
+            ComputeProposals,
+            Jobs,
+            Module,
+            Projects,
+            Publications,
+            SSHKeyService,
+            Usage,
+            User,
+        ):
+            sub_service.initialize()
 
     @classmethod
     def handle_get(
@@ -74,6 +91,9 @@ class Andromeda(BaseService):
                 path=path.split("/", 1)[1], headers=headers, **kwargs
             )
 
+        if path == "publications":
+            return Publications.handle_get(path="", headers=headers, **kwargs)
+
         raise HTTPException(status_code=404, detail="Not found")
 
     @classmethod
@@ -107,6 +127,9 @@ class Andromeda(BaseService):
 
         if path == "SSHKey":
             return SSHKeyService.handle_post(path="", headers=headers, **kwargs)
+
+        if path == "publications":
+            return Publications.handle_post(path="", headers=headers, **kwargs)
 
         raise HTTPException(status_code=404, detail="Not found")
 

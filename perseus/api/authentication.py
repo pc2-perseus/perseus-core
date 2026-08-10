@@ -179,7 +179,6 @@ async def validate(
         token_username = get_token_username(session)
         expiration_date = get_token_expiration(session)
         if token_username is not None and expiration_date is not None:
-
             _search_filter = LDAP_USER_FILTER.replace("{username}", token_username)
             user_data = ldap_data(_search_filter, True, False)
             try:

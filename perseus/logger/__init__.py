@@ -17,8 +17,8 @@ if len(production_logger.handlers) == 0:
     handler = TimedRotatingFileHandler(
         filename=current_directory + "/../../logs/today.log", when="midnight"
     )  # saving today's production log
-    handler.rotation_filename = (
-        lambda self: current_directory
+    handler.rotation_filename = lambda self: (
+        current_directory
         + "/../../logs/"
         + (date.today() - timedelta(days=1)).strftime("%Y-%m-%d")
         + ".log"
@@ -32,8 +32,8 @@ if len(development_logger.handlers) == 0:
     handler = TimedRotatingFileHandler(
         filename=current_directory + "/../../logs/today-dev.log", when="midnight"
     )  # saving today's production log
-    handler.rotation_filename = (
-        lambda self: current_directory
+    handler.rotation_filename = lambda self: (
+        current_directory
         + "/../../logs/"
         + (date.today() - timedelta(days=1)).strftime("%Y-%m-%d")
         + "-dev.log"

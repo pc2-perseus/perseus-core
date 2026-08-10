@@ -2,7 +2,7 @@ from typing import Any
 
 from fastapi import HTTPException
 
-from perseus.datamanager import Cluster, DatabaseManager, Job, Project
+from perseus.datamanager import Cluster, DatabaseManager, Job, Person, Project
 from perseus.datamanager.kwargs_by_dataclass import kwargs_by_dataclass
 from perseus.documentation import (
     EndpointDocumentation,
@@ -98,6 +98,70 @@ class JobManager(BaseService):
                 )
             ],
             {"detail": "Project not found"},
+        )
+
+        get_user_doc = EndpointDocumentation(
+            "user/{person_oid}",
+            "Fetch jobs for a specific person, across all their projects",
+        )
+        get_user_doc.add_parameter(
+            EndpointDocumentationParameter(
+                name="person_oid",
+                parameter_type="path",
+                property_type=EndpointDocumentationPropertyType.STRING,
+                required=True,
+                description="Person ObjectId",
+            )
+        )
+        get_user_doc.add_parameter(
+            EndpointDocumentationParameter(
+                name="page",
+                parameter_type="query",
+                property_type=EndpointDocumentationPropertyType.NUMBER,
+                required=False,
+                description="Page number, starting at 1",
+            )
+        )
+        get_user_doc.add_parameter(
+            EndpointDocumentationParameter(
+                name="page_size",
+                parameter_type="query",
+                property_type=EndpointDocumentationPropertyType.NUMBER,
+                required=False,
+                description="Page size, max 100",
+            )
+        )
+        get_user_doc.add_response(
+            200,
+            "Jobs were retrieved successfully",
+            [
+                EndpointDocumentationProperty(
+                    "jobs",
+                    EndpointDocumentationPropertyType.ARRAY,
+                    items=Job.openapi_documentation_property(),
+                )
+            ],
+            {"jobs": []},
+        )
+        get_user_doc.add_response(
+            400,
+            "Invalid pagination parameters",
+            [
+                EndpointDocumentationProperty(
+                    "detail", EndpointDocumentationPropertyType.STRING
+                )
+            ],
+            {"detail": "Invalid pagination parameters"},
+        )
+        get_user_doc.add_response(
+            404,
+            "Person not found",
+            [
+                EndpointDocumentationProperty(
+                    "detail", EndpointDocumentationPropertyType.STRING
+                )
+            ],
+            {"detail": "Person not found"},
         )
 
         get_group_doc = EndpointDocumentation(
@@ -229,6 +293,7 @@ class JobManager(BaseService):
         )
 
         JobManager.add_get_documentation(get_doc)
+        JobManager.add_get_documentation(get_user_doc)
         JobManager.add_get_documentation(get_group_doc)
         JobManager.add_post_documentation(post_doc)
 
@@ -329,9 +394,30 @@ class JobManager(BaseService):
         **kwargs,
     ) -> dict[str, Any]:
         db_manager = DatabaseManager()
-        project_oid, compute_project_id, group_id = cls.parse_job_group_path(path)
 
         parsed_page, parsed_page_size = cls.parse_page(page, page_size)
+
+        path_parts = path.split("/")
+        if path_parts[0] == "user":
+            if len(path_parts) != 2 or not path_parts[1]:
+                raise HTTPException(status_code=404, detail="Endpoint not found")
+
+            person_oid = path_parts[1]
+
+            person = db_manager.get_item(Person, oid=person_oid)
+            if person is None:
+                raise HTTPException(status_code=404, detail="Person not found")
+
+            jobs = db_manager.get_items(
+                Job,
+                search_filter={"user": person.username},
+                sort_by={"submitted": -1, "job_id": 1},
+                page=parsed_page,
+                size=parsed_page_size,
+            )
+            return {"jobs": [job.json_repr() for job in (jobs or [])]}
+
+        project_oid, compute_project_id, group_id = cls.parse_job_group_path(path)
 
         project = db_manager.get_item(Project, oid=project_oid)
         if project is None:
@@ -352,7 +438,9 @@ class JobManager(BaseService):
         )
 
         if group_id is not None and not jobs:
-            group_exists = db_manager.get_item(Job, search_filter=search_filter) is not None
+            group_exists = (
+                db_manager.get_item(Job, search_filter=search_filter) is not None
+            )
             if not group_exists:
                 raise HTTPException(status_code=404, detail="Job group not found")
 

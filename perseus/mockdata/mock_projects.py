@@ -22,6 +22,13 @@ from perseus.datamanager import (
 from perseus.state_machine import StateMachine, Choice, Fork, Path, Event
 from perseus.services.Publications import Publications
 from perseus.mockdata.mock_jobs import mock_jobs
+from perseus.mockdata.mock_persons import MUSTERMANN_USERNAME
+
+# The first couple of projects get some jobs and usage attributed to the
+# stable demo person, so demo instances always have predictable personal
+# usage/jobs data to explore, regardless of how the random project data
+# turned out this run.
+_MUSTERMANN_PROJECT_COUNT = 2
 
 
 def global_state_machine() -> StateMachine:
@@ -60,6 +67,8 @@ def mock_projects():
 
     for i in range(mockdata_count):
         pi, pc = _select_project_contacts(all_persons)
+
+        demo_user = MUSTERMANN_USERNAME if i < _MUSTERMANN_PROJECT_COUNT else None
 
         number_of_followup = random.randint(0, 5)
 
@@ -584,6 +593,7 @@ def mock_projects():
                                 start=usage_start,
                                 end=usage_end,
                                 value=current_usage_value,
+                                user=demo_user,
                             )
                         )
                         usage_end = usage_end + timedelta(days=1)
@@ -652,6 +662,7 @@ def mock_projects():
                     cluster_ids=project_cluster_ids,
                     start=start,
                     end=min(end, now),
+                    guaranteed_user=demo_user,
                 )
 
             db_manager.add_associated_file(

@@ -18,6 +18,8 @@ from ..BaseService import BaseService
 
 
 class ComputeProjects(BaseService):
+    OPENAPI_SERVICE_PATH = "Andromeda/compute-projects"
+
     @classmethod
     def initialize(cls):
         pass
@@ -60,9 +62,7 @@ class ComputeProjects(BaseService):
         ]
 
     @classmethod
-    def _recent_job_buckets(
-        cls, jobs: list[Job], today: date
-    ) -> list[dict[str, Any]]:
+    def _recent_job_buckets(cls, jobs: list[Job], today: date) -> list[dict[str, Any]]:
         counts = defaultdict(int)
         for job in jobs:
             if job.submitted is None:

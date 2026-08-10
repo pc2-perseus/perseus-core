@@ -40,7 +40,7 @@ class RadioInput(Input):
         value: str | None = None,
         required: bool | None = None,
         visibility: list[Rule] | None = None,
-        validation: list[Validation] | None = None
+        validation: list[Validation] | None = None,
     ):
         self.identifier = identifier
         self.options = [option for option in options]

@@ -91,7 +91,11 @@ def _mock_job(
         if state not in (JobState.RUNNING, JobState.SUSPENDED):
             # a job that hit TIMEOUT ran for its full time limit, others
             # finished (or were killed) sometime within that limit
-            runtime = time_limit if state == JobState.TIMEOUT else random.randint(60, time_limit)
+            runtime = (
+                time_limit
+                if state == JobState.TIMEOUT
+                else random.randint(60, time_limit)
+            )
             job_end = min(job_start + timedelta(seconds=runtime), end)
 
     return Job(
@@ -123,10 +127,16 @@ def mock_jobs(
     cluster_ids: set[str],
     start: datetime,
     end: datetime,
+    guaranteed_user: str | None = None,
 ) -> None:
     """
     Creates single jobs in various states as well as a couple of group jobs
     for a compute project on each cluster it uses.
+
+    :param guaranteed_user: If given, this user is deterministically assigned
+        to one single job and one group job on each cluster, in addition to
+        the regular randomly generated users.
+    :type guaranteed_user: str | None
     """
     if start >= end:
         return
@@ -136,10 +146,15 @@ def mock_jobs(
     group_id = random.randint(10_000_000, 18_000_000)
 
     for cluster_id in cluster_ids:
-        for _ in range(random.randint(3, 8)):
+        for job_index in range(random.randint(3, 8)):
             job_id += random.randint(1, 5)
             state = random.choice(
                 [JobState.PENDING, JobState.RUNNING] + _FINISHED_STATES
+            )
+            user = (
+                guaranteed_user
+                if guaranteed_user is not None and job_index == 0
+                else random.choice(users)
             )
             db_manager.add_item(
                 _mock_job(
@@ -147,16 +162,20 @@ def mock_jobs(
                     project_oid,
                     compute_project_id,
                     cluster_id,
-                    random.choice(users),
+                    user,
                     state,
                     start,
                     end,
                 )
             )
 
-        for _ in range(random.randint(1, 2)):
+        for group_index_outer in range(random.randint(1, 2)):
             group_id += random.randint(1, 5)
-            group_user = random.choice(users)
+            group_user = (
+                guaranteed_user
+                if guaranteed_user is not None and group_index_outer == 0
+                else random.choice(users)
+            )
             group_state_pool = [JobState.PENDING, JobState.RUNNING] + _FINISHED_STATES
             for group_index in range(random.randint(2, 20)):
                 job_id += 1

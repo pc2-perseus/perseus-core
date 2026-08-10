@@ -301,23 +301,23 @@ class Path:
                         if isinstance(self._items[i + 1][0], PathElement):
                             pass
                         else:
-                            path_chart += f"{join_name} --> {self._items[i + 1][0]}{":::currentState" if self._items[i + 1][0] in current_states else ""}\n"
+                            path_chart += f"{join_name} --> {self._items[i + 1][0]}{':::currentState' if self._items[i + 1][0] in current_states else ''}\n"
                     else:
-                        path_chart += f"{join_name} --> {end}{":::currentState" if end in current_states else ""}\n"
+                        path_chart += f"{join_name} --> {end}{':::currentState' if end in current_states else ''}\n"
 
                 previous = []
             else:
                 if len(path_chart) == 0:
                     path_chart += (
-                        f"{start} --> {item[0]}{":::currentState" if item[0] in current_states else ""}:"
-                        + f" {"" if item[1] is None else ", ".join(item[1])}\n"
+                        f"{start} --> {item[0]}{':::currentState' if item[0] in current_states else ''}:"
+                        + f" {'' if item[1] is None else ', '.join(item[1])}\n"
                     )
                 else:
                     for previous_item in previous:
                         path_chart += (
                             f"{previous_item} --> {item[0]}"
-                            + f"{":::currentState" if item[0] in current_states else ""}: "
-                            + f"{"" if item[1] is None else ", ".join(item[1])}\n"
+                            + f"{':::currentState' if item[0] in current_states else ''}: "
+                            + f"{'' if item[1] is None else ', '.join(item[1])}\n"
                         )
                 if item[0] not in already_done:
                     previous = [item[0]]
@@ -326,6 +326,6 @@ class Path:
         if len(previous) > 0:
             for previous_item in previous:
                 if self.has_state(previous_item):
-                    path_chart += f"{previous_item} --> {end}{":::currentState" if end in current_states else ""}\n"
+                    path_chart += f"{previous_item} --> {end}{':::currentState' if end in current_states else ''}\n"
 
         return path_chart

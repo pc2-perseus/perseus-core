@@ -13,7 +13,12 @@ from perseus.config import (
 from perseus.logger import production_logger, development_logger
 
 
-def send_simple_email(to: str, subject: str, content: str):
+def send_simple_email(
+    to: str,
+    subject: str,
+    content: str,
+    plain_text: str | None = None,
+):
     """
     Sends a simple email.
 
@@ -21,8 +26,10 @@ def send_simple_email(to: str, subject: str, content: str):
     :type to: str
     :param subject: Subject of the email
     :type subject: str
-    :param content: Content of the email
+    :param content: HTML content of the email
     :type content: str
+    :param plain_text: Optional plain text alternative of the email
+    :type plain_text: str | None
     """
     try:
         # pylint: disable=W0718
@@ -36,8 +43,11 @@ def send_simple_email(to: str, subject: str, content: str):
         msg["Subject"] = subject
         msg["From"] = EMAIL_ADDRESS
         msg["To"] = to
-        msg.attach(MIMEText(content, "html"))
 
+        if plain_text is not None:
+            msg.attach(MIMEText(plain_text, "plain", "utf-8"))
+
+        msg.attach(MIMEText(content, "html", "utf-8"))
         with smtplib.SMTP(SMTP_SERVER, SMTP_SERVER_PORT) as smtp:
             if SMTP_USE_TLS:
                 smtp.starttls()

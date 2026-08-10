@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 from collections.abc import Callable
-from typing import Any
+from typing import Any, ClassVar
 import json
 from fastapi import status, HTTPException
 
@@ -24,6 +24,10 @@ EVENT_SIGNAL_NAME_ATTRIBUTE = "__perseus_event_signal_name__"
 
 class BaseService(ABC):
     MAX_PAGE_SIZE = 100
+
+    # Override for nested services so OpenAPI paths match real routes.
+    # Example: "Andromeda/jobs" -> /service/Andromeda/jobs/...
+    OPENAPI_SERVICE_PATH: ClassVar[str | None] = None
 
     @classmethod
     def on_event(cls, signal_name: str):
@@ -49,7 +53,7 @@ class BaseService(ABC):
 
     @classmethod
     def __connect_event_method(
-            cls, signal_name: str, method: classmethod | Callable[..., Any]
+        cls, signal_name: str, method: classmethod | Callable[..., Any]
     ) -> None:
         receiver_method = cls.__bind_event_method(method)
 
@@ -65,7 +69,8 @@ class BaseService(ABC):
 
     @classmethod
     def __bind_event_method(
-            cls, method: classmethod | Callable[..., Any],
+        cls,
+        method: classmethod | Callable[..., Any],
     ) -> Callable[..., Any]:
         # Convert classmethod descriptors to callables bound to the concrete
         # service class, so handlers receive the expected `cls`.
@@ -106,7 +111,7 @@ class BaseService(ABC):
 
     @classmethod
     def add_frontend_menu_item(
-            cls, name: str, icon: FrontendMenuItemIcon | None = None
+        cls, name: str, icon: FrontendMenuItemIcon | None = None
     ) -> bool:
         """
         Adds a frontend menu item for this service.
@@ -133,24 +138,41 @@ class BaseService(ABC):
         return True
 
     @classmethod
+    def _openapi_service_path(cls) -> str:
+        """Service path segment(s) used in OpenAPI endpoint registration."""
+        return cls.OPENAPI_SERVICE_PATH or cls.__name__
+
+    @classmethod
+    def _openapi_endpoint_path(cls, documentation: EndpointDocumentation) -> str:
+        """Full OpenAPI path for a service endpoint, without a trailing slash."""
+        service_path = cls._openapi_service_path()
+        if documentation.endpoint:
+            return f"/service/{service_path}/{documentation.endpoint}"
+        return f"/service/{service_path}"
+
+    @classmethod
     def __add_api_documentation(
-            cls,
-            http_method: OpenapiDatabaseItemMethod,
-            documentation: EndpointDocumentation,
-            description: str | None = None,
+        cls,
+        http_method: OpenapiDatabaseItemMethod,
+        documentation: EndpointDocumentation,
+        description: str | None = None,
     ) -> bool:
         documentation.add_response(status.HTTP_404_NOT_FOUND, "Could not find service")
         specification = documentation.to_openapi()
-        specification["tags"] = [f"Services - {cls.__name__}"]
+        service_path = cls._openapi_service_path()
+        # Group nested services (e.g. Andromeda/*) under the top-level service tag.
+        tag_name = service_path.split("/", 1)[0]
+        specification["tags"] = [f"Services - {tag_name}"]
         if description is not None:
             specification["description"] = description
+        operation_service = service_path.replace("/", "_")
         specification["operationId"] = (
-            f"service_{cls.__name__}_{http_method}_{documentation.endpoint}"
+            f"service_{operation_service}_{http_method}_{documentation.endpoint}"
         )
         db_manager = DatabaseManager()
         oid = db_manager.add_item(
             OpenapiDatabaseItem(
-                endpoint=f"/service/{cls.__name__}/{documentation.endpoint}",
+                endpoint=cls._openapi_endpoint_path(documentation),
                 http_method=http_method,
                 openapi_specification=json.loads(json.dumps(specification)),
             )
@@ -159,7 +181,7 @@ class BaseService(ABC):
 
     @classmethod
     def add_get_documentation(
-            cls, documentation: EndpointDocumentation, description: str | None = None
+        cls, documentation: EndpointDocumentation, description: str | None = None
     ) -> bool:
         """
         Adds an OpenAPI documentation for a GET endpoint on this service.
@@ -175,7 +197,7 @@ class BaseService(ABC):
 
     @classmethod
     def add_post_documentation(
-            cls, documentation: EndpointDocumentation, description: str | None = None
+        cls, documentation: EndpointDocumentation, description: str | None = None
     ) -> bool:
         """
         Adds an OpenAPI documentation for a POST endpoint on this service.
@@ -191,7 +213,7 @@ class BaseService(ABC):
 
     @classmethod
     def add_delete_documentation(
-            cls, documentation: EndpointDocumentation, description: str | None = None
+        cls, documentation: EndpointDocumentation, description: str | None = None
     ) -> bool:
         """
         Adds an OpenAPI documentation for a DELETE endpoint on this service.
@@ -246,10 +268,10 @@ class BaseService(ABC):
 
     @classmethod
     def parse_page(
-            cls,
-            page: str | int | None,
-            page_size: str | int | None,
-            max_page_size: int | None = None,
+        cls,
+        page: str | int | None,
+        page_size: str | int | None,
+        max_page_size: int | None = None,
     ) -> tuple[int, int]:
         """
         Parses pagination values from request query parameters.

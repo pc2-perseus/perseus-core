@@ -172,5 +172,5 @@ class StateMachine:
         """
         return (
             "stateDiagram-v2\nclassDef currentState fill:#826CC6\n"
-            + f"{self._path.to_mermaid("[*]", "[*]", [], self.current_states())}"
+            + f"{self._path.to_mermaid('[*]', '[*]', [], self.current_states())}"
         )

@@ -8,6 +8,8 @@ from ..BaseService import BaseService
 
 
 class Module(BaseService):
+    OPENAPI_SERVICE_PATH = "Andromeda/module"
+
     _INTERNAL_REQUEST_KEYS = {"fastapi_request", "fastapi_session"}
 
     @classmethod

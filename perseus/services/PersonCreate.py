@@ -146,10 +146,10 @@ class PersonCreate(BaseService):
             "Person was created successfully",
             [
                 EndpointDocumentationProperty(
-                "oid",
-                EndpointDocumentationPropertyType.STRING,
-                EndpointDocumentationPropertyType.NULL,
-            )
+                    "oid",
+                    EndpointDocumentationPropertyType.STRING,
+                    EndpointDocumentationPropertyType.NULL,
+                )
             ],
             {"oid": "6727c30638a62c9a1db7e40c"},
         )
@@ -205,7 +205,6 @@ class PersonCreate(BaseService):
     ) -> dict[str, Any]:
         # pylint: disable=R0913,R0917
         if path == "create":
-
             # check duplicate identity providers in request
             if identities is not None:
                 provider_set = set()
@@ -254,9 +253,9 @@ class PersonCreate(BaseService):
                     status_code=409,
                     detail="An identity with this external_id already exists",
                 )
-            
+
             if oid is None:
                 return {"oid": None}
             return {"oid": str(oid)}
-            
+
         return {"oid": None}

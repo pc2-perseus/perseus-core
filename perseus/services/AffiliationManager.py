@@ -538,7 +538,7 @@ class AffiliationManager(BaseService):
         path: str,
         organization_id: str | None = None,
         affiliation_id: str | None = None,
-        **kwargs
+        **kwargs,
     ) -> dict[str, Any]:
         if path == "all":
             db_manager = DatabaseManager()
@@ -624,7 +624,7 @@ class AffiliationManager(BaseService):
         location_state: str | None = None,
         location_country: str | None = None,
         merge_id: str | None = None,
-        **kwargs
+        **kwargs,
     ) -> dict[str, Any]:
         # pylint: disable=R0911,R0912,R0913,R0914,R0915,R0917
         if path == "institute":

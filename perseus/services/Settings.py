@@ -86,7 +86,7 @@ class Settings(BaseService):
         cls,
         path: str,
         fastapi_session: Annotated[str | None, Cookie()] = None,
-        **kwargs
+        **kwargs,
     ) -> dict[str, Any]:
         if path == "items":
             if fastapi_session is None:
@@ -130,7 +130,7 @@ class Settings(BaseService):
         cls,
         path: str,
         fastapi_session: Annotated[str | None, Cookie()] = None,
-        **kwargs
+        **kwargs,
     ) -> dict[str, Any]:
         if path == "save":
             db_manager = DatabaseManager()

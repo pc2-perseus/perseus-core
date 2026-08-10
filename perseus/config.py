@@ -37,6 +37,8 @@ ANDROMEDA_URL: str | None = getenv(
     "ANDROMEDA_URL", None
 )  # Origin of the andromeda frontend
 
+PRIMARY_COLOR: str = getenv("PRIMARY_COLOR", "#1495bf")
+
 """
 MongoDB configuration
 """
@@ -130,6 +132,16 @@ SMTP_USER: str | None = getenv("SMTP_USER", None)
 SMTP_PASSWORD: str | None = getenv("SMTP_PASSWORD", None)
 
 EMAIL_ADDRESS: str | None = getenv("EMAIL_ADDRESS", None)
+
+CENTER_NAME: str = getenv("CENTER_NAME", "")
+
+CENTER_ABBREVIATION: str = getenv("CENTER_ABBREVIATION", "")
+
+CENTER_LOGO_URL: str = getenv(
+    "CENTER_LOGO_URL",
+    f"{ANDROMEDA_URL if ANDROMEDA_URL is not None else ''}/icon_long.png",
+)
+
 
 """
 DATA PRIVACY CONFIGURATION

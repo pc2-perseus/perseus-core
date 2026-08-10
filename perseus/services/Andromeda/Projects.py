@@ -15,6 +15,8 @@ from ..BaseService import BaseService
 
 
 class Projects(BaseService):
+    OPENAPI_SERVICE_PATH = "Andromeda/projects"
+
     @classmethod
     def initialize(cls):
         error_response = [

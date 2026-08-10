@@ -11,6 +11,7 @@ from .DataDeletionPeriod import (
 )
 from .dfg_classifications import dfg_classifications
 from .FrontendMenuItem import FrontendMenuItem, FrontendMenuItemIcon
+from .Funding import Funding
 from .Institute import Institute
 from .ResourceValue import (
     ResourceValue,
@@ -26,6 +27,7 @@ from .PersistentStateStorage import PersistentStateStorage
 from .TempStateStorage import TempStateStorage
 from .Person import Person
 from .Project import Project
+from .PublicInformation import PublicInformation
 from .Publication import (
     Publication,
     PublicationType,
@@ -67,3 +69,4 @@ from .SupportTicketMessage import (
     SupportTicketMessageType,
 )
 from .SystemStatus import SystemStatusEntry, SystemStatusCategory, SystemStatusService
+from .UserInvitation import UserInvitation

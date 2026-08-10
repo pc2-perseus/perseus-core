@@ -77,7 +77,9 @@ class SupportTicketMessage(DatabaseItem):
                 EndpointDocumentationProperty(
                     "message_type",
                     EndpointDocumentationPropertyType.STRING,
-                    enum=[message_type.value for message_type in SupportTicketMessageType],
+                    enum=[
+                        message_type.value for message_type in SupportTicketMessageType
+                    ],
                 ),
                 EndpointDocumentationProperty(
                     "created", EndpointDocumentationPropertyType.STRING

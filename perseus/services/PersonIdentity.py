@@ -127,9 +127,7 @@ class PersonIdentity(BaseService):
             example={"result": True},
         )
         delete_doc.add_response(400, "Missing required fields")
-        delete_doc.add_response(
-            404, "No person_id provided or person not found"
-        )
+        delete_doc.add_response(404, "No person_id provided or person not found")
         delete_doc.add_response(409, "Cannot unlink the last identity")
         delete_doc.add_response(500, "Failed to unlink identity")
         PersonIdentity.add_delete_documentation(
@@ -137,7 +135,7 @@ class PersonIdentity(BaseService):
             "Removes the identity for the given provider from the person's identities. "
             "Rejected if it is the person's last identity.",
         )
-        
+
     @classmethod
     def handle_get(cls, path: str, **kwargs) -> dict[str, Any]:
         if path == "":
@@ -161,7 +159,7 @@ class PersonIdentity(BaseService):
         person_id: str | None = None,
         external_id: str | None = None,
         provider: str | None = None,
-        **kwargs
+        **kwargs,
     ) -> dict[str, Any]:
         if path == "link":
             if person_id is None or external_id is None or provider is None:
@@ -209,7 +207,7 @@ class PersonIdentity(BaseService):
         path: str,
         person_id: str | None = None,
         provider: str | None = None,
-        **kwargs
+        **kwargs,
     ) -> dict[str, Any]:
         if path != "unlink":
             raise HTTPException(status_code=404, detail="Not found")

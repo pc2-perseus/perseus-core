@@ -17,6 +17,8 @@ from ...security import get_user_from_headers
 
 
 class Usage(BaseService):
+    OPENAPI_SERVICE_PATH = "Andromeda/Usage"
+
     @classmethod
     def initialize(cls):
         error_response = [

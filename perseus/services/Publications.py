@@ -100,7 +100,6 @@ class Publications(BaseService):
         db_manager = DatabaseManager()
         for i in range(len(project.publications)):
             if project.publications[i].type == "doi":
-
                 try:
                     semanticscholar_response = requests.get(
                         f"https://api.semanticscholar.org/graph/v1/paper/{project.publications[i].content}?fields=title,year,abstract,authors,citationCount,venue,citationStyles,journal",
@@ -203,7 +202,7 @@ class Publications(BaseService):
                             ),
                             authors=(
                                 [
-                                    f"{author["given"]} {author["family"]}"
+                                    f"{author['given']} {author['family']}"
                                     for author in message["author"]
                                 ]
                                 if "author" in message

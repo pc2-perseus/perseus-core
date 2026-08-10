@@ -88,7 +88,7 @@ class ReportEventsTriggered(ReportingService):
                 item["source_name"] is not None
                 and item["source_foreign_id"] is not None
             ):
-                title += f" #{item["source_foreign_id"]} ({item["source_name"]})"
+                title += f" #{item['source_foreign_id']} ({item['source_name']})"
             new_element = f"<table border='1' style='width: 100%'><thead><tr><th colspan='2' style='text-align: left'>{title}</th></tr><tr><th style='width: 30%'>State</th><th>Comment</th></tr></thead><tbody>"
             for event in item["events"]:
                 new_element += f"<tr><td>{frontend_config.state_event_names[event.state_id] if event.state_id in frontend_config.state_event_names and frontend_config.state_event_names[event.state_id] is not None else event.state_id}</td><td>{event.comment}</td></tr>"

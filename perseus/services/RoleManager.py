@@ -466,7 +466,7 @@ class RoleManager(BaseService):
         groups: list[str] | None = None,
         users: list[str] | None = None,
         permissions: list[dict[str, str]] | None = None,
-        **kwargs
+        **kwargs,
     ) -> dict[str, Any]:
         # pylint: disable=R0913,R0917
         if path == "update":

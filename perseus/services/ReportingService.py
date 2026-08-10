@@ -262,7 +262,7 @@ class ReportingService(BaseService, ABC):
         fig.text(
             0.98,
             0.01,
-            f"Created: {datetime.now(tz=timezone.utc).strftime("%Y-%m-%d %H:%M:%S %Z")}",
+            f"Created: {datetime.now(tz=timezone.utc).strftime('%Y-%m-%d %H:%M:%S %Z')}",
             ha="right",
             fontsize=10,
             color="gray",

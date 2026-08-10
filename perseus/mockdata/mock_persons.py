@@ -3,6 +3,10 @@ import random
 from perseus.config import DEMO_REDUCED_MOCK_DATA
 from perseus.datamanager import DatabaseManager, Person, Country
 
+# A stable demo person with known jobs and usage, so demo instances always
+# have a predictable user to explore the personal usage/jobs views with.
+MUSTERMANN_USERNAME = "m.mustermann"
+
 
 def mock_persons():
     firstnames = [
@@ -111,6 +115,19 @@ def mock_persons():
         "Jones",
     ]
     db_manager = DatabaseManager()
+
+    db_manager.add_item(
+        Person(
+            username=MUSTERMANN_USERNAME,
+            firstname="Max",
+            lastname="Mustermann",
+            # matches the `mail` attribute of the m.mustermann user in the
+            # test LDAP, so the demo person lines up with the LDAP account
+            email="m.mustermann@example.com",
+            homepage="https://example-university.com/person/Max-Mustermann",
+            nationalities=[random.choice(list(Country))],
+        )
+    )
 
     mockdata_count: int = 10 if DEMO_REDUCED_MOCK_DATA else 100
 

@@ -21,7 +21,6 @@ from perseus.logger import development_logger
 
 
 class NodeManager(BaseService):
-
     @classmethod
     def initialize(cls):
         pass

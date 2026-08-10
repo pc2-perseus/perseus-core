@@ -1,0 +1,2035 @@
+{
+  "enabled_modules": [
+    "my-projects",
+    "home",
+    "login",
+    "logout",
+    "compute-proposal",
+    "profile",
+    "status-bar",
+    "global-alert",
+    "system-status",
+    "support-tickets"
+  ],
+  "module_configurations": {
+    "compute-proposal": {
+      "project_types": [
+        "test",
+        "small",
+        "fpga-development"
+      ],
+      "minimum_lead_days": 5,
+      "abbreviation_prefix": "hpc-prf-",
+      "purposes": [
+        "Research project",
+        "PhD thesis",
+        "Master thesis",
+        "Bachelor thesis",
+        "Project group or similar",
+        "Lecture, exercise, lab course, workshop or similar"
+      ],
+      "fixed_length": {
+        "test": {
+          "days": 0,
+          "weeks": 0,
+          "months": 1,
+          "years": 0
+        },
+        "small": {
+          "days": 0,
+          "weeks": 0,
+          "months": 0,
+          "years": 1
+        },
+        "tier3": "2028-12-31T23:59:59Z"
+      },
+      "allowed_resources": {
+        "fpga-development": [
+          {
+            "resource_id": "hades_cpu_core_h",
+            "max": 4000000
+          },
+          {
+            "resource_id": "hades_a100_h",
+            "max": 10000
+          },
+          {
+            "resource_id": "hades_a40_h",
+            "max": 10000
+          },
+          {
+            "resource_id": "hades_storage",
+            "min": 549755813888
+          },
+          {
+            "resource_id": "poseidon_cpu_core_h",
+            "max": 4000000
+          },
+          {
+            "resource_id": "poseidon_h100_h",
+            "max": 10000
+          },
+          {
+            "resource_id": "poseidon_storage",
+            "min": 549755813888
+          },
+          {
+            "resource_id": "zeus_storage",
+            "min": 107374182400,
+            "required": true
+          }
+        ],
+        "small": [
+          {
+            "resource_id": "hades_cpu_core_h",
+            "order": 1,
+            "max": 4000000
+          },
+          {
+            "resource_id": "hades_a100_h",
+            "order": 2,
+            "max": 10000
+          },
+          {
+            "resource_id": "hades_a40_h",
+            "max": 10000,
+            "order": 3
+          },
+          {
+            "resource_id": "hades_storage",
+            "order": 4,
+            "min": 549755813888
+          },
+          {
+            "resource_id": "poseidon_cpu_core_h",
+            "order": 1,
+            "max": 4000000
+          },
+          {
+            "resource_id": "poseidon_h100_h",
+            "order": 2,
+            "max": 10000
+          },
+          {
+            "resource_id": "poseidon_storage",
+            "order": 3,
+            "min": 549755813888
+          },
+          {
+            "resource_id": "zeus_storage",
+            "order": 1,
+            "min": 107374182400,
+            "required": true
+          }
+        ]
+      },
+      "resource_limits": {
+        "small": [
+          {
+            "resource_ids": [
+              "hades_cpu_core_h",
+              "poseidon_cpu_core_h"
+            ],
+            "min": 10000,
+            "max": 4000000
+          },
+          {
+            "resource_ids": [
+              "hades_a100_h",
+              "poseidon_h100_h"
+            ],
+            "max": 10000
+          }
+        ]
+      },
+      "alternative_names": [
+        {
+          "type": "cluster",
+          "id": "zeus",
+          "name": "Permanent project data (DATA)"
+        },
+        {
+          "type": "resource",
+          "id": "zeus_storage",
+          "name": "DATA storage"
+        },
+        {
+          "type": "resource",
+          "id": "hades_storage",
+          "name": "Temporary working storage"
+        },
+        {
+          "type": "resource",
+          "id": "poseidon_storage",
+          "name": "Temporary working storage"
+        }
+      ],
+      "info_texts": {
+        "project_type": "AMK",
+        "project_title": "A",
+        "start": "Hi"
+      },
+      "allowed_scientific_fields": [
+        {
+          "version": "2016",
+          "subject_id": "101",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Humanities",
+          "name": "Ancient Cultures"
+        },
+        {
+          "version": "2016",
+          "subject_id": "102",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Humanities",
+          "name": "History"
+        },
+        {
+          "version": "2016",
+          "subject_id": "103",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Humanities",
+          "name": "Fine Arts, Music, Theatre and Media Studies"
+        },
+        {
+          "version": "2016",
+          "subject_id": "104",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Humanities",
+          "name": "Linguistics"
+        },
+        {
+          "version": "2016",
+          "subject_id": "105",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Humanities",
+          "name": "Literary Studies"
+        },
+        {
+          "version": "2016",
+          "subject_id": "106",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Humanities",
+          "name": "Social and Cultural Anthropology, Non-European Cultures, Jewish Studies and Religious Studies"
+        },
+        {
+          "version": "2016",
+          "subject_id": "107",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Humanities",
+          "name": "Theology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "108",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Humanities",
+          "name": "Philosophy"
+        },
+        {
+          "version": "2016",
+          "subject_id": "109",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Social and Behavioural Sciences",
+          "name": "Educational Research"
+        },
+        {
+          "version": "2016",
+          "subject_id": "110",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Social and Behavioural Sciences",
+          "name": "Psychology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "111",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Social and Behavioural Sciences",
+          "name": "Social Sciences"
+        },
+        {
+          "version": "2016",
+          "subject_id": "112",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Social and Behavioural Sciences",
+          "name": "Economics"
+        },
+        {
+          "version": "2016",
+          "subject_id": "113",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Social and Behavioural Sciences",
+          "name": "Jurisprudence"
+        },
+        {
+          "version": "2016",
+          "subject_id": "201",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Medicine",
+          "name": "Basic Biological and Medical Research"
+        },
+        {
+          "version": "2016",
+          "subject_id": "202",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Medicine",
+          "name": "Plant Sciences"
+        },
+        {
+          "version": "2016",
+          "subject_id": "203",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Medicine",
+          "name": "Zoology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "204",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Medicine",
+          "name": "Microbiology, Virology and Immunology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "205",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Medicine",
+          "name": "Medicine"
+        },
+        {
+          "version": "2016",
+          "subject_id": "206",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Medicine",
+          "name": "Neurosciences"
+        },
+        {
+          "version": "2016",
+          "subject_id": "207",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Agriculture, Forestry and Veterinary Medicine",
+          "name": "Agriculture, Forestry and Veterinary Medicine"
+        },
+        {
+          "version": "2016",
+          "subject_id": "301",
+          "scientific_discipline": "Natural Sciences",
+          "research_area": "Chemistry",
+          "name": "Molecular Chemistry"
+        },
+        {
+          "version": "2016",
+          "subject_id": "302",
+          "scientific_discipline": "Natural Sciences",
+          "research_area": "Chemistry",
+          "name": "Chemical Solid State and Surface Research"
+        },
+        {
+          "version": "2016",
+          "subject_id": "303",
+          "scientific_discipline": "Natural Sciences",
+          "research_area": "Chemistry",
+          "name": "Physical and Theoretical Chemistry"
+        },
+        {
+          "version": "2016",
+          "subject_id": "304",
+          "scientific_discipline": "Natural Sciences",
+          "research_area": "Chemistry",
+          "name": "Analytical Chemistry, Method Development (Chemistry)"
+        },
+        {
+          "version": "2016",
+          "subject_id": "305",
+          "scientific_discipline": "Natural Sciences",
+          "research_area": "Chemistry",
+          "name": "Biological Chemistry and Food Chemistry"
+        },
+        {
+          "version": "2016",
+          "subject_id": "306",
+          "scientific_discipline": "Natural Sciences",
+          "research_area": "Chemistry",
+          "name": "Polymer Research"
+        },
+        {
+          "version": "2016",
+          "subject_id": "307",
+          "scientific_discipline": "Natural Sciences",
+          "research_area": "Physics",
+          "name": "Condensed Matter Physics"
+        },
+        {
+          "version": "2016",
+          "subject_id": "308",
+          "scientific_discipline": "Natural Sciences",
+          "research_area": "Physics",
+          "name": "Optics, Quantum Optics and Physics of Atoms, Molecules and Plasmas"
+        },
+        {
+          "version": "2016",
+          "subject_id": "309",
+          "scientific_discipline": "Natural Sciences",
+          "research_area": "Physics",
+          "name": "Particles, Nuclei and Fields"
+        },
+        {
+          "version": "2016",
+          "subject_id": "310",
+          "scientific_discipline": "Natural Sciences",
+          "research_area": "Physics",
+          "name": "Statistical Physics, Soft Matter, Biological Physics, Nonlinear Dynamics"
+        },
+        {
+          "version": "2016",
+          "subject_id": "311",
+          "scientific_discipline": "Natural Sciences",
+          "research_area": "Physics",
+          "name": "Astrophysics and Astronomy"
+        },
+        {
+          "version": "2016",
+          "subject_id": "312",
+          "scientific_discipline": "Natural Sciences",
+          "research_area": "Mathematics",
+          "name": "Mathematics"
+        },
+        {
+          "version": "2016",
+          "subject_id": "313",
+          "scientific_discipline": "Natural Sciences",
+          "research_area": "Geosciences",
+          "name": "Atmospheric Science, Oceanography and Climate Research"
+        },
+        {
+          "version": "2016",
+          "subject_id": "314",
+          "scientific_discipline": "Natural Sciences",
+          "research_area": "Geosciences",
+          "name": "Geology and Palaeontology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "315",
+          "scientific_discipline": "Natural Sciences",
+          "research_area": "Geosciences",
+          "name": "Geophysics and Geodesy"
+        },
+        {
+          "version": "2016",
+          "subject_id": "316",
+          "scientific_discipline": "Natural Sciences",
+          "research_area": "Geosciences",
+          "name": "Geochemistry, Mineralogy and Crystallography"
+        },
+        {
+          "version": "2016",
+          "subject_id": "317",
+          "scientific_discipline": "Natural Sciences",
+          "research_area": "Geosciences",
+          "name": "Geography"
+        },
+        {
+          "version": "2016",
+          "subject_id": "318",
+          "scientific_discipline": "Natural Sciences",
+          "research_area": "Geosciences",
+          "name": "Water Research"
+        },
+        {
+          "version": "2016",
+          "subject_id": "401",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Mechanical and Industrial Engineering",
+          "name": "Production Technology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "402",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Mechanical and Industrial Engineering",
+          "name": "Mechanics and Constructive Mechanical Engineering"
+        },
+        {
+          "version": "2016",
+          "subject_id": "403",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Thermal Engineering / Process Engineering",
+          "name": "Process Engineering, Technical Chemistry"
+        },
+        {
+          "version": "2016",
+          "subject_id": "404",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Thermal Engineering / Process Engineering",
+          "name": "Heat Energy Technology, Thermal Machines, Fluid Mechanics"
+        },
+        {
+          "version": "2016",
+          "subject_id": "405",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Materials Science and Engineering",
+          "name": "Materials Engineering"
+        },
+        {
+          "version": "2016",
+          "subject_id": "406",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Materials Science and Engineering",
+          "name": "Materials Science"
+        },
+        {
+          "version": "2016",
+          "subject_id": "407",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Computer Science, Systems and Electrical Engineering",
+          "name": "Systems Engineering"
+        },
+        {
+          "version": "2016",
+          "subject_id": "408",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Computer Science, Systems and Electrical Engineering",
+          "name": "Electrical Engineering and Information Technology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "409",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Computer Science, Systems and Electrical Engineering",
+          "name": "Computer Science"
+        },
+        {
+          "version": "2016",
+          "subject_id": "410",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Construction Engineering and Architecture",
+          "name": "Construction Engineering and Architecture"
+        },
+        {
+          "version": "2016",
+          "subject_id": "101-01",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Humanities",
+          "name": "Prehistory"
+        },
+        {
+          "version": "2016",
+          "subject_id": "101-02",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Humanities",
+          "name": "Classical Philology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "101-03",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Humanities",
+          "name": "Ancient History"
+        },
+        {
+          "version": "2016",
+          "subject_id": "101-04",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Humanities",
+          "name": "Classical Archaeology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "101-05",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Humanities",
+          "name": "Egyptology and Ancient Near Eastern Studies"
+        },
+        {
+          "version": "2016",
+          "subject_id": "102-01",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Humanities",
+          "name": "Medieval History"
+        },
+        {
+          "version": "2016",
+          "subject_id": "102-02",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Humanities",
+          "name": "Early Modern History"
+        },
+        {
+          "version": "2016",
+          "subject_id": "102-03",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Humanities",
+          "name": "Modern and Current History"
+        },
+        {
+          "version": "2016",
+          "subject_id": "102-04",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Humanities",
+          "name": "History of Science"
+        },
+        {
+          "version": "2016",
+          "subject_id": "103-01",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Humanities",
+          "name": "Art History"
+        },
+        {
+          "version": "2016",
+          "subject_id": "103-02",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Humanities",
+          "name": "Musicology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "103-03",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Humanities",
+          "name": "Theatre and Media Studies"
+        },
+        {
+          "version": "2016",
+          "subject_id": "104-01",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Humanities",
+          "name": "General and Comparative Linguistics, Typology, Non-European Languages"
+        },
+        {
+          "version": "2016",
+          "subject_id": "104-02",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Humanities",
+          "name": "Individual Linguistics"
+        },
+        {
+          "version": "2016",
+          "subject_id": "104-03",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Humanities",
+          "name": "Historical Linguistics"
+        },
+        {
+          "version": "2016",
+          "subject_id": "104-04",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Humanities",
+          "name": "Applied Linguistics, Experimental Linguistics, Computational Linguistics"
+        },
+        {
+          "version": "2016",
+          "subject_id": "105-01",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Humanities",
+          "name": "Medieval German Literature"
+        },
+        {
+          "version": "2016",
+          "subject_id": "105-02",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Humanities",
+          "name": "Modern German Literature"
+        },
+        {
+          "version": "2016",
+          "subject_id": "105-03",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Humanities",
+          "name": "European and American Literature"
+        },
+        {
+          "version": "2016",
+          "subject_id": "105-04",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Humanities",
+          "name": "General and Comparative Literature and Cultural Studies"
+        },
+        {
+          "version": "2016",
+          "subject_id": "106-01",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Humanities",
+          "name": "Social and Cultural Anthropology and Ethnology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "106-02",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Humanities",
+          "name": "Asian Studies"
+        },
+        {
+          "version": "2016",
+          "subject_id": "106-03",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Humanities",
+          "name": "African, American and Oceania Studies"
+        },
+        {
+          "version": "2016",
+          "subject_id": "106-04",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Humanities",
+          "name": "Islamic Studies, Arabian Studies, Semitic Studies"
+        },
+        {
+          "version": "2016",
+          "subject_id": "106-05",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Humanities",
+          "name": "Religious Studies and Jewish Studies"
+        },
+        {
+          "version": "2016",
+          "subject_id": "107-01",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Humanities",
+          "name": "Protestant Theology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "107-02",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Humanities",
+          "name": "Roman Catholic Theology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "108-01",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Humanities",
+          "name": "History of Philosophy"
+        },
+        {
+          "version": "2016",
+          "subject_id": "108-02",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Humanities",
+          "name": "Theoretical Philosophy"
+        },
+        {
+          "version": "2016",
+          "subject_id": "108-03",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Humanities",
+          "name": "Practical Philosophy"
+        },
+        {
+          "version": "2016",
+          "subject_id": "109-01",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Social and Behavioural Sciences",
+          "name": "General Education and History of Education"
+        },
+        {
+          "version": "2016",
+          "subject_id": "109-02",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Social and Behavioural Sciences",
+          "name": "General and Domain-Specific Teaching and Learning"
+        },
+        {
+          "version": "2016",
+          "subject_id": "109-03",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Social and Behavioural Sciences",
+          "name": "Education Systems and Educational Institutions"
+        },
+        {
+          "version": "2016",
+          "subject_id": "109-04",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Social and Behavioural Sciences",
+          "name": "Educational Research on Socialisation, Welfare and Organisations"
+        },
+        {
+          "version": "2016",
+          "subject_id": "110-01",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Social and Behavioural Sciences",
+          "name": "General, Biological and Mathematical Psychology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "110-02",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Social and Behavioural Sciences",
+          "name": "Developmental and Educational Psychology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "110-03",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Social and Behavioural Sciences",
+          "name": "Social Psychology, Industrial and Organisational Psychology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "110-04",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Social and Behavioural Sciences",
+          "name": "Differential Psychology, Clinical Psychology, Medical Psychology, Methodology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "111-01",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Social and Behavioural Sciences",
+          "name": "Sociological Theory"
+        },
+        {
+          "version": "2016",
+          "subject_id": "111-02",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Social and Behavioural Sciences",
+          "name": "Empirical Social Research"
+        },
+        {
+          "version": "2016",
+          "subject_id": "111-03",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Social and Behavioural Sciences",
+          "name": "Communication Sciences"
+        },
+        {
+          "version": "2016",
+          "subject_id": "111-04",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Social and Behavioural Sciences",
+          "name": "Political Science"
+        },
+        {
+          "version": "2016",
+          "subject_id": "112-01",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Social and Behavioural Sciences",
+          "name": "Economic Theory"
+        },
+        {
+          "version": "2016",
+          "subject_id": "112-02",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Social and Behavioural Sciences",
+          "name": "Economic Policy and Public Finance"
+        },
+        {
+          "version": "2016",
+          "subject_id": "112-03",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Social and Behavioural Sciences",
+          "name": "Business Administration"
+        },
+        {
+          "version": "2016",
+          "subject_id": "112-04",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Social and Behavioural Sciences",
+          "name": "Statistics and Econometrics"
+        },
+        {
+          "version": "2016",
+          "subject_id": "112-05",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Social and Behavioural Sciences",
+          "name": "Economic and Social History"
+        },
+        {
+          "version": "2016",
+          "subject_id": "113-01",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Social and Behavioural Sciences",
+          "name": "Principles of Law and Jurisprudence"
+        },
+        {
+          "version": "2016",
+          "subject_id": "113-02",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Social and Behavioural Sciences",
+          "name": "Private Law"
+        },
+        {
+          "version": "2016",
+          "subject_id": "113-03",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Social and Behavioural Sciences",
+          "name": "Public Law"
+        },
+        {
+          "version": "2016",
+          "subject_id": "113-04",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Social and Behavioural Sciences",
+          "name": "Criminal Law and Law of Criminal Procedure"
+        },
+        {
+          "version": "2016",
+          "subject_id": "113-05",
+          "scientific_discipline": "Humanities and Social Sciences",
+          "research_area": "Social and Behavioural Sciences",
+          "name": "Criminology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "201-01",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Biology",
+          "name": "Biochemistry"
+        },
+        {
+          "version": "2016",
+          "subject_id": "201-02",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Biology",
+          "name": "Biophysics"
+        },
+        {
+          "version": "2016",
+          "subject_id": "201-03",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Biology",
+          "name": "Cell Biology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "201-04",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Biology",
+          "name": "Structural Biology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "201-05",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Biology",
+          "name": "General Genetics"
+        },
+        {
+          "version": "2016",
+          "subject_id": "201-06",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Biology",
+          "name": "Developmental Biology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "201-07",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Biology",
+          "name": "Bioinformatics and Theoretical Biology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "201-08",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Biology",
+          "name": "Anatomy"
+        },
+        {
+          "version": "2016",
+          "subject_id": "202-01",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Biology",
+          "name": "Evolution and Systematics of Plants and Fungi"
+        },
+        {
+          "version": "2016",
+          "subject_id": "202-02",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Biology",
+          "name": "Plant Ecology and Ecosystem Analysis"
+        },
+        {
+          "version": "2016",
+          "subject_id": "202-03",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Biology",
+          "name": "Inter-Organismic Interactions and Chemical Ecology of Plant Systems"
+        },
+        {
+          "version": "2016",
+          "subject_id": "202-04",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Biology",
+          "name": "Plant Physiology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "202-05",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Biology",
+          "name": "Plant Biochemistry and Biophysics"
+        },
+        {
+          "version": "2016",
+          "subject_id": "202-06",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Biology",
+          "name": "Plant Cell and Developmental Biology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "202-07",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Biology",
+          "name": "Plant Genetics"
+        },
+        {
+          "version": "2016",
+          "subject_id": "203-01",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Biology",
+          "name": "Special Zoology and Morphology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "203-02",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Biology",
+          "name": "Evolution, Anthropology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "203-03",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Biology",
+          "name": "Animal Ecology, Biodiversity and Ecosystem Research"
+        },
+        {
+          "version": "2016",
+          "subject_id": "203-04",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Biology",
+          "name": "Sensory and Behavioural Biology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "203-05",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Biology",
+          "name": "Animal Physiology and Biochemistry"
+        },
+        {
+          "version": "2016",
+          "subject_id": "203-06",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Biology",
+          "name": "Evolutionary Cell and Developmental Biology (Zoology)"
+        },
+        {
+          "version": "2016",
+          "subject_id": "204-01",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Medicine",
+          "name": "Metabolism, Biochemistry and Genetics of Microorganisms"
+        },
+        {
+          "version": "2016",
+          "subject_id": "204-02",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Medicine",
+          "name": "Microbial Ecology and Applied Microbiology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "204-03",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Medicine",
+          "name": "Medical Microbiology, Parasitology, Medical Mycology and Hygiene, Molecular Infection Biology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "204-04",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Medicine",
+          "name": "Virology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "204-05",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Medicine",
+          "name": "Immunology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "205-01",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Medicine",
+          "name": "Epidemiology, Medical Biometry, Medical Informatics"
+        },
+        {
+          "version": "2016",
+          "subject_id": "205-02",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Medicine",
+          "name": "Public Health, Health Services Research, Social Medicine"
+        },
+        {
+          "version": "2016",
+          "subject_id": "205-03",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Medicine",
+          "name": "Human Genetics"
+        },
+        {
+          "version": "2016",
+          "subject_id": "205-04",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Medicine",
+          "name": "Physiology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "205-05",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Medicine",
+          "name": "Nutritional Sciences"
+        },
+        {
+          "version": "2016",
+          "subject_id": "205-06",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Medicine",
+          "name": "Pathology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "205-07",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Medicine",
+          "name": "Clinical Chemistry and Pathobiochemistry"
+        },
+        {
+          "version": "2016",
+          "subject_id": "205-08",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Medicine",
+          "name": "Pharmacy"
+        },
+        {
+          "version": "2016",
+          "subject_id": "205-09",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Medicine",
+          "name": "Pharmacology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "205-10",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Medicine",
+          "name": "Toxicology, Occupational Medicine and Forensic Medicine"
+        },
+        {
+          "version": "2016",
+          "subject_id": "205-11",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Medicine",
+          "name": "Anaesthesiology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "205-12",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Medicine",
+          "name": "Cardiology, Angiology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "205-13",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Medicine",
+          "name": "Pneumology, Clinical Infectiology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "205-14",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Medicine",
+          "name": "Hematology, Oncology, Transfusion Medicine"
+        },
+        {
+          "version": "2016",
+          "subject_id": "205-15",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Medicine",
+          "name": "Gastroenterology, Metabolism"
+        },
+        {
+          "version": "2016",
+          "subject_id": "205-16",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Medicine",
+          "name": "Nephrology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "205-17",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Medicine",
+          "name": "Endocrinology, Diabetology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "205-18",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Medicine",
+          "name": "Rheumatology, Clinical Immunology, Allergology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "205-19",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Medicine",
+          "name": "Dermatology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "205-20",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Medicine",
+          "name": "Pediatric and Adolescent Medicine"
+        },
+        {
+          "version": "2016",
+          "subject_id": "205-21",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Medicine",
+          "name": "Gynaecology and Obstetrics"
+        },
+        {
+          "version": "2016",
+          "subject_id": "205-22",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Medicine",
+          "name": "Reproductive Medicine/Biology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "205-23",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Medicine",
+          "name": "Urology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "205-24",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Medicine",
+          "name": "Biogerontology and Geriatric Medicine"
+        },
+        {
+          "version": "2016",
+          "subject_id": "205-25",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Medicine",
+          "name": "General and Visceral Surgery"
+        },
+        {
+          "version": "2016",
+          "subject_id": "205-26",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Medicine",
+          "name": "Cardiothoracic and Vascular Surgery"
+        },
+        {
+          "version": "2016",
+          "subject_id": "205-27",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Medicine",
+          "name": "Traumatology and Orthopaedics"
+        },
+        {
+          "version": "2016",
+          "subject_id": "205-28",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Medicine",
+          "name": "Dentistry, Oral Surgery"
+        },
+        {
+          "version": "2016",
+          "subject_id": "205-29",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Medicine",
+          "name": "Otolaryngology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "205-30",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Medicine",
+          "name": "Radiology and Nuclear Medicine"
+        },
+        {
+          "version": "2016",
+          "subject_id": "205-31",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Medicine",
+          "name": "Radiation Oncology and Radiobiology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "205-32",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Medicine",
+          "name": "Biomedical Technology and Medical Physics"
+        },
+        {
+          "version": "2016",
+          "subject_id": "206-01",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Medicine",
+          "name": "Molecular Neuroscience and Neurogenetics"
+        },
+        {
+          "version": "2016",
+          "subject_id": "206-02",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Medicine",
+          "name": "Cellular Neuroscience"
+        },
+        {
+          "version": "2016",
+          "subject_id": "206-03",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Medicine",
+          "name": "Developmental Neurobiology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "206-04",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Medicine",
+          "name": "Systemic Neuroscience, Computational Neuroscience, Behaviour"
+        },
+        {
+          "version": "2016",
+          "subject_id": "206-05",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Medicine",
+          "name": "Organismic Neurobiology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "206-06",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Medicine",
+          "name": "Cognitive Neuroscience"
+        },
+        {
+          "version": "2016",
+          "subject_id": "206-07",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Medicine",
+          "name": "Molecular and Cellular Neurology, Neuropathology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "206-08",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Medicine",
+          "name": "Clinical Neurosciences I - Neurology, Neurosurgery, Neuroradiology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "206-09",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Medicine",
+          "name": "Biological and Molecular Psychiatry"
+        },
+        {
+          "version": "2016",
+          "subject_id": "206-10",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Medicine",
+          "name": "Clinical Neurosciences II - Psychiatry, Psychotherapy, Child and Adolescent Psychiatry"
+        },
+        {
+          "version": "2016",
+          "subject_id": "206-11",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Medicine",
+          "name": "Clinical Neurosciences III - Ophthalmology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "207-01",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Agriculture, Forestry and Veterinary Medicine",
+          "name": "Soil Sciences"
+        },
+        {
+          "version": "2016",
+          "subject_id": "207-02",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Agriculture, Forestry and Veterinary Medicine",
+          "name": "Plant Cultivation and Agricultural Technology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "207-03",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Agriculture, Forestry and Veterinary Medicine",
+          "name": "Plant Nutrition"
+        },
+        {
+          "version": "2016",
+          "subject_id": "207-04",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Agriculture, Forestry and Veterinary Medicine",
+          "name": "Ecology of Agricultural Landscapes"
+        },
+        {
+          "version": "2016",
+          "subject_id": "207-05",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Agriculture, Forestry and Veterinary Medicine",
+          "name": "Plant Breeding"
+        },
+        {
+          "version": "2016",
+          "subject_id": "207-06",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Agriculture, Forestry and Veterinary Medicine",
+          "name": "Phytomedicine"
+        },
+        {
+          "version": "2016",
+          "subject_id": "207-07",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Agriculture, Forestry and Veterinary Medicine",
+          "name": "Agricultural Economics and Sociology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "207-08",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Agriculture, Forestry and Veterinary Medicine",
+          "name": "Forestry"
+        },
+        {
+          "version": "2016",
+          "subject_id": "207-09",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Agriculture, Forestry and Veterinary Medicine",
+          "name": "Animal Husbandry, Breeding and Hygiene"
+        },
+        {
+          "version": "2016",
+          "subject_id": "207-10",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Agriculture, Forestry and Veterinary Medicine",
+          "name": "Animal Nutrition and Nutrition Physiology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "207-11",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Agriculture, Forestry and Veterinary Medicine",
+          "name": "Basic Veterinary Medical Science"
+        },
+        {
+          "version": "2016",
+          "subject_id": "207-12",
+          "scientific_discipline": "Life Sciences",
+          "research_area": "Agriculture, Forestry and Veterinary Medicine",
+          "name": "Basic Research on Pathogenesis, Diagnostics and Therapy and Clinical Veterinary Medicine"
+        },
+        {
+          "version": "2016",
+          "subject_id": "301-01",
+          "scientific_discipline": "Natural Sciences",
+          "research_area": "Chemistry",
+          "name": "Inorganic Molecular Chemistry"
+        },
+        {
+          "version": "2016",
+          "subject_id": "301-02",
+          "scientific_discipline": "Natural Sciences",
+          "research_area": "Chemistry",
+          "name": "Organic Molecular Chemistry"
+        },
+        {
+          "version": "2016",
+          "subject_id": "302-01",
+          "scientific_discipline": "Natural Sciences",
+          "research_area": "Chemistry",
+          "name": "Solid State and Surface Chemistry, Material Synthesis"
+        },
+        {
+          "version": "2016",
+          "subject_id": "302-02",
+          "scientific_discipline": "Natural Sciences",
+          "research_area": "Chemistry",
+          "name": "Physical Chemistry of Solids and Surfaces, Material Characterisation"
+        },
+        {
+          "version": "2016",
+          "subject_id": "302-03",
+          "scientific_discipline": "Natural Sciences",
+          "research_area": "Chemistry",
+          "name": "Theory and Modelling"
+        },
+        {
+          "version": "2016",
+          "subject_id": "303-01",
+          "scientific_discipline": "Natural Sciences",
+          "research_area": "Chemistry",
+          "name": "Physical Chemistry of Molecules, Interfaces and Liquids - Spectroscopy, Kinetics"
+        },
+        {
+          "version": "2016",
+          "subject_id": "303-02",
+          "scientific_discipline": "Natural Sciences",
+          "research_area": "Chemistry",
+          "name": "General Theoretical Chemistry"
+        },
+        {
+          "version": "2016",
+          "subject_id": "304-01",
+          "scientific_discipline": "Natural Sciences",
+          "research_area": "Chemistry",
+          "name": "Analytical Chemistry, Method Development (Chemistry)"
+        },
+        {
+          "version": "2016",
+          "subject_id": "305-01",
+          "scientific_discipline": "Natural Sciences",
+          "research_area": "Chemistry",
+          "name": "Biological and Biomimetic Chemistry"
+        },
+        {
+          "version": "2016",
+          "subject_id": "305-02",
+          "scientific_discipline": "Natural Sciences",
+          "research_area": "Chemistry",
+          "name": "Food Chemistry"
+        },
+        {
+          "version": "2016",
+          "subject_id": "306-01",
+          "scientific_discipline": "Natural Sciences",
+          "research_area": "Chemistry",
+          "name": "Preparatory and Physical Chemistry of Polymers"
+        },
+        {
+          "version": "2016",
+          "subject_id": "306-02",
+          "scientific_discipline": "Natural Sciences",
+          "research_area": "Chemistry",
+          "name": "Experimental and Theoretical Physics of Polymers"
+        },
+        {
+          "version": "2016",
+          "subject_id": "306-03",
+          "scientific_discipline": "Natural Sciences",
+          "research_area": "Chemistry",
+          "name": "Polymer Materials"
+        },
+        {
+          "version": "2016",
+          "subject_id": "307-01",
+          "scientific_discipline": "Natural Sciences",
+          "research_area": "Physics",
+          "name": "Experimental Condensed Matter Physics"
+        },
+        {
+          "version": "2016",
+          "subject_id": "307-02",
+          "scientific_discipline": "Natural Sciences",
+          "research_area": "Physics",
+          "name": "Theoretical Condensed Matter Physics"
+        },
+        {
+          "version": "2016",
+          "subject_id": "308-01",
+          "scientific_discipline": "Natural Sciences",
+          "research_area": "Physics",
+          "name": "Optics, Quantum Optics, Atoms, Molecules, Plasmas"
+        },
+        {
+          "version": "2016",
+          "subject_id": "309-01",
+          "scientific_discipline": "Natural Sciences",
+          "research_area": "Physics",
+          "name": "Nuclear and Elementary Particle Physics, Quantum Mechanics, Relativity, Fields"
+        },
+        {
+          "version": "2016",
+          "subject_id": "310-01",
+          "scientific_discipline": "Natural Sciences",
+          "research_area": "Physics",
+          "name": "Statistical Physics, Soft Matter, Biological Physics, Nonlinear Dynamics"
+        },
+        {
+          "version": "2016",
+          "subject_id": "311-01",
+          "scientific_discipline": "Natural Sciences",
+          "research_area": "Physics",
+          "name": "Astrophysics and Astronomy"
+        },
+        {
+          "version": "2016",
+          "subject_id": "312-01",
+          "scientific_discipline": "Natural Sciences",
+          "research_area": "Mathematics",
+          "name": "Mathematics"
+        },
+        {
+          "version": "2016",
+          "subject_id": "313-01",
+          "scientific_discipline": "Natural Sciences",
+          "research_area": "Geosciences",
+          "name": "Atmospheric Science"
+        },
+        {
+          "version": "2016",
+          "subject_id": "313-02",
+          "scientific_discipline": "Natural Sciences",
+          "research_area": "Geosciences",
+          "name": "Oceanography"
+        },
+        {
+          "version": "2016",
+          "subject_id": "314-01",
+          "scientific_discipline": "Natural Sciences",
+          "research_area": "Geosciences",
+          "name": "Geology and Palaeontology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "315-01",
+          "scientific_discipline": "Natural Sciences",
+          "research_area": "Geosciences",
+          "name": "Geophysics"
+        },
+        {
+          "version": "2016",
+          "subject_id": "315-02",
+          "scientific_discipline": "Natural Sciences",
+          "research_area": "Geosciences",
+          "name": "Geodesy, Photogrammetry, Remote Sensing, Geoinformatics, Cartography"
+        },
+        {
+          "version": "2016",
+          "subject_id": "316-01",
+          "scientific_discipline": "Natural Sciences",
+          "research_area": "Geosciences",
+          "name": "Geochemistry, Mineralogy and Crystallography"
+        },
+        {
+          "version": "2016",
+          "subject_id": "317-01",
+          "scientific_discipline": "Natural Sciences",
+          "research_area": "Geosciences",
+          "name": "Physical Geography"
+        },
+        {
+          "version": "2016",
+          "subject_id": "317-02",
+          "scientific_discipline": "Natural Sciences",
+          "research_area": "Geosciences",
+          "name": "Human Geography"
+        },
+        {
+          "version": "2016",
+          "subject_id": "318-01",
+          "scientific_discipline": "Natural Sciences",
+          "research_area": "Geosciences",
+          "name": "Hydrogeology, Hydrology, Limnology, Urban Water Management, Water Chemistry, Integrated Water Resources Management"
+        },
+        {
+          "version": "2016",
+          "subject_id": "401-01",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Mechanical and Industrial Engineering",
+          "name": "Metal-Cutting Manufacturing Engineering"
+        },
+        {
+          "version": "2016",
+          "subject_id": "401-02",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Mechanical and Industrial Engineering",
+          "name": "Primary Shaping and Reshaping Technology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "401-03",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Mechanical and Industrial Engineering",
+          "name": "Joining, Mounting and Separation Technology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "401-04",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Mechanical and Industrial Engineering",
+          "name": "Plastics Engineering"
+        },
+        {
+          "version": "2016",
+          "subject_id": "401-05",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Mechanical and Industrial Engineering",
+          "name": "Production Management and Operations Management"
+        },
+        {
+          "version": "2016",
+          "subject_id": "401-06",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Mechanical and Industrial Engineering",
+          "name": "Machine Tools and Production Automation"
+        },
+        {
+          "version": "2016",
+          "subject_id": "402-01",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Mechanical and Industrial Engineering",
+          "name": "Engineering Design, Machine Elements, Product Development"
+        },
+        {
+          "version": "2016",
+          "subject_id": "402-02",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Mechanical and Industrial Engineering",
+          "name": "Mechanics"
+        },
+        {
+          "version": "2016",
+          "subject_id": "402-03",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Mechanical and Industrial Engineering",
+          "name": "Lightweight Construction, Textile Technology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "402-04",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Mechanical and Industrial Engineering",
+          "name": "Acoustics"
+        },
+        {
+          "version": "2016",
+          "subject_id": "403-01",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Thermal Engineering/ Process Engineering",
+          "name": "Chemical and Thermal Process Engineering"
+        },
+        {
+          "version": "2016",
+          "subject_id": "403-02",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Thermal Engineering/ Process Engineering",
+          "name": "Technical Chemistry"
+        },
+        {
+          "version": "2016",
+          "subject_id": "403-03",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Thermal Engineering/ Process Engineering",
+          "name": "Mechanical Process Engineering"
+        },
+        {
+          "version": "2016",
+          "subject_id": "403-04",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Thermal Engineering/ Process Engineering",
+          "name": "Biological Process Engineering"
+        },
+        {
+          "version": "2016",
+          "subject_id": "404-01",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Thermal Engineering/ Process Engineering",
+          "name": "Energy Process Engineering"
+        },
+        {
+          "version": "2016",
+          "subject_id": "404-02",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Thermal Engineering/ Process Engineering",
+          "name": "Technical Thermodynamics"
+        },
+        {
+          "version": "2016",
+          "subject_id": "404-03",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Thermal Engineering/ Process Engineering",
+          "name": "Fluid Mechanics"
+        },
+        {
+          "version": "2016",
+          "subject_id": "404-04",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Thermal Engineering/ Process Engineering",
+          "name": "Hydraulic and Turbo Engines and Piston Engines"
+        },
+        {
+          "version": "2016",
+          "subject_id": "405-01",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Materials Science and Engineering",
+          "name": "Metallurgical and Thermal Processes, Thermomechanical Treatment of Materials"
+        },
+        {
+          "version": "2016",
+          "subject_id": "405-02",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Materials Science and Engineering",
+          "name": "Sintered Metallic and Ceramic Materials"
+        },
+        {
+          "version": "2016",
+          "subject_id": "405-03",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Materials Science and Engineering",
+          "name": "Composite Materials"
+        },
+        {
+          "version": "2016",
+          "subject_id": "405-04",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Materials Science and Engineering",
+          "name": "Mechanical Behaviour of Construction Materials"
+        },
+        {
+          "version": "2016",
+          "subject_id": "405-05",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Materials Science and Engineering",
+          "name": "Coating and Surface Technology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "406-01",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Materials Science and Engineering",
+          "name": "Thermodynamics and Kinetics of Materials"
+        },
+        {
+          "version": "2016",
+          "subject_id": "406-02",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Materials Science and Engineering",
+          "name": "Synthesis and Properties of Functional Materials"
+        },
+        {
+          "version": "2016",
+          "subject_id": "406-03",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Materials Science and Engineering",
+          "name": "Microstructural Mechanical Properties of Materials"
+        },
+        {
+          "version": "2016",
+          "subject_id": "406-04",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Materials Science and Engineering",
+          "name": "Structuring and Functionalisation"
+        },
+        {
+          "version": "2016",
+          "subject_id": "406-05",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Materials Science and Engineering",
+          "name": "Biomaterials"
+        },
+        {
+          "version": "2016",
+          "subject_id": "407-01",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Computer Science, Systems and Electrical Engineering",
+          "name": "Automation, Control Systems, Robotics, Mechatronics, Cyber Physical Systems"
+        },
+        {
+          "version": "2016",
+          "subject_id": "407-02",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Computer Science, Systems and Electrical Engineering",
+          "name": "Measurement Systems"
+        },
+        {
+          "version": "2016",
+          "subject_id": "407-03",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Computer Science, Systems and Electrical Engineering",
+          "name": "Microsystems"
+        },
+        {
+          "version": "2016",
+          "subject_id": "407-04",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Computer Science, Systems and Electrical Engineering",
+          "name": "Traffic and Transport Systems, Logistics, Intelligent and Automated Traffic"
+        },
+        {
+          "version": "2016",
+          "subject_id": "407-05",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Computer Science, Systems and Electrical Engineering",
+          "name": "Human Factors, Ergonomics, Human-Machine Systems"
+        },
+        {
+          "version": "2016",
+          "subject_id": "407-06",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Computer Science, Systems and Electrical Engineering",
+          "name": "Biomedical Systems Technology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "408-01",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Computer Science, Systems and Electrical Engineering",
+          "name": "Electronic Semiconductors, Components, Circuits, Systems"
+        },
+        {
+          "version": "2016",
+          "subject_id": "408-02",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Computer Science, Systems and Electrical Engineering",
+          "name": "Communications, High-Frequency and Network Technology, Theoretical Electrical Engineering"
+        },
+        {
+          "version": "2016",
+          "subject_id": "408-03",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Computer Science, Systems and Electrical Engineering",
+          "name": "Electrical Energy Generation, Distribution, Application"
+        },
+        {
+          "version": "2016",
+          "subject_id": "409-01",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Computer Science, Systems and Electrical Engineering",
+          "name": "Theoretical Computer Science"
+        },
+        {
+          "version": "2016",
+          "subject_id": "409-02",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Computer Science, Systems and Electrical Engineering",
+          "name": "Software Engineering and Programming Languages"
+        },
+        {
+          "version": "2016",
+          "subject_id": "409-03",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Computer Science, Systems and Electrical Engineering",
+          "name": "Security and Dependability"
+        },
+        {
+          "version": "2016",
+          "subject_id": "409-04",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Computer Science, Systems and Electrical Engineering",
+          "name": "Operating, Communication, Database and Distributed Systems"
+        },
+        {
+          "version": "2016",
+          "subject_id": "409-05",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Computer Science, Systems and Electrical Engineering",
+          "name": "Interactive and Intelligent Systems, Image and Language Processing, Computer Graphics and Visualisation"
+        },
+        {
+          "version": "2016",
+          "subject_id": "409-06",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Computer Science, Systems and Electrical Engineering",
+          "name": "Information Systems, Process and Knowledge Management"
+        },
+        {
+          "version": "2016",
+          "subject_id": "409-07",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Computer Science, Systems and Electrical Engineering",
+          "name": "Computer Architecture and Embedded Systems"
+        },
+        {
+          "version": "2016",
+          "subject_id": "409-08",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Computer Science, Systems and Electrical Engineering",
+          "name": "Massively Parallel and Data-Intensive Systems"
+        },
+        {
+          "version": "2016",
+          "subject_id": "410-01",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Construction Engineering and Architecture",
+          "name": "Architecture, Building and Construction History, Construction Research, Sustainable Building Technology"
+        },
+        {
+          "version": "2016",
+          "subject_id": "410-02",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Construction Engineering and Architecture",
+          "name": "Urbanism, Spatial Planning, Transportation and Infrastructure Planning, Landscape Planning"
+        },
+        {
+          "version": "2016",
+          "subject_id": "410-03",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Construction Engineering and Architecture",
+          "name": "Construction Material Sciences, Chemistry, Building Physics"
+        },
+        {
+          "version": "2016",
+          "subject_id": "410-04",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Construction Engineering and Architecture",
+          "name": "Structural Engineering, Building Informatics and Construction Operation"
+        },
+        {
+          "version": "2016",
+          "subject_id": "410-05",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Construction Engineering and Architecture",
+          "name": "Applied Mechanics, Statics and Dynamics"
+        },
+        {
+          "version": "2016",
+          "subject_id": "410-06",
+          "scientific_discipline": "Engineering Sciences",
+          "research_area": "Construction Engineering and Architecture",
+          "name": "Geotechnics, Hydraulic Engineering"
+        }
+      ],
+      "selectable_funding": [
+        {
+          "name": "EU",
+          "identifier_link_prefix": "https://cordis.europa.eu/project/id/"
+        },
+        {
+          "name": "DFG",
+          "identifier_link_prefix": "https://gepris.dfg.de/gepris/projekt/"
+        },
+        {
+          "name": "Federal ministry",
+          "add_institution": true
+        },
+        {
+          "name": "State ministry",
+          "add_institution": true
+        },
+        {
+          "name": "Paderborn University"
+        },
+        {
+          "name": "Other",
+          "add_institution": true
+        }
+      ],
+      "required_checkboxes": [
+        {
+          "id": "terms",
+          "label": "I agree on terms & conditions",
+          "required": true
+        }
+      ]
+    }
+  }
+}

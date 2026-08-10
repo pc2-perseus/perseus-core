@@ -21,7 +21,6 @@ from .DatabaseItem import DatabaseItem
 
 @dataclass(kw_only=True)
 class StoredStateMachine(DatabaseItem):
-
     state_machine_id: str
     state_machine: StateMachine
 

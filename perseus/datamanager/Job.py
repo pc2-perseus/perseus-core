@@ -31,8 +31,8 @@ class JobState(Enum):
 @dataclass(kw_only=True)
 class Job(DatabaseItem):
     job_id: int = field(metadata={"db": {"index": True}})
-    group_id: int | None = None
-    group_index: int | None = None
+    group_id: int | None = field(default=None, metadata={"db": {"index": True}})
+    group_index: int | None = field(default=None, metadata={"db": {"index": True}})
     job_name: str | None = None
     project_oid: str = field(metadata={"db": {"index": True}})
     compute_project_id: str = field(metadata={"db": {"index": True}})

@@ -157,7 +157,7 @@ class DataExport(BaseService):
         project_types: list[str] | None = None,
         calls: list[str] | None = None,
         states: list[str] | None = None,
-        **kwargs
+        **kwargs,
     ) -> dict[str, Any]:
         db_manager = DatabaseManager()
         if path == "export":

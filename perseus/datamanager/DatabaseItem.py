@@ -73,7 +73,7 @@ class DatabaseItem:
         from perseus.utils.signals.create_and_send_signal import (  # noqa: PLC0415
             DatabaseItemEventType,
             send_database_item_signal,
-        ) # lazy import to avoid circular imports
+        )  # lazy import to avoid circular imports
 
         send_database_item_signal(self, DatabaseItemEventType.CREATE)
 
@@ -92,7 +92,7 @@ class DatabaseItem:
         from perseus.utils.signals.create_and_send_signal import (  # noqa: PLC0415
             DatabaseItemEventType,
             send_database_item_signal,
-        ) # lazy import to avoid circular imports
+        )  # lazy import to avoid circular imports
 
         send_database_item_signal(
             self, DatabaseItemEventType.UPDATE, additional_payload={"old": old}
@@ -108,7 +108,7 @@ class DatabaseItem:
         from perseus.utils.signals.create_and_send_signal import (  # noqa: PLC0415
             DatabaseItemEventType,
             send_database_item_signal,
-        ) # lazy import to avoid circular imports
+        )  # lazy import to avoid circular imports
 
         send_database_item_signal(self, DatabaseItemEventType.DELETE)
 

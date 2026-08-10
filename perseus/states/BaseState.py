@@ -28,7 +28,6 @@ from .Task import Task
 
 
 class BaseState(ABC):
-
     @classmethod
     @abstractmethod
     def initialize(cls):

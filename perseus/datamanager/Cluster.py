@@ -18,10 +18,13 @@ class Cluster(DatabaseItem):
     :type id: str
     :param name: The name of the cluster
     :type name: str
+    :param is_active: Indicates whether the cluster is currently active
+    :type is_active: bool
     """
 
     id: str
     name: str
+    is_active: bool = True
 
     @classmethod
     def openapi_documentation_property(
@@ -46,6 +49,9 @@ class Cluster(DatabaseItem):
                 ),
                 EndpointDocumentationProperty(
                     "name", EndpointDocumentationPropertyType.STRING
+                ),
+                EndpointDocumentationProperty(
+                    "is_active", EndpointDocumentationPropertyType.BOOLEAN
                 ),
             ]
         )

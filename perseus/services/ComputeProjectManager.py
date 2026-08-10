@@ -27,7 +27,6 @@ from perseus.documentation import (
 
 
 class ComputeProjectManager(BaseService):
-
     @classmethod
     def initialize(cls):
         ComputeProjectManager.add_permission(CoreRoleName.OWNER)
@@ -475,9 +474,9 @@ class ComputeProjectManager(BaseService):
                     total_resources[phase] = {}
                 if granted_resource.resource_id not in total_resources[phase]:
                     total_resources[phase][granted_resource.resource_id] = 0
-                total_resources[phase][
-                    granted_resource.resource_id
-                ] += granted_resource.value
+                total_resources[phase][granted_resource.resource_id] += (
+                    granted_resource.value
+                )
 
             changes_log = []
 
@@ -515,11 +514,11 @@ class ComputeProjectManager(BaseService):
 
                 if assigned_index is None:
                     changes_log.append(
-                        f"Resource {resource_change["resourceId"]} from 0 to {resource_change["value"]}"
+                        f"Resource {resource_change['resourceId']} from 0 to {resource_change['value']}"
                     )
                 else:
                     changes_log.append(
-                        f"Resource {resource_change["resourceId"]} from {project.granted_resources[assigned_index].value} to {resource_change["value"]}"
+                        f"Resource {resource_change['resourceId']} from {project.granted_resources[assigned_index].value} to {resource_change['value']}"
                     )
 
                 if resource_change["value"] == 0 and assigned_index is not None:
@@ -528,9 +527,9 @@ class ComputeProjectManager(BaseService):
                             unassigned_index
                         ].value += project.granted_resources[assigned_index].value
                     else:
-                        project.granted_resources[assigned_index].compute_project_id = (
-                            None
-                        )
+                        project.granted_resources[
+                            assigned_index
+                        ].compute_project_id = None
                 elif resource_change["value"] > 0 and assigned_index is None:
                     if unassigned_index is None:
                         return {"result": False}
@@ -625,11 +624,11 @@ class ComputeProjectManager(BaseService):
 
                 if assigned_index is None:
                     changes_log.append(
-                        f"Limit {limit_change["limitId"]} from 0 to {limit_change["value"]}"
+                        f"Limit {limit_change['limitId']} from 0 to {limit_change['value']}"
                     )
                 else:
                     changes_log.append(
-                        f"Limit {limit_change["limitId"]} from {project.granted_limits[assigned_index].value} to {limit_change["value"]}"
+                        f"Limit {limit_change['limitId']} from {project.granted_limits[assigned_index].value} to {limit_change['value']}"
                     )
 
                 if limit_change["value"] == 0 and assigned_index is not None:
@@ -646,9 +645,9 @@ class ComputeProjectManager(BaseService):
                         project.granted_limits[unassigned_index].value
                         == limit_change["value"]
                     ):
-                        project.granted_limits[unassigned_index].compute_project_id = (
-                            compute_project_id
-                        )
+                        project.granted_limits[
+                            unassigned_index
+                        ].compute_project_id = compute_project_id
                     elif (
                         project.granted_limits[unassigned_index].value
                         > limit_change["value"]
@@ -793,17 +792,17 @@ class ComputeProjectManager(BaseService):
             if index2 is None:
                 return {"result": False}
             if overwrite_type is not None:
-                project.granted_resources[index].overwrites[index2].type = (
-                    ResourceValueOverwriteType(overwrite_type)
-                )
+                project.granted_resources[index].overwrites[
+                    index2
+                ].type = ResourceValueOverwriteType(overwrite_type)
             if overwrite_start is not None:
-                project.granted_resources[index].overwrites[index2].start = (
-                    datetime.fromisoformat(overwrite_start)
-                )
+                project.granted_resources[index].overwrites[
+                    index2
+                ].start = datetime.fromisoformat(overwrite_start)
             if overwrite_end is not None:
-                project.granted_resources[index].overwrites[index2].end = (
-                    datetime.fromisoformat(overwrite_end)
-                )
+                project.granted_resources[index].overwrites[
+                    index2
+                ].end = datetime.fromisoformat(overwrite_end)
             project.granted_resources[index].overwrites[index2].value = overwrite_value
             project.granted_resources[index].overwrites[
                 index2
@@ -938,17 +937,17 @@ class ComputeProjectManager(BaseService):
             if index2 is None:
                 return {"result": False}
             if overwrite_type is not None:
-                project.granted_limits[index].overwrites[index2].type = (
-                    LimitValueOverwriteType(overwrite_type)
-                )
+                project.granted_limits[index].overwrites[
+                    index2
+                ].type = LimitValueOverwriteType(overwrite_type)
             if overwrite_start is not None:
-                project.granted_limits[index].overwrites[index2].start = (
-                    datetime.fromisoformat(overwrite_start)
-                )
+                project.granted_limits[index].overwrites[
+                    index2
+                ].start = datetime.fromisoformat(overwrite_start)
             if overwrite_end is not None:
-                project.granted_limits[index].overwrites[index2].end = (
-                    datetime.fromisoformat(overwrite_end)
-                )
+                project.granted_limits[index].overwrites[
+                    index2
+                ].end = datetime.fromisoformat(overwrite_end)
             project.granted_limits[index].overwrites[index2].value = overwrite_value
             project.granted_limits[index].overwrites[index2].comment = overwrite_comment
             project.state_machine.add_event(

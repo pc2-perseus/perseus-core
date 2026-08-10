@@ -1,27 +1,28 @@
+import importlib
 import os
 import pathlib
-from dataclasses import fields, dataclass
-from datetime import datetime, timezone
-import typing
-from typing import IO, TypeVar, TypedDict, get_args, get_origin
 import shutil
-import importlib
+import typing
+from dataclasses import dataclass, fields
+from datetime import datetime, timezone
+from typing import IO, TypedDict, TypeVar, get_args, get_origin
+
 import gridfs
 import pymongo
-from bson import ObjectId, BSON
+from bson import BSON, ObjectId
 from bson.errors import InvalidId
 from pymongo import MongoClient, database
 from pymongo.errors import (
     ConnectionFailure,
+    DuplicateKeyError,
     ExecutionTimeout,
     PyMongoError,
-    DuplicateKeyError,
 )
 
 from perseus.config import (
-    MONGODB_URI,
-    MONGODB_DATABASE_NAME,
     MONGODB_DATABASE_GRID_FS_NAME,
+    MONGODB_DATABASE_NAME,
+    MONGODB_URI,
 )
 from perseus.logger import development_logger, production_logger
 
@@ -380,6 +381,49 @@ class DatabaseManager:
                     return None
         return self.__get_item(cls.__name__, search_filter, module_name=cls.__module__)
 
+    def count_items(
+        self, cls: type[T], search_filter: dict | None = None
+    ) -> int | None:
+        """
+        Counts the number of documents of a specified class type in the database.
+
+        It performs the operation on the collection corresponding to the class type
+        and applies the provided search filter, if any. In case of database connection issues,
+        timeouts, or other unexpected errors, it logs the error details and returns None.
+
+        Parameters:
+            cls (type[T]): The class type whose corresponding collection should be queried.
+            search_filter (dict | None): A dictionary defining the filtering criteria for counting
+                documents. Defaults to None, which applies no filter.
+
+        Returns:
+            int | None: The count of documents matching the criteria. Returns None if an error
+                occurs during query execution.
+        """
+        try:
+            self.ensure_indexes(cls)
+            result = self._db[cls.__name__].count_documents(search_filter or {})
+            return result
+        except ConnectionFailure as exception:
+            production_logger.critical(
+                "PERSEUS lost the connection to the database while trying to count items of type %s. "
+                + "It will try to reconnect on the next query.",
+                cls.__name__,
+            )
+            development_logger.critical(exception, exc_info=True)
+        except ExecutionTimeout as exception:
+            production_logger.error(
+                "PERSEUS could not finish to count items because of a database timeout."
+            )
+            development_logger.error(exception, exc_info=True)
+        except PyMongoError as exception:
+            production_logger.critical(
+                "PERSEUS faced an unknown database error while trying to count items. "
+                + "Please check the development logs for more detail."
+            )
+            development_logger.critical(exception, exc_info=True)
+        return None
+
     def delete_item(self, item: DatabaseItem) -> bool | None:
         """
         Removes an item from the database.
@@ -573,7 +617,7 @@ class DatabaseManager:
             path += dt
             os.mkdir(path)
             for collection in self._db.list_collections():
-                with open(f"{path}/{collection["name"]}.bson", "wb") as f:
+                with open(f"{path}/{collection['name']}.bson", "wb") as f:
                     for document in self._db[collection["name"]].find():
                         f.write(BSON.encode(document))
 
@@ -637,7 +681,9 @@ class DatabaseManager:
                     oid, filename = file.split("-", 1)
                     with open(f"{files_path}/{file}", "rb") as f:
                         self._files.put(
-                            f.read(), filename=os.path.basename(filename), _id=ObjectId(oid)
+                            f.read(),
+                            filename=os.path.basename(filename),
+                            _id=ObjectId(oid),
                         )
 
             shutil.rmtree(path)

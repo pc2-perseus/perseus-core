@@ -2,8 +2,11 @@ import json
 from dataclasses import dataclass
 from typing import Any
 
-from perseus.state_machine import (StateMachine, StateMachineJSONDecoder,
-                                   StateMachineJSONEncoder)
+from perseus.state_machine import (
+    StateMachine,
+    StateMachineJSONDecoder,
+    StateMachineJSONEncoder,
+)
 
 from .DatabaseItem import DatabaseItem
 

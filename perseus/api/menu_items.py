@@ -56,7 +56,7 @@ documentation.add_response(
     tags=["General"],
 )
 async def get_menu_items(
-    session: Annotated[str | None, Cookie()] = None
+    session: Annotated[str | None, Cookie()] = None,
 ) -> dict[str, list]:
     """
     Retrieve all menu items the logged-in user has access to.

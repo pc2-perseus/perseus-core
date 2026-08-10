@@ -68,10 +68,18 @@ class EmailTemplateManager(BaseService):
             200,
             "Email template was retrieved successfully",
             [
-                EndpointDocumentationProperty("_id", EndpointDocumentationPropertyType.STRING),
-                EndpointDocumentationProperty("template_id", EndpointDocumentationPropertyType.STRING),
-                EndpointDocumentationProperty("name", EndpointDocumentationPropertyType.STRING),
-                EndpointDocumentationProperty("content", EndpointDocumentationPropertyType.STRING),
+                EndpointDocumentationProperty(
+                    "_id", EndpointDocumentationPropertyType.STRING
+                ),
+                EndpointDocumentationProperty(
+                    "template_id", EndpointDocumentationPropertyType.STRING
+                ),
+                EndpointDocumentationProperty(
+                    "name", EndpointDocumentationPropertyType.STRING
+                ),
+                EndpointDocumentationProperty(
+                    "content", EndpointDocumentationPropertyType.STRING
+                ),
                 EndpointDocumentationProperty(
                     "email_template_type",
                     EndpointDocumentationPropertyType.STRING,
@@ -310,7 +318,7 @@ class EmailTemplateManager(BaseService):
         name: str | None = None,
         content: str | None = None,
         email_template_type: str = "EXTERNAL",
-        **kwargs
+        **kwargs,
     ) -> dict[str, Any]:
 
         db_manager = DatabaseManager()

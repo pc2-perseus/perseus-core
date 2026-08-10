@@ -86,7 +86,7 @@ class GrantedResourceChanges(BaseService):
                 )
             ],
             {"result": True},
-        )   
+        )
         GrantedResourceChanges.add_post_documentation(post_doc)
 
     @classmethod
@@ -173,9 +173,9 @@ class GrantedResourceChanges(BaseService):
                             ].append(
                                 f"{resource.name} on {cluster.name} from "
                                 + f"{int(old_val) if old_val.is_integer() else old_val}"
-                                + f"{"" if resource.display_unit is None else f" {resource.display_unit}"} to "
+                                + f"{'' if resource.display_unit is None else f' {resource.display_unit}'} to "
                                 + f"{int(new_val) if new_val.is_integer() else new_val}"
-                                + f"{"" if resource.display_unit is None else f" {resource.display_unit}"}"
+                                + f"{'' if resource.display_unit is None else f' {resource.display_unit}'}"
                             )
 
                             granted_resource.value = new_granted_resource["value"]
@@ -215,7 +215,7 @@ class GrantedResourceChanges(BaseService):
                                     f"{granted_resource.start.isoformat()} - {granted_resource.end.isoformat()}"
                                 ].append(
                                     f"Changed end: {resource.name} on {cluster.name} from "
-                                    + f"{granted_resource.end.isoformat()} to {new_granted_resource["end"]}"
+                                    + f"{granted_resource.end.isoformat()} to {new_granted_resource['end']}"
                                 )
 
                                 granted_resource.end = datetime.fromisoformat(
@@ -258,7 +258,7 @@ class GrantedResourceChanges(BaseService):
                                     f"{granted_resource.start.isoformat()} - {granted_resource.end.isoformat()}"
                                 ].append(
                                     f"Changed start: {resource.name} on {cluster.name} from "
-                                    + f"{granted_resource.start.isoformat()} to {new_granted_resource["start"]}"
+                                    + f"{granted_resource.start.isoformat()} to {new_granted_resource['start']}"
                                 )
 
                                 granted_resource.start = datetime.fromisoformat(
@@ -272,7 +272,7 @@ class GrantedResourceChanges(BaseService):
         comment = note + "\n\n" if note is not None and len(note) > 0 else ""
         comment += "\n\n".join(
             [
-                f"{group}\n{"\n".join(r for r in changed_resources[group])}"
+                f"{group}\n{'\n'.join(r for r in changed_resources[group])}"
                 for group in changed_resources
             ]
         )

@@ -1,8 +1,7 @@
 from dataclasses import dataclass
 from typing import Union
 
-from .EndpointDocumentationPropertyType import \
-    EndpointDocumentationPropertyType
+from .EndpointDocumentationPropertyType import EndpointDocumentationPropertyType
 
 
 @dataclass

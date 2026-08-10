@@ -15,7 +15,7 @@ class FrontendForm:
         *pages: FrontendFormPage,
         title: str | None = None,
         submit_button: str | None = None,
-        submit_endpoint: str | None = None
+        submit_endpoint: str | None = None,
     ):
         if len(pages) == 0:
             pages = [FrontendFormPage()]

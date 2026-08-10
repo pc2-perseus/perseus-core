@@ -20,6 +20,8 @@ from ..ProjectCreate import ProjectCreate
 
 
 class ComputeProposals(BaseService):
+    OPENAPI_SERVICE_PATH = "Andromeda/compute-proposal"
+
     @classmethod
     def initialize(cls):
         project_response = Project.openapi_documentation_property()

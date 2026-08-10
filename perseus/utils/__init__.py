@@ -10,3 +10,4 @@ from .startup_cleanup import startup_cleanup
 from .initialize_keys import initialize_keys
 from .html_sanitizer import sanitize_html
 from .submit_worker_job import submit_worker_job
+from .send_html_template_mail import send_html_template_mail

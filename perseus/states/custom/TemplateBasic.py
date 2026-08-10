@@ -71,6 +71,6 @@ class TemplateBasic(BaseState):  # Replace "TemplateBasic" with your custom stat
             TemplateBasic.trigger_event(
                 project=project,
                 value=content["decision"],
-                comment=f"This comment will be visible in the event queue - the decision was {content["decision"]}",
+                comment=f"This comment will be visible in the event queue - the decision was {content['decision']}",
                 by=TemplateBasic.task_assignee(project, task_id),
             )

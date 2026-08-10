@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from api import (
+    andromeda_router,
     authentication_router,
     country_router,
     file_router,
@@ -14,6 +15,7 @@ from api import (
     menu_router,
     services_router,
     states_router,
+    system_status_router,
     tickets_router,
     version_router,
 )
@@ -200,11 +202,13 @@ def manipulate_openapi() -> dict[str, Any]:
 
 app.openapi = manipulate_openapi
 
+app.include_router(andromeda_router)
 app.include_router(version_router)
 app.include_router(menu_router)
 app.include_router(authentication_router)
 app.include_router(states_router)
 app.include_router(tickets_router)
+app.include_router(system_status_router)
 app.include_router(services_router)
 app.include_router(country_router)
 app.include_router(file_router)

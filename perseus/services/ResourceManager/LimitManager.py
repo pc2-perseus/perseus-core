@@ -82,7 +82,7 @@ class LimitManager(BaseService):
         name: str | None = None,
         display_unit: str | None = None,
         display_unit_factor: float | None = None,
-        **kwargs
+        **kwargs,
     ) -> dict[str, Any]:
         db_manager = DatabaseManager()
         if limit_id is not None:

@@ -8,11 +8,13 @@ from perseus.security import CoreRoleName, get_token_username
 from perseus.datamanager import (
     DatabaseManager,
     dfg_classifications,
+    Funding,
     ResourceValue,
     ScientificField,
     Person,
     Organization,
     Project,
+    PublicInformation,
     Institute,
     Source,
     LimitValue,
@@ -304,7 +306,7 @@ class ProjectEdit(BaseService):
                     )
                 ],
             }
-        
+
         return {
             "source_names": [],
             "project_types": [],
@@ -455,6 +457,22 @@ class ProjectEdit(BaseService):
                 LimitValue.load(**kwargs_by_dataclass(LimitValue, **item))
                 for item in edited_project["granted_limits"]
             ]
+
+        if "funding" in edited_project:
+            project.funding = [
+                Funding.load(**kwargs_by_dataclass(Funding, **item))
+                for item in edited_project["funding"]
+            ]
+
+        if (
+            "public_information" in edited_project
+            and edited_project["public_information"] is not None
+        ):
+            project.public_information = PublicInformation.load(
+                **kwargs_by_dataclass(
+                    PublicInformation, **edited_project["public_information"]
+                )
+            )
 
         state_overwrite = None
         if (

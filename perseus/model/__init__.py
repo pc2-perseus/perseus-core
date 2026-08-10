@@ -1,12 +1,5 @@
-from .tickets import (
-    AndromedaTicketCreateResponse,
-    AndromedaTicketPayload,
-    DatabaseItemResponse,
-    Response,
-    SupportTicketMessagePayload,
-    SupportTicketMessageResponse,
-    SupportTicketPayload,
-    SupportTicketResponse,
-    TicketListResponse,
-    TicketWithMessagesResponse,
-)
+from pydantic import BaseModel
+
+
+class EmptyResponse(BaseModel):
+    pass

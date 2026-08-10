@@ -25,7 +25,6 @@ class EmailTemplateType(Enum):
 
 
 class EmailTemplateFormatter(Formatter):
-
     def __init__(self, ignore_keyerror=True):
         self.ignore_keyerror = ignore_keyerror
         super().__init__()
@@ -127,7 +126,7 @@ class EmailTemplate(DatabaseItem):
         rows = []
         phases = {}
         for rv in resource_values:
-            phase = f"{rv.start.strftime("%d.%m.%Y")} - {rv.end.strftime("%d.%m.%Y")}"
+            phase = f"{rv.start.strftime('%d.%m.%Y')} - {rv.end.strftime('%d.%m.%Y')}"
             if phase not in phases:
                 phases[phase] = []
             phases[phase].append(rv)
@@ -143,7 +142,7 @@ class EmailTemplate(DatabaseItem):
                     cluster = [c for c in clusters if c.id == resource.cluster_id][0]
                     value = rv.value / resource.display_unit_factor
                     rows.append(
-                        f"{cluster.name}, {resource.name}: {(int(value) if value % 1 == 0 else value)}{f" {resource.display_unit}" if resource.display_unit is not None else ""}"
+                        f"{cluster.name}, {resource.name}: {(int(value) if value % 1 == 0 else value)}{f' {resource.display_unit}' if resource.display_unit is not None else ''}"
                     )
                 except IndexError:
                     continue
@@ -191,7 +190,7 @@ class EmailTemplate(DatabaseItem):
                     sub(
                         " +",
                         " ",
-                        f"Dear {pi.title if pi.title is not None else ""} {pi.firstname} {pi.lastname} and {pc.title if pc.title is not None else ""} {pc.firstname} {pc.lastname},",
+                        f"Dear {pi.title if pi.title is not None else ''} {pi.firstname} {pi.lastname} and {pc.title if pc.title is not None else ''} {pc.firstname} {pc.lastname},",
                     )
                     if str(pi._id) != str(pc._id)
                     else sub(

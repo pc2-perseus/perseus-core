@@ -1,13 +1,23 @@
+from .andromeda import (
+    initialize as initialize_andromeda,
+)
+from .andromeda import router as andromeda_router
 from .authentication import authentication_router
 from .country import country_router
 from .file import file_router
 from .menu_items import menu_router
 from .services import services_router
 from .states import states_router
+from .system_status import (
+    initialize_permissions as initialize_system_status_permissions,
+)
+from .system_status import router as system_status_router
 from .tickets import initialize_permissions as initialize_ticket_permissions
 from .tickets import router as tickets_router
 from .version import version_router
 
 
 def initialize_permissions():
+    initialize_system_status_permissions()
     initialize_ticket_permissions()
+    initialize_andromeda()

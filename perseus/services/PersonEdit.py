@@ -2,7 +2,16 @@ from fastapi import HTTPException
 from typing import Any
 
 from perseus.security import CoreRoleName
-from perseus.datamanager import DatabaseManager, Country, Location, Person, Project, ComputeProject, SSHKey, Identity
+from perseus.datamanager import (
+    DatabaseManager,
+    Country,
+    Location,
+    Person,
+    Project,
+    ComputeProject,
+    SSHKey,
+    Identity,
+)
 from perseus.documentation import (
     EndpointDocumentation,
     EndpointDocumentationProperty,
@@ -17,8 +26,10 @@ class PersonEdit(BaseService):
     @classmethod
     def initialize(cls):
         PersonEdit.add_permission(CoreRoleName.OWNER)
-        
-        get_check_doc = EndpointDocumentation("check", "Check person edit service availability")
+
+        get_check_doc = EndpointDocumentation(
+            "check", "Check person edit service availability"
+        )
         get_check_doc.add_response(
             200,
             "Person edit service check completed successfully",
@@ -27,10 +38,7 @@ class PersonEdit(BaseService):
         )
         PersonEdit.add_get_documentation(get_check_doc)
 
-        get_doc = EndpointDocumentation(
-            "{person_id}",
-            "Get editable person fields"
-        )
+        get_doc = EndpointDocumentation("{person_id}", "Get editable person fields")
         get_doc.add_parameter(
             EndpointDocumentationParameter(
                 "person_id",
@@ -51,9 +59,15 @@ class PersonEdit(BaseService):
                         "items",
                         EndpointDocumentationPropertyType.OBJECT,
                         properties=[
-                            EndpointDocumentationProperty("id", EndpointDocumentationPropertyType.STRING),
-                            EndpointDocumentationProperty("name", EndpointDocumentationPropertyType.STRING),
-                            EndpointDocumentationProperty("value", EndpointDocumentationPropertyType.STRING),
+                            EndpointDocumentationProperty(
+                                "id", EndpointDocumentationPropertyType.STRING
+                            ),
+                            EndpointDocumentationProperty(
+                                "name", EndpointDocumentationPropertyType.STRING
+                            ),
+                            EndpointDocumentationProperty(
+                                "value", EndpointDocumentationPropertyType.STRING
+                            ),
                         ],
                     ),
                 ),
@@ -64,14 +78,24 @@ class PersonEdit(BaseService):
                         "items",
                         EndpointDocumentationPropertyType.OBJECT,
                         properties=[
-                            EndpointDocumentationProperty("id", EndpointDocumentationPropertyType.STRING),
-                            EndpointDocumentationProperty("name", EndpointDocumentationPropertyType.STRING),
+                            EndpointDocumentationProperty(
+                                "id", EndpointDocumentationPropertyType.STRING
+                            ),
+                            EndpointDocumentationProperty(
+                                "name", EndpointDocumentationPropertyType.STRING
+                            ),
                             EndpointDocumentationProperty(
                                 "value",
                                 EndpointDocumentationPropertyType.OBJECT,
                                 properties=[
-                                    EndpointDocumentationProperty("label", EndpointDocumentationPropertyType.STRING),
-                                    EndpointDocumentationProperty("value", EndpointDocumentationPropertyType.STRING),
+                                    EndpointDocumentationProperty(
+                                        "label",
+                                        EndpointDocumentationPropertyType.STRING,
+                                    ),
+                                    EndpointDocumentationProperty(
+                                        "value",
+                                        EndpointDocumentationPropertyType.STRING,
+                                    ),
                                 ],
                             ),
                             EndpointDocumentationProperty(
@@ -81,8 +105,14 @@ class PersonEdit(BaseService):
                                     "items",
                                     EndpointDocumentationPropertyType.OBJECT,
                                     properties=[
-                                        EndpointDocumentationProperty("label", EndpointDocumentationPropertyType.STRING),
-                                        EndpointDocumentationProperty("value", EndpointDocumentationPropertyType.STRING),
+                                        EndpointDocumentationProperty(
+                                            "label",
+                                            EndpointDocumentationPropertyType.STRING,
+                                        ),
+                                        EndpointDocumentationProperty(
+                                            "value",
+                                            EndpointDocumentationPropertyType.STRING,
+                                        ),
                                     ],
                                 ),
                             ),
@@ -96,8 +126,12 @@ class PersonEdit(BaseService):
                         "items",
                         EndpointDocumentationPropertyType.OBJECT,
                         properties=[
-                            EndpointDocumentationProperty("id", EndpointDocumentationPropertyType.STRING),
-                            EndpointDocumentationProperty("name", EndpointDocumentationPropertyType.STRING),
+                            EndpointDocumentationProperty(
+                                "id", EndpointDocumentationPropertyType.STRING
+                            ),
+                            EndpointDocumentationProperty(
+                                "name", EndpointDocumentationPropertyType.STRING
+                            ),
                             EndpointDocumentationProperty(
                                 "values",
                                 EndpointDocumentationPropertyType.ARRAY,
@@ -105,8 +139,14 @@ class PersonEdit(BaseService):
                                     "items",
                                     EndpointDocumentationPropertyType.OBJECT,
                                     properties=[
-                                        EndpointDocumentationProperty("label", EndpointDocumentationPropertyType.STRING),
-                                        EndpointDocumentationProperty("value", EndpointDocumentationPropertyType.STRING),
+                                        EndpointDocumentationProperty(
+                                            "label",
+                                            EndpointDocumentationPropertyType.STRING,
+                                        ),
+                                        EndpointDocumentationProperty(
+                                            "value",
+                                            EndpointDocumentationPropertyType.STRING,
+                                        ),
                                     ],
                                 ),
                             ),
@@ -117,8 +157,14 @@ class PersonEdit(BaseService):
                                     "items",
                                     EndpointDocumentationPropertyType.OBJECT,
                                     properties=[
-                                        EndpointDocumentationProperty("label", EndpointDocumentationPropertyType.STRING),
-                                        EndpointDocumentationProperty("value", EndpointDocumentationPropertyType.STRING),
+                                        EndpointDocumentationProperty(
+                                            "label",
+                                            EndpointDocumentationPropertyType.STRING,
+                                        ),
+                                        EndpointDocumentationProperty(
+                                            "value",
+                                            EndpointDocumentationPropertyType.STRING,
+                                        ),
                                     ],
                                 ),
                             ),
@@ -186,7 +232,7 @@ class PersonEdit(BaseService):
             ],
             {"detail": "firstname must not be empty"},
         )
-        
+
         PersonEdit.add_post_documentation(
             post_doc,
             "Edit an existing person. The fields 'nationalities' and 'country' in the location are the 'ISO 3166-1 alpha-2' codes of the respective country. Take a look at the 'CreatePerson/options' endpoint for possible values.",
@@ -199,22 +245,36 @@ class PersonEdit(BaseService):
                 "object",
                 EndpointDocumentationPropertyType.OBJECT,
                 properties=[
-                    EndpointDocumentationProperty("keep_oid", EndpointDocumentationPropertyType.STRING),
-                    EndpointDocumentationProperty("delete_oid", EndpointDocumentationPropertyType.STRING),
-                    Person.openapi_documentation_property(include_id=False, property_name="data"),
+                    EndpointDocumentationProperty(
+                        "keep_oid", EndpointDocumentationPropertyType.STRING
+                    ),
+                    EndpointDocumentationProperty(
+                        "delete_oid", EndpointDocumentationPropertyType.STRING
+                    ),
+                    Person.openapi_documentation_property(
+                        include_id=False, property_name="data"
+                    ),
                 ],
             ),
         )
         merge_doc.add_response(
             200,
             "Persons were merged successfully",
-            [EndpointDocumentationProperty("result", EndpointDocumentationPropertyType.BOOLEAN)],
+            [
+                EndpointDocumentationProperty(
+                    "result", EndpointDocumentationPropertyType.BOOLEAN
+                )
+            ],
             {"result": True},
         )
         merge_doc.add_response(
             400,
             "Invalid request data or person not found",
-            [EndpointDocumentationProperty("detail", EndpointDocumentationPropertyType.STRING)],
+            [
+                EndpointDocumentationProperty(
+                    "detail", EndpointDocumentationPropertyType.STRING
+                )
+            ],
             {"detail": "keep_oid and delete_oid must not be none"},
         )
         PersonEdit.add_post_documentation(merge_doc)
@@ -323,10 +383,14 @@ class PersonEdit(BaseService):
 
         if path == "merge":
             if keep_oid is None or delete_oid is None:
-                raise HTTPException(status_code=400, detail="keep_oid and delete_oid must not be none")
+                raise HTTPException(
+                    status_code=400, detail="keep_oid and delete_oid must not be none"
+                )
 
             if keep_oid == delete_oid:
-                raise HTTPException(status_code=400, detail="keep_oid and delete_oid must not be equal")
+                raise HTTPException(
+                    status_code=400, detail="keep_oid and delete_oid must not be equal"
+                )
 
             keep_person = db_manager.get_item(Person, oid=keep_oid)
             if keep_person is None:
@@ -338,8 +402,12 @@ class PersonEdit(BaseService):
 
             keep_person.username = data.get("username") or keep_person.username or None
             keep_person.title = data.get("title") or keep_person.title or None
-            keep_person.firstname = data.get("firstname", "").strip() or keep_person.firstname
-            keep_person.lastname = data.get("lastname", "").strip() or keep_person.lastname
+            keep_person.firstname = (
+                data.get("firstname", "").strip() or keep_person.firstname
+            )
+            keep_person.lastname = (
+                data.get("lastname", "").strip() or keep_person.lastname
+            )
             keep_person.email = data.get("email", "").strip() or keep_person.email
             keep_person.phone = data.get("phone") or keep_person.phone or None
             keep_person.homepage = data.get("homepage") or keep_person.homepage or None
@@ -349,35 +417,53 @@ class PersonEdit(BaseService):
                 keep_person.nationalities = [Country[n] for n in data["nationalities"]]
 
             if "location" in data and data["location"] is not None:
-                keep_person.location = Location(country=Country[data["location"]["country"]])
+                keep_person.location = Location(
+                    country=Country[data["location"]["country"]]
+                )
             else:
                 keep_person.location = None
 
             if "identities" in data:
-                keep_person.identities = [Identity.load(**i) for i in data["identities"]]
-
-            for project in db_manager.get_items(Project, search_filter={
-                "$or": [
-                    {"principal_investigator_id": delete_oid},
-                    {"person_of_contact_id": delete_oid},
-                    {"member_ids": delete_oid},
+                keep_person.identities = [
+                    Identity.load(**i) for i in data["identities"]
                 ]
-            }):
+
+            for project in db_manager.get_items(
+                Project,
+                search_filter={
+                    "$or": [
+                        {"principal_investigator_id": delete_oid},
+                        {"person_of_contact_id": delete_oid},
+                        {"member_ids": delete_oid},
+                    ]
+                },
+            ):
                 if project.principal_investigator_id == delete_oid:
                     project.principal_investigator_id = keep_oid
                 if project.person_of_contact_id == delete_oid:
                     project.person_of_contact_id = keep_oid
                 if delete_oid in project.member_ids:
-                    project.member_ids = [keep_oid if m == delete_oid else m for m in project.member_ids]
+                    project.member_ids = [
+                        keep_oid if m == delete_oid else m for m in project.member_ids
+                    ]
                 db_manager.add_item(project)
 
-            for p in db_manager.get_items(Project, search_filter={"compute_projects.member_ids": delete_oid}) or []:
+            for p in (
+                db_manager.get_items(
+                    Project, search_filter={"compute_projects.member_ids": delete_oid}
+                )
+                or []
+            ):
                 for cp in p.compute_projects:
                     if delete_oid in cp.member_ids:
-                        cp.member_ids = [keep_oid if m == delete_oid else m for m in cp.member_ids]
+                        cp.member_ids = [
+                            keep_oid if m == delete_oid else m for m in cp.member_ids
+                        ]
                 db_manager.add_item(p)
 
-            for key in db_manager.get_items(SSHKey, search_filter={"person_oid": delete_oid}):
+            for key in db_manager.get_items(
+                SSHKey, search_filter={"person_oid": delete_oid}
+            ):
                 key.person_oid = keep_oid
                 db_manager.add_item(key)
 
@@ -393,7 +479,9 @@ class PersonEdit(BaseService):
 
             value = data[field]
             if not isinstance(value, str) or len(value.strip()) == 0:
-                raise HTTPException(status_code=400, detail=f"{field} must not be empty")
+                raise HTTPException(
+                    status_code=400, detail=f"{field} must not be empty"
+                )
 
         person = db_manager.get_item(Person, oid=path)
         if person is None:

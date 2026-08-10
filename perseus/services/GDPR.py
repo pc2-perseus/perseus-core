@@ -48,7 +48,9 @@ class GDPR(BaseService):
         GDPR.add_permission(CoreRoleName.OWNER)
         GDPR.add_permission(CoreRoleName.PRIVACY_MANAGER)
 
-        get_check_doc = EndpointDocumentation("check", "Check GDPR service availability")
+        get_check_doc = EndpointDocumentation(
+            "check", "Check GDPR service availability"
+        )
         get_check_doc.add_response(
             200,
             "GDPR service check completed successfully",

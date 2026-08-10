@@ -28,8 +28,10 @@ class PersonSearch(BaseService):
         PersonSearch.add_permission(CoreRoleName.SCIENTIFIC_SUPPORT)
         PersonSearch.add_permission(CoreRoleName.PRIVACY_MANAGER)
         PersonSearch.add_frontend_menu_item("Person Search", "PersonSearch")
-        
-        get_check_doc = EndpointDocumentation("check", "Check person search service availability")
+
+        get_check_doc = EndpointDocumentation(
+            "check", "Check person search service availability"
+        )
         get_check_doc.add_response(
             200,
             "Person search service check completed successfully",
@@ -149,7 +151,7 @@ class PersonSearch(BaseService):
         path: str,
         search: str | None = None,
         external_id: str | None = None,
-        **kwargs
+        **kwargs,
     ) -> dict[str, Any]:
         if path == "check":
             return {}

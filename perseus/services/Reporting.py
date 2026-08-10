@@ -139,9 +139,9 @@ class Reporting(BaseService):
                         if resource_value.start <= day["date"] <= resource_value.end:
                             if resource_value.resource_id not in day["resources"]:
                                 day["resources"][resource_value.resource_id] = 0
-                            day["resources"][
-                                resource_value.resource_id
-                            ] += resource_value.value
+                            day["resources"][resource_value.resource_id] += (
+                                resource_value.value
+                            )
 
         for day in days:
             for resource in all_resources:

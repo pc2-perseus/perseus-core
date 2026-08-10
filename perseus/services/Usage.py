@@ -1,19 +1,21 @@
 from typing import Any
 
-from perseus.security import CoreRoleName
-from perseus.documentation import (
-    EndpointDocumentation,
-    EndpointDocumentationProperty,
-    EndpointDocumentationPropertyType,
-    EndpointDocumentationParameter,
-)
+from fastapi import HTTPException
+
 from perseus.datamanager import (
     DatabaseManager,
+    Person,
     Project,
-    ResourceUsage,
     Resource,
-    Job,
+    ResourceUsage,
 )
+from perseus.documentation import (
+    EndpointDocumentation,
+    EndpointDocumentationParameter,
+    EndpointDocumentationProperty,
+    EndpointDocumentationPropertyType,
+)
+from perseus.security import CoreRoleName
 
 from .BaseService import BaseService
 
@@ -66,72 +68,19 @@ class Usage(BaseService):
             {"used": []},
         )
 
-        get_jobs_doc = EndpointDocumentation(
-            "jobs", "Get jobs for a specific compute project"
-        )
-        get_jobs_doc.add_parameter(
-            EndpointDocumentationParameter(
-                "project_oid",
-                "query",
-                EndpointDocumentationPropertyType.STRING,
-                "The object id of the project",
-                required=True,
-            )
-        )
-        get_jobs_doc.add_parameter(
-            EndpointDocumentationParameter(
-                "compute_project_id",
-                "query",
-                EndpointDocumentationPropertyType.STRING,
-                "The compute project id within the project",
-                required=True,
-            )
-        )
-        get_jobs_doc.add_parameter(
-            EndpointDocumentationParameter(
-                "page",
-                "query",
-                EndpointDocumentationPropertyType.NUMBER,
-                "Page number, starting at 1",
-                required=False,
-            )
-        )
-        get_jobs_doc.add_parameter(
-            EndpointDocumentationParameter(
-                "page_size",
-                "query",
-                EndpointDocumentationPropertyType.NUMBER,
-                "Page size",
-                required=False,
-            )
-        )
-        get_jobs_doc.add_response(
-            200,
-            "Jobs were retrieved successfully",
-            [
-                EndpointDocumentationProperty(
-                    "jobs",
-                    EndpointDocumentationPropertyType.ARRAY,
-                    items=Job.openapi_documentation_property(),
-                ),
-                EndpointDocumentationProperty(
-                    "used",
-                    EndpointDocumentationPropertyType.NULL,
-                ),
-            ],
-            {"jobs": []},
-        )
-
         get_contingents_doc = EndpointDocumentation(
-            "used-contingents", "Get used contingents per resource for a compute project"
+            "used-contingents",
+            "Get used contingents per resource for a compute project, "
+            "or per project for a person",
         )
         get_contingents_doc.add_parameter(
             EndpointDocumentationParameter(
                 "project_oid",
                 "query",
                 EndpointDocumentationPropertyType.STRING,
-                "The object id of the project",
-                required=True,
+                "The object id of the project. Required together with "
+                "compute_project_id unless person_oid is given instead.",
+                required=False,
             )
         )
         get_contingents_doc.add_parameter(
@@ -139,17 +88,34 @@ class Usage(BaseService):
                 "compute_project_id",
                 "query",
                 EndpointDocumentationPropertyType.STRING,
-                "The compute project id within the project",
-                required=True,
+                "The compute project id within the project. Required together "
+                "with project_oid unless person_oid is given instead.",
+                required=False,
+            )
+        )
+        get_contingents_doc.add_parameter(
+            EndpointDocumentationParameter(
+                "person_oid",
+                "query",
+                EndpointDocumentationPropertyType.STRING,
+                "The object id of the person to get used contingents for, "
+                "broken down by project. Alternative to project_oid and "
+                "compute_project_id.",
+                required=False,
             )
         )
         get_contingents_doc.add_response(
             200,
-            "Used contingents were retrieved successfully",
+            "Used contingents were retrieved successfully. If person_oid was "
+            "given, `used` maps each project object id the person has usage "
+            "in to a list of {resource_id, value} entries. Otherwise, `used` "
+            "is a list of {resource_id, phases} entries for the requested "
+            "compute project.",
             [
                 EndpointDocumentationProperty(
                     "used",
                     EndpointDocumentationPropertyType.ARRAY,
+                    EndpointDocumentationPropertyType.OBJECT,
                     EndpointDocumentationPropertyType.NULL,
                     items=EndpointDocumentationProperty(
                         "items",
@@ -187,13 +153,42 @@ class Usage(BaseService):
                             ),
                         ],
                     ),
+                    properties=[
+                        EndpointDocumentationProperty(
+                            "{project_oid}",
+                            EndpointDocumentationPropertyType.ARRAY,
+                            items=EndpointDocumentationProperty(
+                                "items",
+                                EndpointDocumentationPropertyType.OBJECT,
+                                properties=[
+                                    EndpointDocumentationProperty(
+                                        "resource_id",
+                                        EndpointDocumentationPropertyType.STRING,
+                                    ),
+                                    EndpointDocumentationProperty(
+                                        "value",
+                                        EndpointDocumentationPropertyType.NUMBER,
+                                    ),
+                                ],
+                            ),
+                        ),
+                    ],
                 ),
             ],
             {"used": []},
         )
+        get_contingents_doc.add_response(
+            404,
+            "The person given by person_oid was not found",
+            [
+                EndpointDocumentationProperty(
+                    "detail", EndpointDocumentationPropertyType.STRING
+                )
+            ],
+            {"detail": "Person not found"},
+        )
 
         Usage.add_get_documentation(get_doc)
-        Usage.add_get_documentation(get_jobs_doc)
         Usage.add_get_documentation(get_contingents_doc)
 
     @classmethod
@@ -202,47 +197,46 @@ class Usage(BaseService):
         path: str,
         project_oid: str | None = None,
         compute_project_id: str | None = None,
-        page: int | None = None,
-        page_size: int | None = None,
+        person_oid: str | None = None,
         **kwargs,
     ) -> dict[str, Any]:
         db_manager = DatabaseManager()
-        if path == "jobs":
-            if project_oid is None or compute_project_id is None:
-                return {"used": None}
-            project = db_manager.get_item(Project, oid=project_oid)
-            if project is None:
-                return {"used": None}
-            if page is None and page_size is not None:
-                page = 1
-            elif page is not None and page_size is None:
-                page_size = 20
-            if page is None or page_size is None:
-                jobs = db_manager.get_items(
-                    Job,
-                    search_filter={
-                        "project_oid": str(project.db_id),
-                        "compute_project_id": compute_project_id,
-                    },
-                )
-            else:
-                jobs = db_manager.get_items(
-                    Job,
-                    search_filter={
-                        "project_oid": str(project.db_id),
-                        "compute_project_id": compute_project_id,
-                    },
-                    sort_by={"job_id": -1},
-                    page=page,
-                    size=page_size,
-                )
-            return {
-                "jobs": [job.json_repr() for job in jobs] if jobs is not None else []
-            }
-
         if path == "used-contingents":
-            if project_oid is None or compute_project_id is None:
+            if (
+                (
+                    project_oid is None
+                    and compute_project_id is None
+                    and person_oid is None
+                )
+                or (compute_project_id is None and person_oid is None)
+                or (project_oid is None and person_oid is None)
+            ):
                 return {"used": None}
+
+            if person_oid is not None:
+                person = db_manager.get_item(Person, oid=person_oid)
+                if person is None:
+                    raise HTTPException(status_code=404, detail="Person not found")
+
+                resource_usage = db_manager.get_items(
+                    ResourceUsage, search_filter={"user": person.username}
+                )
+
+                if resource_usage is None:
+                    return {"used": None}
+
+                usage: dict[str, list[dict[str, Any]]] = {}
+                for ru in resource_usage:
+                    project_usage = usage.setdefault(ru.project_oid, [])
+                    project_usage.append(
+                        {
+                            "resource_id": ru.resource_id,
+                            "value": ru.total_contingent(),
+                        }
+                    )
+
+                return {"used": usage}
+
             project = db_manager.get_item(Project, oid=project_oid)
             if project is None:
                 return {"used": None}
@@ -303,27 +297,27 @@ class Usage(BaseService):
                         if resource is None:
                             continue
                         if resource.resource_type == "cumulative":
-                            used[usage.resource_id][i][
-                                "value"
-                            ] += usage.total_contingent()
-                            used[usage.resource_id][i][
-                                "max"
-                            ] += usage.total_contingent()
+                            used[usage.resource_id][i]["value"] += (
+                                usage.total_contingent()
+                            )
+                            used[usage.resource_id][i]["max"] += (
+                                usage.total_contingent()
+                            )
                         elif resource.resource_type == "snapshot":
                             if (
-                                f"{usage.resource_id}-{used[usage.resource_id][i]["start"]}-{used[usage.resource_id][i]["start"]}"
+                                f"{usage.resource_id}-{used[usage.resource_id][i]['start']}-{used[usage.resource_id][i]['start']}"
                                 not in snapshot_helper
                                 or snapshot_helper[
-                                    f"{usage.resource_id}-{used[usage.resource_id][i]["start"]}-{used[usage.resource_id][i]["start"]}"
+                                    f"{usage.resource_id}-{used[usage.resource_id][i]['start']}-{used[usage.resource_id][i]['start']}"
                                 ]
                                 < usage.start
                             ):
                                 snapshot_helper[
-                                    f"{usage.resource_id}-{used[usage.resource_id][i]["start"]}-{used[usage.resource_id][i]["start"]}"
+                                    f"{usage.resource_id}-{used[usage.resource_id][i]['start']}-{used[usage.resource_id][i]['start']}"
                                 ] = usage.start
-                                used[usage.resource_id][i][
-                                    "value"
-                                ] = usage.total_contingent()
+                                used[usage.resource_id][i]["value"] = (
+                                    usage.total_contingent()
+                                )
                             used[usage.resource_id][i]["max"] = max(
                                 usage.total_contingent(),
                                 used[usage.resource_id][i]["max"],

@@ -42,4 +42,3 @@ from .Andromeda.Andromeda import Andromeda
 from .SSHKeyManager import SSHKeyManager
 from .PersonIdentity import PersonIdentity
 from .JobManager import JobManager
-from .SystemStatus.SystemStatus import SystemStatus
