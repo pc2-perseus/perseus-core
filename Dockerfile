@@ -19,11 +19,18 @@ COPY uv.lock .
 RUN uv sync --locked --no-dev --compile-bytecode
 
 
+# Source of mongodump/mongorestore for the backup service
+FROM docker.io/library/mongo:7.0.32 AS mongo-tools
+
+
 FROM base AS runtime
 
 # Copy virtual env from python-deps stage
 COPY --from=python-deps /.venv /.venv
 ENV PATH="/.venv/bin:$PATH"
+
+# mongodump/mongorestore for the backup service
+COPY --from=mongo-tools /usr/bin/mongodump /usr/bin/mongorestore /usr/bin/
 
 
 # Create and switch to a new user

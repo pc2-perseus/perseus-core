@@ -68,6 +68,30 @@ class Projects(BaseService):
                                 EndpointDocumentationPropertyType.NULL,
                             ),
                             EndpointDocumentationProperty(
+                                "start",
+                                EndpointDocumentationPropertyType.STRING,
+                                EndpointDocumentationPropertyType.NULL,
+                            ),
+                            EndpointDocumentationProperty(
+                                "end",
+                                EndpointDocumentationPropertyType.STRING,
+                                EndpointDocumentationPropertyType.NULL,
+                            ),
+                            EndpointDocumentationProperty(
+                                "is_active",
+                                EndpointDocumentationPropertyType.BOOLEAN,
+                            ),
+                            EndpointDocumentationProperty(
+                                "is_followup",
+                                EndpointDocumentationPropertyType.BOOLEAN,
+                                EndpointDocumentationPropertyType.NULL,
+                            ),
+                            EndpointDocumentationProperty(
+                                "predecessor_id",
+                                EndpointDocumentationPropertyType.STRING,
+                                EndpointDocumentationPropertyType.NULL,
+                            ),
+                            EndpointDocumentationProperty(
                                 "current_states",
                                 EndpointDocumentationPropertyType.ARRAY,
                                 items=EndpointDocumentationProperty(
@@ -87,6 +111,11 @@ class Projects(BaseService):
                         "foreign_id": "ABC-123",
                         "source_name": "JARDS",
                         "project_type": "normal",
+                        "start": "2026-01-01T00:00:00+00:00",
+                        "end": "2026-12-31T23:59:59+00:00",
+                        "is_active": True,
+                        "is_followup": False,
+                        "predecessor_id": None,
                         "current_states": ["InitialState"],
                     }
                 ]
@@ -249,16 +278,35 @@ class Projects(BaseService):
 
             items = [
                 {
-                    "_id": str(p.db_id),
-                    "abbreviation": p.abbreviation,
-                    "title": p.title,
-                    "foreign_id": p.source.foreign_id,
-                    "source_name": p.source.name,
-                    "project_type": p.project_type,
-                    "current_states": p.state_machine.current_states(),
+                    "_id": str(project.db_id),
+                    "abbreviation": project.abbreviation,
+                    "title": project.title,
+                    "foreign_id": (
+                        project.source.foreign_id
+                        if project.source is not None
+                        else None
+                    ),
+                    "source_name": project.source.name
+                    if project.source is not None
+                    else None,
+                    "project_type": project.project_type,
+                    "start": project.start,
+                    "end": project.end,
+                    "is_active": project.is_active,
+                    "is_followup": (
+                        project.source.is_followup
+                        if project.source is not None
+                        else None
+                    ),
+                    "predecessor_id": (
+                        project.source.predecessor_id
+                        if project.source is not None
+                        else None
+                    ),
+                    "current_states": project.state_machine.current_states(),
                 }
-                for p in projects
-                if "Andromeda" not in p.state_machine.current_states()
+                for project in projects
+                if "Andromeda" not in project.state_machine.current_states()
             ]
 
             return {"items": items}

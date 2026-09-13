@@ -6,35 +6,46 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
-from api import (
-    andromeda_router,
-    authentication_router,
-    country_router,
-    file_router,
-    initialize_permissions,
-    menu_router,
-    services_router,
-    states_router,
-    system_status_router,
-    tickets_router,
-    version_router,
-)
-from config import (
-    DEMO,
-    FRONTEND_URL,
-    PERSEUS_BACKUP_RESTORE_ID,
-    PERSEUS_PATH_PREFIX,
-    RESTORE_BACKUPS,
-)
-from documentation import openapi
 from fastapi import FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.utils import get_openapi
 from logger import development_logger, production_logger
 from mockdata import start_demo
-from security import check_authentication
-from utils import (
+from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
+
+from perseus.api import (
+    andromeda_router,
+    authentication_router,
+    country_router,
+    file_router,
+    frontend_router,
+    initialize_permissions,
+    menu_router,
+    service_catalog_router,
+    services_router,
+    states_router,
+    system_status_router,
+    tickets_router,
+    version_router,
+    workflow_manager_router,
+)
+from perseus.config import (
+    DEMO,
+    FRONTEND_URL,
+    PERSEUS_BACKUP_RESTORE_ID,
+    PERSEUS_PATH_PREFIX,
+    RESTORE_BACKUPS,
+)
+from perseus.container import Container
+from perseus.datamanager import DatabaseManager
+from perseus.documentation import openapi
+from perseus.security import check_authentication, delete_worker_token
+from perseus.services.project_workflow.engine.initialize_workflow_engine import (
+    initialize_workflow_engine,
+    initialize_workflow_event_listener,
+)
+from perseus.utils import (
     add_cronjob,
     build_checksum,
     clear_temp,
@@ -42,13 +53,9 @@ from utils import (
     initialize_roles,
     startup_cleanup,
 )
-from utils.initialize_services import initialize_services
-from utils.initialize_states import initialize_states
-from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
-from version import PERSEUS_VERSION
-
-from perseus.datamanager import DatabaseManager
-from perseus.security import delete_worker_token
+from perseus.utils.initialize_services import initialize_services
+from perseus.utils.initialize_states import initialize_states
+from perseus.version import PERSEUS_VERSION
 
 PERSEUS_TOKEN_SECURITY_SCHEME_NAME = "PerseusToken"
 
@@ -56,6 +63,7 @@ PERSEUS_TOKEN_SECURITY_SCHEME_NAME = "PerseusToken"
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     # pylint: disable=C0116,W0718
+    workflow_event_listener = None
     primary = True
     if Path("startup-lock").is_file():
         primary = False
@@ -68,6 +76,13 @@ async def lifespan(_app: FastAPI):
         f = open("startup-lock", "r")
         if str(f.read()) != pid:
             primary = False
+
+    # Blinker signals are process-local, so every worker that can emit one
+    # needs its own listener to persist the event for the primary engine.
+    workflow_event_listener = initialize_workflow_event_listener(container)
+
+    _app.container.wire()
+
     if primary:
         os.remove("startup-lock")
         try:
@@ -77,6 +92,7 @@ async def lifespan(_app: FastAPI):
             initialize_roles()
             initialize_permissions()
             initialize_services()
+            initialize_workflow_engine(container)
             initialize_states()
             build_checksum()
             add_cronjob(clear_temp, "0 3 * * *")
@@ -103,9 +119,15 @@ async def lifespan(_app: FastAPI):
             )
             print("A critical error occurred. Exiting.")  # noqa: T201
             sys.exit(255)
-    yield
-    production_logger.info("PERSEUS is shutting down")
+    try:
+        yield
+    finally:
+        if workflow_event_listener is not None:
+            workflow_event_listener.close()
+        production_logger.info("PERSEUS is shutting down")
 
+
+container = Container()
 
 app = FastAPI(
     lifespan=lifespan,
@@ -113,11 +135,15 @@ app = FastAPI(
     root_path=PERSEUS_PATH_PREFIX,
 )
 app.add_middleware(ProxyHeadersMiddleware)
+app.container = container
 
 
 @app.exception_handler(RequestValidationError)
 async def handle_validation_error(request, exc):
     # pylint: disable=C0116,W0613
+    development_logger.warning(
+        f"{request.method} {request.url.path} failed request validation: {exc.errors()}"
+    )
     return Response(content="{}", status_code=422)
 
 
@@ -209,9 +235,14 @@ app.include_router(authentication_router)
 app.include_router(states_router)
 app.include_router(tickets_router)
 app.include_router(system_status_router)
+app.include_router(workflow_manager_router)
+app.include_router(service_catalog_router)
+app.include_router(frontend_router)
 app.include_router(services_router)
 app.include_router(country_router)
 app.include_router(file_router)
+
+app.include_router(services_router)
 
 app.add_middleware(
     CORSMiddleware,

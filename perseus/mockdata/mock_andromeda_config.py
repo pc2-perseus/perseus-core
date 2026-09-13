@@ -13,5 +13,8 @@ def mock_andromeda_config():
         AndromedaConfiguration(
             enabled_modules=data["enabled_modules"],
             module_configurations=data["module_configurations"],
+            theme=data.get("theme", {}),
+            icon_sm=data.get("icon_sm"),
+            icon_lg=data.get("icon_lg"),
         )
     )

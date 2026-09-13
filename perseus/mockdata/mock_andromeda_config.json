@@ -2031,5 +2031,14 @@
         }
       ]
     }
-  }
+  },
+  "theme": {
+    "palette": {
+      "primary": {
+        "main": "#1495bf"
+      }
+    }
+  },
+  "icon_sm": null,
+  "icon_lg": null
 }

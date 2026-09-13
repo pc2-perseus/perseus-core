@@ -8,4 +8,5 @@ from .get_token_expiration import get_token_expiration
 from .get_token_username import get_token_username
 from .get_user_permissions import get_user_permissions
 from .get_user_from_headers import get_user_from_headers
+from .get_user_from_session import get_user_from_session
 from .ldap import *

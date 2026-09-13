@@ -142,9 +142,17 @@ class ComputeProjects(BaseService):
                         "project_oid": str(project.db_id),
                         "title": project.title,
                         "compute_project_id": compute_project.compute_project_id,
+                        "start": project.start,
+                        "end": project.end,
                         "states": states,
                         "recent_jobs": cls._recent_job_buckets(recent_jobs, today),
                         "pending_running_jobs": len(pending_running_jobs),
+                        "granted_resources": [
+                            granted_resource.db_repr()
+                            for granted_resource in project.granted_resources
+                            if granted_resource.compute_project_id
+                            == compute_project.compute_project_id
+                        ],
                     }
                 )
 

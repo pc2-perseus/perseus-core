@@ -15,6 +15,11 @@ from perseus.datamanager import (
     EmailTemplate,
     Job,
     AndromedaConfiguration,
+    SupportTicket,
+    SupportTicketMessage,
+    Notification,
+    UserInvitation,
+    SSHKey,
 )
 
 from .mock_affiliations import mock_affiliations
@@ -24,6 +29,10 @@ from .mock_projects import mock_projects
 from .mock_priorities import mock_priorities
 from .mock_email_templates import mock_email_templates
 from .mock_andromeda_config import mock_andromeda_config
+from .mock_support_tickets import mock_support_tickets
+from .mock_notifications import mock_notifications
+from .mock_user_invitations import mock_user_invitations
+from .mock_ssh_keys import mock_ssh_keys
 from perseus.logger import development_logger, production_logger
 from perseus.config import DEMO_REDUCED_MOCK_DATA
 
@@ -68,6 +77,14 @@ def start_demo():
             db_manager.delete_item(person)
     mock_persons()
 
+    # mock SSH keys
+    all_ssh_keys = db_manager.get_items(SSHKey)
+    if all_ssh_keys is not None:
+        for ssh_key in all_ssh_keys:
+            db_manager.delete_item(ssh_key)
+
+    mock_ssh_keys()
+
     # mock affiliations
     all_organizations = db_manager.get_items(Organization)
     if all_organizations is not None:
@@ -107,6 +124,35 @@ def start_demo():
         for job in all_jobs:
             db_manager.delete_item(job)
     mock_projects()
+
+    # mock user invitations
+    all_user_invitations = db_manager.get_items(UserInvitation)
+    if all_user_invitations is not None:
+        for user_invitation in all_user_invitations:
+            db_manager.delete_item(user_invitation)
+
+    mock_user_invitations()
+
+    # mock support tickets
+    all_support_ticket_messages = db_manager.get_items(SupportTicketMessage)
+    if all_support_ticket_messages is not None:
+        for support_ticket_message in all_support_ticket_messages:
+            db_manager.delete_item(support_ticket_message)
+
+    all_support_tickets = db_manager.get_items(SupportTicket)
+    if all_support_tickets is not None:
+        for support_ticket in all_support_tickets:
+            db_manager.delete_item(support_ticket)
+
+    mock_support_tickets()
+
+    # mock notifications
+    all_notifications = db_manager.get_items(Notification)
+    if all_notifications is not None:
+        for notification in all_notifications:
+            db_manager.delete_item(notification)
+
+    mock_notifications()
 
     # mock andromeda config
     all_andromeda_configs = db_manager.get_items(AndromedaConfiguration)

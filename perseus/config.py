@@ -1,5 +1,6 @@
 # pylint: disable=W0105
 from os import getenv
+from os.path import abspath, dirname
 
 """
 Owner account
@@ -37,8 +38,6 @@ ANDROMEDA_URL: str | None = getenv(
     "ANDROMEDA_URL", None
 )  # Origin of the andromeda frontend
 
-PRIMARY_COLOR: str = getenv("PRIMARY_COLOR", "#1495bf")
-
 """
 MongoDB configuration
 """
@@ -66,6 +65,7 @@ ACCESS_WITHOUT_AUTHORIZATION: list[str] = [
     "/service/ResourceManager/all",
     "/service/AffiliationManager/affiliations",
     "/service/FrontendConfigurationManager/config",
+    "/frontend-configuration/allowed-icons",
 ]  # access to requests at these paths will be granted without authorization
 # Note that requests to /login are added automatically
 
@@ -166,9 +166,30 @@ CREATE_BACKUPS: bool = getenv("CREATE_BACKUPS", "True").lower() in ["true", "1"]
 RESTORE_BACKUPS: bool = getenv("RESTORE_BACKUPS", "False").lower() in ["true", "1"]
 PERSEUS_BACKUP_RESTORE_ID: str | None = getenv("PERSEUS_BACKUP_RESTORE_ID", None)
 
+
+BACKUP_PATH: str = getenv("BACKUP_PATH", f"{dirname(abspath(__file__))}/backups")
+
+BACKUP_KEEP_DAILY: int = int(getenv("BACKUP_KEEP_DAILY", "7"))
+BACKUP_KEEP_WEEKLY: int = int(getenv("BACKUP_KEEP_WEEKLY", "8"))
+BACKUP_KEEP_MONTHLY: int = int(getenv("BACKUP_KEEP_MONTHLY", "12"))
+
 """
 NOTIFICATIONS CONFIGURATION
 """
 SEND_NOTIFICATION_EXPIRING_TOKEN_DAYS = int(
     getenv("SEND_NOTIFICATION_EXPIRING_TOKEN_DAYS", "14")
+)
+
+"""
+PROJECT WORKFLOW EXECUTION
+"""
+WORKFLOW_ENGINE_ENABLED: bool = getenv("WORKFLOW_ENGINE_ENABLED", "True").lower() in [
+    "true",
+    "1",
+]
+
+# How far back the engine may look for missed trigger occurrences after
+# downtime, in seconds. Anything older than this is treated as skipped.
+WORKFLOW_CATCHUP_MAX_SECONDS: int = int(
+    getenv("WORKFLOW_CATCHUP_MAX_SECONDS", str(24 * 60 * 60))
 )

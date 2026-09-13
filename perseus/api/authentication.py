@@ -1,24 +1,24 @@
 from datetime import datetime, timedelta, timezone
 from typing import Annotated
-import jwt
-from fastapi import APIRouter, Body, Header, Cookie, Response, status
 
-from perseus.config import CROSS_SITE_COOKIES
+import jwt
+from fastapi import APIRouter, Body, Cookie, Header, Response, status
+
+from perseus.config import CROSS_SITE_COOKIES, LDAP_USER_FILTER
+from perseus.datamanager import ActiveSession, DatabaseManager
 from perseus.documentation import (
     EndpointDocumentation,
     EndpointDocumentationProperty,
     EndpointDocumentationPropertyType,
 )
-from perseus.datamanager import DatabaseManager, ActiveSession
 from perseus.logger import production_logger
 from perseus.security import (
     get_private_key,
     get_public_key,
-    get_token_username,
     get_token_expiration,
+    get_token_username,
 )
 from perseus.security.ldap import ldap_authenticate, ldap_data
-from perseus.config import LDAP_USER_FILTER
 
 authentication_router: APIRouter = APIRouter()
 

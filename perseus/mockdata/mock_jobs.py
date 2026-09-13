@@ -128,6 +128,7 @@ def mock_jobs(
     start: datetime,
     end: datetime,
     guaranteed_user: str | None = None,
+    usernames: list[str] | None = None,
 ) -> None:
     """
     Creates single jobs in various states as well as a couple of group jobs
@@ -137,11 +138,15 @@ def mock_jobs(
         to one single job and one group job on each cluster, in addition to
         the regular randomly generated users.
     :type guaranteed_user: str | None
+
+    :param usernames: Existing person usernames that jobs can be assigned to.
+    Synthetic usernames are used when this is not provided.
+    :type usernames: list[str] | None
     """
     if start >= end:
         return
 
-    users = _mock_users(abbreviation)
+    users = usernames or _mock_users(abbreviation)
     job_id = random.randint(1_000_000, 8_000_000)
     group_id = random.randint(10_000_000, 18_000_000)
 

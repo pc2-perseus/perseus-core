@@ -1,4 +1,12 @@
 from typing import Any, get_args
+import re
+import bibtexparser
+from bibtexparser.middlewares import (
+    LatexDecodingMiddleware,
+    MergeNameParts,
+    SeparateCoAuthors,
+    SplitNameParts,
+)
 import requests
 from datetime import datetime
 
@@ -19,6 +27,16 @@ from perseus.logger import development_logger, production_logger
 
 from .BaseService import BaseService
 from ..utils import add_cronjob
+
+
+# Decode LaTeX escapes (umlauts, accents) and turn the author field into a
+# list of "Firstname Lastname" strings.
+BIBTEX_MIDDLEWARES = [
+    LatexDecodingMiddleware(True),
+    SeparateCoAuthors(True),
+    SplitNameParts(True),
+    MergeNameParts(style="first"),
+]
 
 
 class Publications(BaseService):
@@ -65,6 +83,11 @@ class Publications(BaseService):
                     "content",
                     EndpointDocumentationPropertyType.STRING,
                 ),
+                EndpointDocumentationProperty(
+                    "abstract",
+                    EndpointDocumentationPropertyType.STRING,
+                    EndpointDocumentationPropertyType.NULL,
+                ),
             ],
         )
         post_doc.add_response(
@@ -79,7 +102,7 @@ class Publications(BaseService):
         )
         Publications.add_post_documentation(
             post_doc,
-            "Add a new publication to a project. The ptype can either be a DOI or a Bibtex. When you add a DOI the details of the publication are automatically fetched.",
+            "Add a new publication to a project. The ptype can either be a DOI or a Bibtex. When you add a DOI the details of the publication are automatically fetched, when you add a Bibtex its details are read from the Bibtex itself. The abstract is optional, only used for a Bibtex and is stored with the publication details of the source 'bibtex'. A Bibtex that does not contain exactly one readable entry is stored without details.",
         )
 
         def reload_publication_details():
@@ -94,6 +117,108 @@ class Publications(BaseService):
                     Publications.get_publication_details(project)
 
         add_cronjob(reload_publication_details, "0 3 * * 3")
+
+    @classmethod
+    def _parse_bibtex(cls, content: str) -> bibtexparser.Library | None:
+        """
+        Parse a bibtex.
+
+        :param content: The bibtex to parse
+        :type content: str
+        :return: The parsed bibtex or None if it could not be parsed or does not
+            contain exactly one entry
+        :rtype: bibtexparser.Library | None
+        """
+        try:
+            library = bibtexparser.parse_string(
+                content, append_middleware=BIBTEX_MIDDLEWARES
+            )
+            if len(library.failed_blocks) > 0:
+                development_logger.warning(
+                    "Reading a bibtex failed for %s: %s",
+                    content,
+                    library.failed_blocks[0],
+                )
+                return None
+        except Exception:
+            development_logger.warning(
+                "Reading a bibtex failed for %s",
+                content,
+                exc_info=True,
+            )
+            return None
+
+        if len(library.entries) != 1:
+            development_logger.warning(
+                "A bibtex did not contain exactly one entry for %s",
+                content,
+            )
+            return None
+
+        return library
+
+    @classmethod
+    def _bibtex_details(cls, content: str) -> PublicationDetails | None:
+        """
+        Read the publication details from the entry of a bibtex.
+
+        :param content: The bibtex to read
+        :type content: str
+        :return: The details of the bibtex or None if it could not be read
+        :rtype: PublicationDetails | None
+        """
+        library = Publications._parse_bibtex(content)
+        if library is None:
+            return None
+
+        fields = {
+            name.lower(): value.value
+            for name, value in library.entries[0].fields_dict.items()
+        }
+
+        def field(*names: str) -> str | None:
+            for name in names:
+                value = fields.get(name)
+                if isinstance(value, str) and value.strip() != "":
+                    return " ".join(value.split())
+            return None
+
+        authors = fields.get("author")
+        if isinstance(authors, str):
+            authors = authors.split(" and ")
+
+        year = re.search(r"\d{4}", field("year", "date") or "")
+
+        details = PublicationDetails(
+            source="bibtex",
+            created=datetime.now(),
+            title=field("title"),
+            authors=(
+                [" ".join(author.split()) for author in authors]
+                if isinstance(authors, list)
+                else []
+            ),
+            abstract=field("abstract"),
+            venue=field("venue", "booktitle", "journal"),
+            publisher=field("publisher"),
+            year=int(year.group()) if year is not None else None,
+            journal=field("journal"),
+            bibtex=content,
+        )
+
+        if not any(
+            [
+                details.title,
+                details.authors,
+                details.abstract,
+                details.venue,
+                details.publisher,
+                details.year,
+            ]
+        ):
+            return None
+
+        return details
 
     @classmethod
     def get_publication_details(cls, project: Project) -> bool:
@@ -226,6 +351,31 @@ class Publications(BaseService):
                         exc_info=True,
                     )
 
+            elif project.publications[i].type == "bibtex":
+                new_details_item = Publications._bibtex_details(
+                    project.publications[i].content
+                )
+                if new_details_item is not None:
+                    previous_details_item = next(
+                        (
+                            details_item
+                            for details_item in project.publications[i].details
+                            if details_item.source == "bibtex"
+                        ),
+                        None,
+                    )
+                    if (
+                        new_details_item.abstract is None
+                        and previous_details_item is not None
+                    ):
+                        new_details_item.abstract = previous_details_item.abstract
+                    project.publications[i].details = [
+                        details_item
+                        for details_item in project.publications[i].details
+                        if details_item.source != "bibtex"
+                    ]
+                    project.publications[i].details.append(new_details_item)
+
         if len(project.publications) > 0:
             return db_manager.add_item(project) is not None
         return True
@@ -243,6 +393,7 @@ class Publications(BaseService):
         project_oid: str | None = None,
         ptype: PublicationType | None = None,
         content: str | None = None,
+        abstract: str | None = None,
         **kwargs,
     ) -> dict[str, Any]:
         if path == "add":
@@ -258,6 +409,18 @@ class Publications(BaseService):
                 content = content.replace("doi.org/", "")
                 content = content.strip()
             publication = Publication(type=ptype, content=content)
+            if (
+                ptype == "bibtex"
+                and isinstance(abstract, str)
+                and abstract.strip() != ""
+            ):
+                publication.details.append(
+                    PublicationDetails(
+                        source="bibtex",
+                        created=datetime.now(),
+                        abstract=abstract.strip(),
+                    )
+                )
             project.publications.append(publication)
 
             return {"result": Publications.get_publication_details(project)}

@@ -92,8 +92,8 @@ class TicketManager(ABC):
 class DatabaseTicketManager(TicketManager):
     MAX_ATTACHMENT_SIZE = 25 * 1024 * 1024
 
-    def __init__(self):
-        self.db_manager = DatabaseManager()
+    def __init__(self, db_manager: DatabaseManager):
+        self.db_manager = db_manager
 
     def add(self, ticket: SupportTicket) -> bool:
         self._validate_ticket_relations(ticket)

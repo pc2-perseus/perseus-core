@@ -7,16 +7,20 @@ from perseus.services.Andromeda.invitations.database import (
 )
 from perseus.utils import add_cronjob
 
+from .configuration import router as configuration_router
 from .project import router as project_router
+from .service_catalog import router as service_catalog_router
 from .system_status import router as system_status_router
 from .tickets import router as tickets_router
+from .project_overview import router as project_overview_router
 
-router: APIRouter = APIRouter(
-    tags=["Andromeda - Project Management"], prefix="/service/Andromeda"
-)
+router: APIRouter = APIRouter(prefix="/service/Andromeda")
+router.include_router(configuration_router)
 router.include_router(project_router)
 router.include_router(system_status_router)
 router.include_router(tickets_router)
+router.include_router(project_overview_router)
+router.include_router(service_catalog_router)
 
 
 def initialize():
@@ -28,6 +32,10 @@ def initialize():
             continue
 
         role.add_permission("GET", "/service/Andromeda/project/*")
+        role.add_permission("GET", "/service/Andromeda/project-overview")
+        role.add_permission("GET", "/service/Andromeda/project-overview/*")
+        role.add_permission("GET", "/service/Andromeda/service-catalog/*")
+        role.add_permission("POST", "/service/Andromeda/service-catalog/*")
         role.add_permission("POST", "/service/Andromeda/project/*")
         role.add_permission("DELETE", "/service/Andromeda/project/*")
 

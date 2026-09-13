@@ -88,6 +88,11 @@ class Publications(BaseService):
                     "content",
                     EndpointDocumentationPropertyType.STRING,
                 ),
+                EndpointDocumentationProperty(
+                    "abstract",
+                    EndpointDocumentationPropertyType.STRING,
+                    EndpointDocumentationPropertyType.NULL,
+                ),
             ],
         )
         post_doc.add_response(

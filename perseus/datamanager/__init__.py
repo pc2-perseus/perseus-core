@@ -70,3 +70,16 @@ from .SupportTicketMessage import (
 )
 from .SystemStatus import SystemStatusEntry, SystemStatusCategory, SystemStatusService
 from .UserInvitation import UserInvitation
+from .ServiceCatalog import (
+    ServiceCatalogAction,
+    ServiceCatalogActionClusterUsage,
+    ServiceCatalogActionDisable,
+    ServiceCatalogActionEnable,
+    ServiceCatalogActionOpen,
+    ServiceCatalogActionType,
+    ServiceCatalogAvailableItem,
+    ServiceCatalogAvailableItemStatus,
+    ServiceCatalogItem,
+    ServiceCatalogPermission,
+    ServiceCatalogRequest,
+)

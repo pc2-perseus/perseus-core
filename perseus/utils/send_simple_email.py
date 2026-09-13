@@ -18,6 +18,7 @@ def send_simple_email(
     subject: str,
     content: str,
     plain_text: str | None = None,
+    raise_on_error: bool = False,
 ):
     """
     Sends a simple email.
@@ -30,6 +31,12 @@ def send_simple_email(
     :type content: str
     :param plain_text: Optional plain text alternative of the email
     :type plain_text: str | None
+    :param raise_on_error: If True, re-raise the failure after logging it
+        instead of swallowing it. Defaults to False so existing callers keep
+        their current fire-and-forget behavior; callers that need to know
+        whether the email actually went out (e.g. a workflow action logging
+        its own failure) should set this to True.
+    :type raise_on_error: bool
     """
     try:
         # pylint: disable=W0718
@@ -64,3 +71,5 @@ def send_simple_email(
         development_logger.error(
             "Could not send email '%s' to '%s'", subject, to, exc_info=True
         )
+        if raise_on_error:
+            raise

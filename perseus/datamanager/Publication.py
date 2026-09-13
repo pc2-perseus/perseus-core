@@ -13,7 +13,7 @@ from .DatabaseItem import DatabaseItem
 from .kwargs_by_dataclass import kwargs_by_dataclass
 
 
-PublicationDetailsSource = Literal["semanticscholar", "crossref"]
+PublicationDetailsSource = Literal["semanticscholar", "crossref", "bibtex"]
 
 PublicationType = Literal["doi", "bibtex"]
 

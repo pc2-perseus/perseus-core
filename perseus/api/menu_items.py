@@ -1,8 +1,9 @@
 from typing import Annotated
 from fastapi import APIRouter, Cookie, status
 
-from perseus.datamanager import DatabaseManager, FrontendMenuItem
+from perseus.datamanager import DatabaseManager, FrontendMenuItem, ServiceCatalogRequest
 from perseus.security import get_token_username, get_user_permissions
+from perseus.services.service_catalog.requests import ServiceCatalogRequestState
 from perseus.documentation import (
     EndpointDocumentation,
     EndpointDocumentationProperty,
@@ -40,14 +41,37 @@ documentation.add_response(
                         EndpointDocumentationPropertyType.STRING,
                         EndpointDocumentationPropertyType.NULL,
                     ),
+                    EndpointDocumentationProperty(
+                        "notifications",
+                        EndpointDocumentationPropertyType.NUMBER,
+                    ),
                 ],
             ),
         )
     ],
     example={
-        "items": [{"id": "formal-review", "name": "Formal Review", "icon": "Grading"}]
+        "items": [
+            {
+                "id": "formal-review",
+                "name": "Formal Review",
+                "icon": "Grading",
+                "notifications": 2,
+            }
+        ]
     },
 )
+
+
+def _service_catalog_notification_count(db_manager: DatabaseManager) -> int:
+    requests = db_manager.get_items(ServiceCatalogRequest) or []
+    return len(
+        [
+            request
+            for request in requests
+            if [ServiceCatalogRequestState.APPROVED_BY_PI_PC.value]
+            == request.state_machine.current_states()
+        ]
+    )
 
 
 @menu_router.get(
@@ -62,7 +86,7 @@ async def get_menu_items(
     Retrieve all menu items the logged-in user has access to.
     """
     db_manager = DatabaseManager()
-    all_items = db_manager.get_items(FrontendMenuItem)
+    all_items = db_manager.get_items(FrontendMenuItem) or []
     returning_items = []
 
     if session is not None:
@@ -80,7 +104,11 @@ async def get_menu_items(
                             "name": item.name,
                             "icon": item.icon,
                             "keyword": item.keyword,
-                            "notifications": item.notifications,
+                            "notifications": (
+                                _service_catalog_notification_count(db_manager)
+                                if item.id == "ServiceCatalog"
+                                else item.notifications
+                            ),
                         }
                     )
     return {"items": returning_items}

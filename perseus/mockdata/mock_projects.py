@@ -17,6 +17,8 @@ from perseus.datamanager import (
     ComputeProject,
     Publication,
     ResourceUsage,
+    Funding,
+    PublicInformation,
 )
 
 from perseus.state_machine import StateMachine, Choice, Fork, Path, Event
@@ -29,6 +31,11 @@ from perseus.mockdata.mock_persons import MUSTERMANN_USERNAME
 # usage/jobs data to explore, regardless of how the random project data
 # turned out this run.
 _MUSTERMANN_PROJECT_COUNT = 2
+_MOCK_FUNDING_AGENCIES = ("EU", "DFG", "Paderborn University")
+_MOCK_FUNDING_IDENTIFIERS = {
+    "EU": "101123456",
+    "DFG": "123456789",
+}
 
 
 def global_state_machine() -> StateMachine:
@@ -38,6 +45,32 @@ def global_state_machine() -> StateMachine:
             ("ComputeProjectRunning", None),
             ("Archive", None),
         )
+    )
+
+
+def _create_public_information(
+    index: int,
+    title: str,
+    description: str,
+) -> PublicInformation:
+    if index % 3 == 0:
+        return PublicInformation(
+            approval=True,
+            title=f"Public: {title}",
+            description=f"Public project description: {description}",
+            links=["https://example.org"],
+        )
+
+    if index % 3 == 1:
+        return PublicInformation(
+            approval=False,
+            rejection_reason="Public information requires revision.",
+            title=title,
+            description=description,
+        )
+
+    return PublicInformation(
+        approval=False,
     )
 
 
@@ -58,17 +91,44 @@ def mock_projects():
     db_manager = DatabaseManager()
     all_persons = db_manager.get_items(Person)
     all_institutes = db_manager.get_items(Institute)
+    mustermann = next(
+        (person for person in all_persons if person.username == MUSTERMANN_USERNAME),
+        None,
+    )
     now = datetime.now(tz=timezone.utc)
 
     with open(str(pathlib.Path(__file__).parent) + "/project_sample_titles.json") as f:
         project_sample_data = json.load(f)
 
-    mockdata_count: int = 3 if DEMO_REDUCED_MOCK_DATA else len(project_sample_data)
+    mockdata_count: int = 3 if DEMO_REDUCED_MOCK_DATA else len(project_sample_data) // 4
 
     for i in range(mockdata_count):
         pi, pc = _select_project_contacts(all_persons)
 
         demo_user = MUSTERMANN_USERNAME if i < _MUSTERMANN_PROJECT_COUNT else None
+        member_ids = list(dict.fromkeys([str(pi.db_id), str(pc.db_id)]))
+        member_usernames = list(dict.fromkeys([pi.username, pc.username]))
+
+        if demo_user is not None and mustermann is not None:
+            mustermann_id = str(mustermann.db_id)
+            if mustermann_id not in member_ids:
+                member_ids.append(mustermann_id)
+            if mustermann.username not in member_usernames:
+                member_usernames.append(mustermann.username)
+
+        # Added a few additional project members from the existing mock persons.
+        additional_members = [
+            person for person in all_persons if str(person.db_id) not in member_ids
+        ]
+        additional_member_count = min(
+            random.randint(2, 4),
+            len(additional_members),
+        )
+
+        for member in random.sample(additional_members, k=additional_member_count):
+            member_ids.append(str(member.db_id))
+            if member.username not in member_usernames:
+                member_usernames.append(member.username)
 
         number_of_followup = random.randint(0, 5)
 
@@ -459,6 +519,21 @@ def mock_projects():
                 ]
             )
 
+            funding_agency = _MOCK_FUNDING_AGENCIES[i % len(_MOCK_FUNDING_AGENCIES)]
+
+            funding = [
+                Funding(
+                    agency=funding_agency,
+                    identifier=_MOCK_FUNDING_IDENTIFIERS.get(funding_agency),
+                )
+            ]
+
+            public_information = _create_public_information(
+                i,
+                title,
+                description,
+            )
+
             new_project = Project(
                 abbreviation=abbreviation,
                 title=title,
@@ -469,6 +544,7 @@ def mock_projects():
                 affiliation_id=str(affiliation.db_id),
                 principal_investigator_id=str(pi.db_id),
                 person_of_contact_id=str(pc.db_id),
+                member_ids=member_ids,
                 scientific_fields=scientific_fields,
                 start=start,
                 end=end,
@@ -480,6 +556,8 @@ def mock_projects():
                     "principal_investigator": pi.json_repr(),
                     "person_of_contact": pc.json_repr(),
                 },
+                funding=funding,
+                public_information=public_information,
             )
 
             resource_usages = []
@@ -501,7 +579,7 @@ def mock_projects():
                         "FILE_UPLOAD",
                         value="NOTE",
                         comment=f"Uploaded file proposal_signed.pdf (signed)",
-                        by="user123",
+                        by=demo_user or random.choice(member_usernames),
                         occurred=cur,
                     )
                 )
@@ -520,6 +598,7 @@ def mock_projects():
                 new_project.compute_projects.append(
                     ComputeProject(
                         compute_project_id=new_project.abbreviation,
+                        member_ids=member_ids.copy(),
                         custom_fields={
                             "ldap_group": new_project.abbreviation,
                             "slurm_account": new_project.abbreviation,
@@ -593,7 +672,7 @@ def mock_projects():
                                 start=usage_start,
                                 end=usage_end,
                                 value=current_usage_value,
-                                user=demo_user,
+                                user=demo_user or random.choice(member_usernames),
                             )
                         )
                         usage_end = usage_end + timedelta(days=1)
@@ -628,7 +707,7 @@ def mock_projects():
                             "FILE_UPLOAD",
                             value="NOTE",
                             comment=f"Uploaded file report.pdf (report)",
-                            by="user123",
+                            by=demo_user or random.choice(member_usernames),
                             occurred=cur - timedelta(seconds=1),
                         )
                     )
@@ -663,6 +742,7 @@ def mock_projects():
                     start=start,
                     end=min(end, now),
                     guaranteed_user=demo_user,
+                    usernames=member_usernames,
                 )
 
             db_manager.add_associated_file(

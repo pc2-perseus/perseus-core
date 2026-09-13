@@ -1,11 +1,12 @@
 import importlib
 import os
-import pathlib
 import shutil
+import subprocess
 import typing
 from dataclasses import dataclass, fields
 from datetime import datetime, timezone
 from typing import IO, TypedDict, TypeVar, get_args, get_origin
+from urllib.parse import urlsplit
 
 import gridfs
 import pymongo
@@ -20,6 +21,7 @@ from pymongo.errors import (
 )
 
 from perseus.config import (
+    BACKUP_PATH,
     MONGODB_DATABASE_GRID_FS_NAME,
     MONGODB_DATABASE_NAME,
     MONGODB_URI,
@@ -39,7 +41,36 @@ class IndexDefinition:
     field: str
     unique: bool  # see https://www.mongodb.com/docs/manual/core/index-unique/
     index: bool  # https://www.mongodb.com/docs/manual/core/indexes/index-types/index-single/
+    text_index: (
+        bool  # https://www.mongodb.com/docs/manual/core/indexes/index-types/index-text/
+    )
     sparse: bool  # see https://www.mongodb.com/docs/manual/core/index-sparse/
+
+
+def server_uri(uri: str) -> str:
+    """
+    Removes the database from a MongoDB connection string.
+
+    mongodump only dumps the database that is part of the connection string,
+    which would silently leave the PERSEUS files out of the backup.
+
+    :param uri: The MongoDB connection string
+    :type uri: str
+    :return: The connection string without a database
+    :rtype: str
+    """
+    parts = urlsplit(uri)
+    db_name = parts.path.lstrip("/")
+    if not db_name:
+        return uri
+
+    query = parts.query
+    if parts.username and "authsource" not in query.lower():
+        # the database is also the authentication database, so keep it as one
+        query = f"{query}&authSource={db_name}" if query else f"authSource={db_name}"
+
+    options = f"?{query}" if query else ""
+    return f"{parts.scheme}://{parts.netloc}/{options}"
 
 
 class DatabaseManager:
@@ -226,24 +257,33 @@ class DatabaseManager:
                     )
                     continue
 
+            # Recurse into embedded DatabaseItem fields
+            if isinstance(hint, type) and issubclass(hint, DatabaseItem):
+                indexes.extend(
+                    self.__get_index_definitions(hint, prefix=f"{prefix}{f.name}.")
+                )
+                continue
+
             db_metadata = f.metadata.get("db")
             if not db_metadata:
                 continue
 
             unique = db_metadata.get("unique", False)
             index = db_metadata.get("index", False)
+            text_index = db_metadata.get("text_index", False)
             sparse = db_metadata.get("sparse", False)
 
             # unique and sparse both imply index
             if unique or sparse:
                 index = True
 
-            if unique or index or sparse:
+            if unique or index or text_index or sparse:
                 indexes.append(
                     IndexDefinition(
                         field=f"{prefix}{f.name}",
                         unique=unique,
                         index=index,
+                        text_index=text_index,
                         sparse=sparse,
                     )
                 )
@@ -574,6 +614,8 @@ class DatabaseManager:
 
         collection = self._db[cls.__name__]
 
+        text_index_fields = []
+
         for index in self.__get_index_definitions(cls):
             if index.index:
                 try:
@@ -596,55 +638,169 @@ class DatabaseManager:
                         f"Failed to create index on {cls.__name__}.{index.field}: {e}"
                     )
                     raise
+            if index.text_index:
+                text_index_fields.append((index.field, "text"))
+
+        if text_index_fields:
+            try:
+                collection.create_index(
+                    text_index_fields,
+                    name=f"{cls.__name__}_text_search",
+                    background=True,
+                )
+            except pymongo.errors.OperationFailure as e:
+                # Handle index already exists with different options
+                if "already exists with different options" in str(e):
+                    production_logger.warning(
+                        f"Text index on {cls.__name__} exists with different options: {e}"
+                    )
+                else:
+                    raise
+            except pymongo.errors.PyMongoError as e:
+                production_logger.error(
+                    f"Failed to create text index on {cls.__name__}: {e}"
+                )
+                raise
 
         self._indexes_ensured.add(cls)
 
         self._indexes_ensured.add(cls)
 
-    def execute_backup(self):
+    def execute_backup(self) -> bool:
         """
         Produces a backup of the current state of the database.
-        """
-        # pylint: disable=W0212,W0718
-        try:
-            path = f"{pathlib.Path(__file__).parent.resolve()}/../backups/"
-            dt = (
-                datetime.now(tz=timezone.utc)
-                .replace(microsecond=0)
-                .isoformat()
-                .replace(":", "_")
-            )
-            path += dt
-            os.mkdir(path)
-            for collection in self._db.list_collections():
-                with open(f"{path}/{collection['name']}.bson", "wb") as f:
-                    for document in self._db[collection["name"]].find():
-                        f.write(BSON.encode(document))
 
-            os.mkdir(path + "/files")
-            for db_file in self._files.find():
-                file = self.get_file(db_file._id)
-                with open(
-                    f"{path}/files/{str(db_file._id)}-{file.filename}", "wb"
-                ) as f:
-                    f.write(file.read())
-            shutil.make_archive(path, "tar", path)
-            shutil.rmtree(path)
-            production_logger.info("Created backup %s at %s.tar", dt, path)
+        :return: If the backup has been created
+        :rtype: bool
+        """
+        # pylint: disable=W0718
+        backup_id = (
+            datetime.now(tz=timezone.utc)
+            .replace(microsecond=0)
+            .isoformat()
+            .replace(":", "_")
+        )
+        path = f"{BACKUP_PATH}/{backup_id}.archive.gz"
+        # a dump that fails halfway would leave an archive that looks like a
+        # backup, so it is written next to its place and only moved there once
+        # mongodump is through
+        unfinished_path = f"{path}.part"
+        try:
+            os.makedirs(BACKUP_PATH, exist_ok=True)
+            # mongodump can only be limited to a single database, but PERSEUS
+            # uses two - one for the documents and one for the files - so the
+            # whole server is dumped and the restore picks them out again
+            subprocess.run(
+                [
+                    "mongodump",
+                    f"--uri={server_uri(MONGODB_URI)}",
+                    f"--archive={unfinished_path}",
+                    "--gzip",
+                ],
+                check=True,
+                capture_output=True,
+                text=True,
+                errors="replace",
+            )
+            os.replace(unfinished_path, path)
+            production_logger.info("Created backup %s at %s", backup_id, path)
+            return True
         except Exception as e:
             production_logger.error("Could not finish backup")
-            production_logger.error(e, exc_info=True)
+            # a failed mongodump only says "non-zero exit status" - log its output
+            production_logger.error(getattr(e, "stderr", None) or e, exc_info=True)
+            self._discard_unfinished_backup(unfinished_path)
+        return False
 
-    def restore_from_backup(self, backup_id: str):
+    @staticmethod
+    def _discard_unfinished_backup(path: str):
+        """
+        Removes the archive of a backup that did not finish.
+
+        :param path: The path of the unfinished archive
+        :type path: str
+        """
+        # pylint: disable=W0718
+        try:
+            os.remove(path)
+        except FileNotFoundError:
+            pass
+        except Exception as e:
+            production_logger.warning("Cannot delete unfinished backup '%s'", path)
+            production_logger.warning(e, exc_info=True)
+
+    def restore_from_backup(self, backup_id: str) -> bool:
         """
         Deletes the current database and restores it by using a backup.
 
         :param backup_id: The id (time code) of the backup to restore
         :type backup_id: str
+        :return: If the database has been restored
+        :rtype: bool
+        """
+        # pylint: disable=W0718
+        path = f"{BACKUP_PATH}/{backup_id}.archive.gz"
+        if not os.path.isfile(path):
+            # backups that were created before the switch to mongodump
+            return self._restore_from_tar_backup(backup_id)
+        restore = [
+            "mongorestore",
+            f"--uri={server_uri(MONGODB_URI)}",
+            f"--nsInclude={MONGODB_DATABASE_NAME}.*",
+            f"--nsInclude={MONGODB_DATABASE_GRID_FS_NAME}.*",
+            f"--archive={path}",
+            "--gzip",
+            # a restore that stops halfway leaves the database incomplete, but
+            # at least it does so without hiding the reason in its output
+            "--stopOnError",
+        ]
+        try:
+            # read the archive once without writing anything - dropping the
+            # databases for a backup that turns out to be unreadable would
+            # destroy the only copy of the data that is left
+            subprocess.run(
+                restore + ["--dryRun"],
+                check=True,
+                capture_output=True,
+                text=True,
+                errors="replace",
+            )
+        except Exception as e:
+            production_logger.error("Cannot read backup '%s' - nothing restored", path)
+            production_logger.error(getattr(e, "stderr", None) or e, exc_info=True)
+            return False
+
+        try:
+            self._client.drop_database(MONGODB_DATABASE_NAME)
+            self._client.drop_database(MONGODB_DATABASE_GRID_FS_NAME)
+            subprocess.run(
+                restore,
+                check=True,
+                capture_output=True,
+                text=True,
+                errors="replace",
+            )
+            production_logger.info("Successfully restored from backup '%s'", path)
+            return True
+        except Exception as e:
+            production_logger.critical(
+                "Could not finish restoring from backup '%s'", path
+            )
+            production_logger.critical(getattr(e, "stderr", None) or e, exc_info=True)
+        return False
+
+    def _restore_from_tar_backup(self, backup_id: str) -> bool:
+        """
+        Restores the database from a backup in the legacy tar format.
+
+        :param backup_id: The id (time code) of the backup to restore
+        :type backup_id: str
+        :return: If the database has been restored
+        :rtype: bool
         """
         # pylint: disable=W0212,W0718
         try:
-            path = f"{pathlib.Path(__file__).parent.resolve()}/../backups/{backup_id}"
+            path = f"{BACKUP_PATH}/{backup_id}"
             if not os.path.isfile(f"{path}.tar"):
                 production_logger.warning(
                     "Cannot open backup - no file '%s.tar' found", backup_id
@@ -698,3 +854,54 @@ class DatabaseManager:
             )
             production_logger.critical(e, exc_info=True)
             return False
+
+    def delete_associated_file(
+        self, item: DatabaseItem, identifier: str
+    ) -> bool | None:
+        """
+        Deletes a file associated with a database item.
+        This function also removes the file association and updates the given item.
+
+        :param item: The database item with which the file is associated
+        :type item: DatabaseItem
+        :param identifier: The identifier used to reference the file
+        :type identifier: str
+        :return: True if the deletion was successful, False if the file does not
+            exist, or None if an error occurred
+        :rtype: bool | None
+        """
+        if identifier not in item.files:
+            return False
+
+        file_oid = item.files[identifier]
+
+        try:
+            if not self._files.exists(file_oid):
+                return False
+
+            self._files.delete(file_oid)
+            del item.files[identifier]
+            item.file_tags.pop(identifier, None)
+
+            if self.add_item(item) is None:
+                return None
+
+            return True
+        except ConnectionFailure as exception:  # pragma: no cover
+            production_logger.critical(
+                "PERSEUS lost the connection to the database while trying to delete an associated file. "
+                + "It will try to reconnect on the next query."
+            )
+            development_logger.critical(exception, exc_info=True)
+        except ExecutionTimeout as exception:  # pragma: no cover
+            production_logger.error(
+                "PERSEUS could not finish to delete an associated file because of a database timeout."
+            )
+            development_logger.error(exception, exc_info=True)
+        except PyMongoError as exception:  # pragma: no cover
+            production_logger.critical(
+                "PERSEUS faced an unknown database error while trying to delete an associated file. "
+                + "Please check the development logs for more detail."
+            )
+            development_logger.critical(exception, exc_info=True)
+        return None  # pragma: no cover

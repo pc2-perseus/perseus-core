@@ -1,1 +1,1 @@
-PERSEUS_VERSION: str = "0.16.0"
+PERSEUS_VERSION: str = "27.0.0"

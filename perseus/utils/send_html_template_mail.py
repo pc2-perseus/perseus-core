@@ -7,12 +7,15 @@ from importlib.resources import files
 from typing import Final
 
 from perseus.config import (
-    PRIMARY_COLOR,
     CENTER_ABBREVIATION,
     CENTER_LOGO_URL,
     CENTER_NAME,
 )
-from perseus.datamanager.Person import Person
+from perseus.datamanager import DatabaseManager, Person
+from perseus.datamanager.AndromedaConfiguration import (
+    DEFAULT_PRIMARY_COLOR,
+    AndromedaConfiguration,
+)
 
 from .send_simple_email import send_simple_email
 
@@ -59,6 +62,19 @@ _EMAIL_TEMPLATE_DEFINITIONS: Final[
 _PRIMARY_COLOR_TOKEN: Final = "var(--perseus-primary-color)"
 _PERSEUS_URL: Final = "https://perseus-project.pc2.uni-paderborn.de/"
 _PLACEHOLDER_PATTERN: Final = re.compile(r"{{([a-zA-Z_][a-zA-Z0-9_]*)}}")
+
+
+def _get_primary_color() -> str:
+    configuration = DatabaseManager().get_item(AndromedaConfiguration)
+
+    if configuration is None:
+        return DEFAULT_PRIMARY_COLOR
+
+    primary_color = (
+        configuration.theme.get("palette", {}).get("primary", {}).get("main")
+    )
+
+    return primary_color if isinstance(primary_color, str) else DEFAULT_PRIMARY_COLOR
 
 
 class _HTMLToPlainTextParser(HTMLParser):
@@ -230,7 +246,7 @@ def _render_template(
 
     rendered_template = template.replace(
         _PRIMARY_COLOR_TOKEN,
-        PRIMARY_COLOR,
+        _get_primary_color(),
     )
 
     for placeholder in placeholders:
@@ -326,6 +342,7 @@ def send_html_template_mail(
     alert_content: str | None = None,
     cta_button_text: str | None = None,
     cta_button_url: str | None = None,
+    raise_on_error: bool = False,
 ) -> None:
     """
     Sends an HTML email using one of the pre-built PERSEUS templates.
@@ -345,6 +362,9 @@ def send_html_template_mail(
     :type cta_button_text: str | None
     :param cta_button_url: Optional CTA button URL
     :type cta_button_url: str | None
+    :param raise_on_error: Passed through to `send_simple_email` - if True,
+        a failure to send raises instead of being logged and swallowed
+    :type raise_on_error: bool
     """
     _validate_parameter_pair(
         "alert_header",
@@ -431,4 +451,5 @@ def send_html_template_mail(
         subject=subject,
         content=html_content,
         plain_text=plain_text,
+        raise_on_error=raise_on_error,
     )

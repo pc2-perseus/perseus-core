@@ -1,7 +1,9 @@
 from typing import Annotated
 
+from dependency_injector.wiring import inject, Provide
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 
+from perseus.container import Container
 from perseus.datamanager import (
     DatabaseManager,
     Role,
@@ -17,14 +19,15 @@ from perseus.model.tickets import (
     TicketListResponse,
     TicketWithMessagesResponse,
 )
-from perseus.services.TicketManager import DatabaseTicketManager, TicketManager
+from perseus.services.TicketManager import TicketManager
 
 router: APIRouter = APIRouter(tags=["Support Tickets"])
 
 
-def initialize_permissions():
-    db_manager = DatabaseManager()
-
+@inject
+def initialize_permissions(
+    db_manager: DatabaseManager = Provide[Container.db_manager],
+):
     for role_name in TicketManager.roles():
         role = db_manager.get_item(Role, search_filter={"name": role_name.value})
         if role is None:
@@ -34,10 +37,6 @@ def initialize_permissions():
         role.add_permission("POST", "/service/TicketManager/*")
 
         db_manager.add_item(role)
-
-
-def get_ticket_manager() -> TicketManager:
-    return DatabaseTicketManager()
 
 
 def convert_ticket_payload(payload: SupportTicketPayload) -> SupportTicket:
@@ -73,8 +72,11 @@ def convert_message_payload(
     response_model=Response,
     summary="Create a new support ticket",
 )
+@inject
 def create_ticket(
-    ticket_manager: Annotated[TicketManager, Depends(get_ticket_manager)],
+    ticket_manager: Annotated[
+        TicketManager, Depends(Provide[Container.ticket_manager])
+    ],
     payload: SupportTicketPayload,
 ) -> Response:
     return Response(result=ticket_manager.add(convert_ticket_payload(payload)))
@@ -85,8 +87,11 @@ def create_ticket(
     response_model=Response,
     summary="Update an existing support ticket",
 )
+@inject
 def update_ticket(
-    ticket_manager: Annotated[TicketManager, Depends(get_ticket_manager)],
+    ticket_manager: Annotated[
+        TicketManager, Depends(Provide[Container.ticket_manager])
+    ],
     ticket_oid: str,
     payload: SupportTicketPayload,
 ) -> Response:
@@ -104,8 +109,11 @@ def update_ticket(
     response_model=TicketListResponse,
     summary="Fetch all support tickets for a customer",
 )
+@inject
 def get_tickets_for_customer(
-    ticket_manager: Annotated[TicketManager, Depends(get_ticket_manager)],
+    ticket_manager: Annotated[
+        TicketManager, Depends(Provide[Container.ticket_manager])
+    ],
     customer_oid: str,
 ) -> TicketListResponse:
     tickets = ticket_manager.find_by(customer_oid=customer_oid)
@@ -120,8 +128,11 @@ def get_tickets_for_customer(
     response_model=TicketListResponse,
     summary="Fetch all support tickets for an owner",
 )
+@inject
 def get_tickets_for_owner(
-    ticket_manager: Annotated[TicketManager, Depends(get_ticket_manager)],
+    ticket_manager: Annotated[
+        TicketManager, Depends(Provide[Container.ticket_manager])
+    ],
     owner_oid: str,
 ) -> TicketListResponse:
     tickets = ticket_manager.find_by(owner_oid=owner_oid)
@@ -136,8 +147,11 @@ def get_tickets_for_owner(
     response_model=TicketListResponse,
     summary="Fetch all support tickets for a project",
 )
+@inject
 def get_tickets_for_project(
-    ticket_manager: Annotated[TicketManager, Depends(get_ticket_manager)],
+    ticket_manager: Annotated[
+        TicketManager, Depends(Provide[Container.ticket_manager])
+    ],
     project_oid: str,
 ) -> TicketListResponse:
     tickets = ticket_manager.find_by(project_oid=project_oid)
@@ -152,8 +166,11 @@ def get_tickets_for_project(
     response_model=Response,
     summary="Create a new support ticket message",
 )
+@inject
 def create_message(
-    ticket_manager: Annotated[TicketManager, Depends(get_ticket_manager)],
+    ticket_manager: Annotated[
+        TicketManager, Depends(Provide[Container.ticket_manager])
+    ],
     payload: SupportTicketMessagePayload,
 ) -> Response:
     return Response(result=ticket_manager.add_message(convert_message_payload(payload)))
@@ -164,10 +181,13 @@ def create_message(
     response_model=Response,
     summary="Update an existing support ticket message",
 )
+@inject
 def update_message(
     message_oid: str,
     payload: SupportTicketMessagePayload,
-    ticket_manager: Annotated[TicketManager, Depends(get_ticket_manager)],
+    ticket_manager: Annotated[
+        TicketManager, Depends(Provide[Container.ticket_manager])
+    ],
 ) -> Response:
     existing_message = ticket_manager.find_message(message_oid)
     if existing_message is None:
@@ -185,9 +205,12 @@ def update_message(
     response_model=Response,
     summary="Upload or replace a support ticket message attachment",
 )
+@inject
 def upload_message_attachment(
     message_oid: str,
-    ticket_manager: Annotated[TicketManager, Depends(get_ticket_manager)],
+    ticket_manager: Annotated[
+        TicketManager, Depends(Provide[Container.ticket_manager])
+    ],
     file: Annotated[
         UploadFile,
         File(description="Attachment file. Maximum size is 25 MB."),
@@ -205,8 +228,11 @@ def upload_message_attachment(
     response_model=TicketWithMessagesResponse,
     summary="Fetch one support ticket with all related messages",
 )
+@inject
 def get_ticket_with_messages(
-    ticket_manager: Annotated[TicketManager, Depends(get_ticket_manager)],
+    ticket_manager: Annotated[
+        TicketManager, Depends(Provide[Container.ticket_manager])
+    ],
     ticket_oid: str,
 ) -> TicketWithMessagesResponse:
     ticket = ticket_manager.find(ticket_oid)

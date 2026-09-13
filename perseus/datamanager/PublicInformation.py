@@ -8,6 +8,7 @@ from perseus.documentation.EndpointDocumentationPropertyType import (
 )
 
 from .DatabaseItem import DatabaseItem
+from .db_field import db_field
 
 
 @dataclass(kw_only=True)
@@ -29,8 +30,8 @@ class PublicInformation(DatabaseItem):
 
     approval: bool = True
     rejection_reason: str | None = None
-    title: str | None = None
-    description: str | None = None
+    title: str | None = db_field(default=None, index=True, text_index=True)
+    description: str | None = db_field(default=None, text_index=True)
     links: list[str] = field(default_factory=list)
     # image can be added as file (inherited from DatabaseItem)
 
