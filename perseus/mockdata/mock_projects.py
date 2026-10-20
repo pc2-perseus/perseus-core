@@ -1,30 +1,29 @@
-import random
 import json
 import pathlib
-from datetime import datetime, timezone, timedelta
+import random
+from datetime import datetime, timedelta, timezone
 
 from perseus.config import DEMO_REDUCED_MOCK_DATA
 from perseus.datamanager import (
-    DatabaseManager,
-    Project,
-    Person,
-    Source,
-    Institute,
-    ScientificField,
-    dfg_classifications,
-    ResourceValue,
-    LimitValue,
     ComputeProject,
-    Publication,
-    ResourceUsage,
+    DatabaseManager,
     Funding,
+    Institute,
+    LimitValue,
+    Person,
+    Project,
+    Publication,
     PublicInformation,
+    ResourceUsage,
+    ResourceValue,
+    ScientificField,
+    Source,
+    dfg_classifications,
 )
-
-from perseus.state_machine import StateMachine, Choice, Fork, Path, Event
-from perseus.services.Publications import Publications
 from perseus.mockdata.mock_jobs import mock_jobs
 from perseus.mockdata.mock_persons import MUSTERMANN_USERNAME
+from perseus.services.Publications import Publications
+from perseus.state_machine import Choice, Event, Fork, Path, StateMachine
 
 # The first couple of projects get some jobs and usage attributed to the
 # stable demo person, so demo instances always have predictable personal
@@ -225,9 +224,9 @@ def mock_projects():
             foreign_id = foreign_id + random.randint(100, 850)
 
             requested_resources = []
-            granted_resources = []
+            # granted_resources = []
             requested_limits = []
-            granted_limits = []
+            # granted_limits = []
 
             if project_type == "test":
                 requested_resources.extend(
@@ -578,7 +577,7 @@ def mock_projects():
                     Event(
                         "FILE_UPLOAD",
                         value="NOTE",
-                        comment=f"Uploaded file proposal_signed.pdf (signed)",
+                        comment="Uploaded file proposal_signed.pdf (signed)",
                         by=demo_user or random.choice(member_usernames),
                         occurred=cur,
                     )
@@ -589,7 +588,7 @@ def mock_projects():
                     Event(
                         "InitalState",
                         value=None,
-                        comment=f"Compute project starts",
+                        comment="Compute project starts",
                         by="PERSEUS",
                         occurred=cur,
                     )
@@ -692,7 +691,7 @@ def mock_projects():
                     Event(
                         "ComputeProjectRunning",
                         value=None,
-                        comment=f"Compute project ends",
+                        comment="Compute project ends",
                         by="PERSEUS",
                         occurred=cur,
                     )
@@ -706,7 +705,7 @@ def mock_projects():
                         Event(
                             "FILE_UPLOAD",
                             value="NOTE",
-                            comment=f"Uploaded file report.pdf (report)",
+                            comment="Uploaded file report.pdf (report)",
                             by=demo_user or random.choice(member_usernames),
                             occurred=cur - timedelta(seconds=1),
                         )

@@ -128,7 +128,7 @@ class BaseService(ABC):
             return False
         if cls.__name__ not in [item.id for item in items]:
             new_item = FrontendMenuItem(
-                id=cls.__name__, name=name, icon=icon, keyword=f"service"
+                id=cls.__name__, name=name, icon=icon, keyword="service"
             )
             new_item.add_required_permission("GET", f"/service/{cls.__name__}/*")
             new_item.add_required_permission("POST", f"/service/{cls.__name__}/*")

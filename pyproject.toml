@@ -54,5 +54,5 @@ url = "https://pypi.org/simple"
 include = ["pyproject.toml", "perseus/**/*.py"]
 
 [tool.ruff.lint]
-# add "F" later
-select = ["T201"]
+select = ["T201", "F"]
+ignore = ["F401", "F403", "F405", "F811"]

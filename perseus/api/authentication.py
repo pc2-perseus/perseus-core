@@ -1,6 +1,8 @@
 from datetime import datetime, timedelta, timezone
 from typing import Annotated
 
+from perseus.security import get_user_roles
+
 import jwt
 from fastapi import APIRouter, Body, Cookie, Header, Response, status
 
@@ -172,6 +174,7 @@ async def validate(
                     "name": token_username,
                     "mail_address": "",
                     "expires": expiration_date.isoformat(),
+                    "roles": get_user_roles(token_username),
                 }
             except KeyError:
                 pass
@@ -187,6 +190,7 @@ async def validate(
                     "name": user_data["common_name"],
                     "mail_address": user_data["mail_address"],
                     "expires": expiration_date.isoformat(),
+                    "roles": get_user_roles(token_username),
                 }
             except KeyError:
                 pass

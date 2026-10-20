@@ -12,8 +12,9 @@ import gridfs
 import pymongo
 from bson import BSON, ObjectId
 from bson.errors import InvalidId
-from pymongo import MongoClient, database
+from pymongo import MongoClient, ReplaceOne, database
 from pymongo.errors import (
+    BulkWriteError,
     ConnectionFailure,
     DuplicateKeyError,
     ExecutionTimeout,
@@ -290,6 +291,34 @@ class DatabaseManager:
 
         return indexes
 
+    @staticmethod
+    def __document_without_id(item: DatabaseItem) -> dict:
+        # remove potential _id field from database item so MongoDB will set it automatically
+        document = item.db_repr().copy()
+        document.pop("_id", None)
+        return document
+
+    @staticmethod
+    def __validated_object_ids(
+        cls: type[DatabaseItem], items: list[DatabaseItem]
+    ) -> list[ObjectId]:
+        object_ids: list[ObjectId] = []
+        for item in items:
+            if type(item) is not cls:
+                raise TypeError(f"The item {item} is not a {cls}")
+            if item.db_id is None:
+                raise ValueError(f"The item {item} has no database ID")
+            object_ids.append(ObjectId(str(item.db_id)))
+        return object_ids
+
+    @staticmethod
+    def __normalize_tags(tags: str | list[str] | None) -> list[str]:
+        if tags is None:
+            return []
+        if isinstance(tags, str):
+            return [tags]
+        return list(tags)
+
     def add_item(self, item: DatabaseItem) -> ObjectId | None:
         """
         Adds a new item to the database or updates an existing one.
@@ -301,10 +330,7 @@ class DatabaseManager:
         """
         # pylint: disable=W0212
         object_id: ObjectId | None = item.db_id
-        object_dict: dict = item.db_repr().copy()
-        del object_dict[
-            "_id"
-        ]  # remove potential _id field from database item so MongoDB will set it automatically
+        object_dict = self.__document_without_id(item)
 
         self.ensure_indexes(type(item))
 
@@ -351,6 +377,176 @@ class DatabaseManager:
             )
             development_logger.critical(exception, exc_info=True)
         return None  # pragma: no cover
+
+    def add_items(
+        self, cls: type[DatabaseItem], items: list[DatabaseItem], ordered: bool = False
+    ) -> list[ObjectId]:
+        """
+        Inserts multiple items of a specified class type into the database collection.
+        Validates that each item matches the provided class type before attempting
+        insertion. Handles database connection issues and timeouts by logging errors
+        and returning an empty list, while propagating duplicate key errors.
+
+        :param cls: The class type defining the schema for the items.
+        :param items: A list of instances belonging to the specified class type.
+        :param ordered: Indicates whether the documents should be inserted in order. See https://www.mongodb.com/docs/manual/reference/method/db.collection.bulkwrite/#parameters for more information.
+        :return: Inserted object IDs in the same order as ``items``, or an empty
+            list if a non-critical database error occurs.
+        :raises TypeError: If any item in the list does not match the specified class
+            type.
+        """
+
+        self.ensure_indexes(cls)
+
+        collection = self._db[cls.__name__]
+
+        if not items:
+            return []
+
+        for item in items:
+            if type(item) is not cls:
+                raise TypeError(f"The item {item} is not a {cls}")
+
+        items_db_objects = [self.__document_without_id(item) for item in items]
+
+        try:
+            inserted_ids: list[ObjectId] = collection.insert_many(
+                documents=items_db_objects, ordered=ordered
+            ).inserted_ids
+
+            # add ids to the objects and emit creation event
+            for item, inserted_id in zip(items, inserted_ids, strict=True):
+                item._id = inserted_id
+                item.emit_events_creation()
+            return inserted_ids
+        except BulkWriteError as exception:
+            # Some documents may have been inserted before the failure. Give those
+            # items their IDs and emit their events so they are not left in limbo.
+            failed_indices = {
+                write_error["index"]
+                for write_error in exception.details.get("writeErrors", [])
+            }
+            if ordered:
+                inserted_indices = set(range(exception.details.get("nInserted", 0)))
+            else:
+                inserted_indices = set(range(len(items))) - failed_indices
+            for index in sorted(inserted_indices):
+                items[index]._id = items_db_objects[index]["_id"]
+                items[index].emit_events_creation()
+            raise  # let callers handle this specifically
+        except DuplicateKeyError:
+            raise  # let callers handle this specifically
+        except ConnectionFailure as exception:  # pragma: no cover
+            production_logger.critical(
+                "PERSEUS lost the connection to the database while trying to insert many objects. "
+                + "It will try to reconnect on the next query."
+            )
+            development_logger.critical(exception, exc_info=True)
+        except ExecutionTimeout as exception:  # pragma: no cover
+            production_logger.error(
+                "PERSEUS could not finish to add an item because of a database timeout."
+            )
+            development_logger.error(exception, exc_info=True)
+        except PyMongoError as exception:  # pragma: no cover
+            production_logger.critical(
+                "PERSEUS faced an unknown database error while trying to add many items. "
+                + "Please check the development logs for more detail."
+            )
+            development_logger.critical(exception, exc_info=True)
+
+        return []
+
+    def update_items(
+        self,
+        cls: type[DatabaseItem],
+        items: list[DatabaseItem],
+        ordered: bool = True,
+    ) -> list[ObjectId]:
+        """
+        Replaces multiple existing items and emits their update events.
+
+        :param cls: The class type defining the schema for the items.
+        :param items: Existing instances of ``cls`` to replace.
+        :param ordered: Indicates whether the replacements should be applied in order and stop at the first failure. See https://www.mongodb.com/docs/manual/reference/method/db.collection.bulkwrite/#parameters for more information.
+        :return: Updated object IDs in the same order as ``items``, or an empty
+            list if a non-critical database error occurs.
+        :raises TypeError: If an item does not match ``cls``.
+        :raises ValueError: If an item has no ID or no matching database document.
+        """
+        self.ensure_indexes(cls)
+
+        collection = self._db[cls.__name__]
+
+        if not items:
+            return []
+
+        object_ids = self.__validated_object_ids(cls, items)
+        replacement_documents = [self.__document_without_id(item) for item in items]
+
+        try:
+            # Update events include the old item. Fetch it before replacing documents,
+            # since MongoDB's bulk-write result does not return previous versions.
+            old_items_by_id = {
+                db_item["_id"]: cls.load(**kwargs_by_dataclass(cls, **db_item))
+                for db_item in collection.find({"_id": {"$in": object_ids}})
+            }
+            missing_ids = set(object_ids) - old_items_by_id.keys()
+            if missing_ids:
+                raise ValueError(f"Items do not exist in the database: {missing_ids}")
+
+            # update_many cannot be used here: it applies one update expression to
+            # every match, whereas each item has its own replacement document.
+            collection.bulk_write(
+                [
+                    ReplaceOne({"_id": object_id}, replacement_document)
+                    for object_id, replacement_document in zip(
+                        object_ids, replacement_documents, strict=True
+                    )
+                ],
+                ordered=ordered,
+            )
+            # Keep event order aligned with the caller's items and returned IDs.
+            for item, object_id in zip(items, object_ids, strict=True):
+                item.emit_events_update(old_items_by_id[object_id])
+            return object_ids
+        except BulkWriteError as exception:
+            # Some documents may have been replaced before the failure. Emit their
+            # events so listeners do not miss those updates.
+            write_errors = exception.details.get("writeErrors", [])
+            if write_errors:
+                failed_indices = {write_error["index"] for write_error in write_errors}
+                if ordered:
+                    updated_indices = range(min(failed_indices))
+                else:
+                    updated_indices = [
+                        index
+                        for index in range(len(items))
+                        if index not in failed_indices
+                    ]
+                for index in updated_indices:
+                    items[index].emit_events_update(old_items_by_id[object_ids[index]])
+            raise  # let callers handle this specifically
+        except DuplicateKeyError:
+            raise  # let callers handle this specifically
+        except ConnectionFailure as exception:  # pragma: no cover
+            production_logger.critical(
+                "PERSEUS lost the connection to the database while trying to update many items. "
+                + "It will try to reconnect on the next query."
+            )
+            development_logger.critical(exception, exc_info=True)
+        except ExecutionTimeout as exception:  # pragma: no cover
+            production_logger.error(
+                "PERSEUS could not finish to update items because of a database timeout."
+            )
+            development_logger.error(exception, exc_info=True)
+        except PyMongoError as exception:  # pragma: no cover
+            production_logger.critical(
+                "PERSEUS faced an unknown database error while trying to update many items. "
+                + "Please check the development logs for more detail."
+            )
+            development_logger.critical(exception, exc_info=True)
+
+        return []
 
     def get_items(
         self,
@@ -502,6 +698,69 @@ class DatabaseManager:
             development_logger.critical(exception, exc_info=True)
         return None  # pragma: no cover
 
+    def delete_items(
+        self, cls: type[DatabaseItem], items: list[DatabaseItem]
+    ) -> bool | None:
+        """
+        Removes multiple items from the database and emits deletion events.
+
+        :param cls: The class type defining the schema for the items.
+        :param items: Existing instances of ``cls`` to remove.
+        :return: Whether at least one item was deleted, or ``None`` if an error
+            occurred or no items were supplied.
+        :raises TypeError: If an item does not match ``cls``.
+        :raises ValueError: If an item has no database ID.
+        """
+        self.ensure_indexes(cls)
+
+        collection = self._db[cls.__name__]
+
+        if not items:
+            return None
+
+        object_ids = self.__validated_object_ids(cls, items)
+
+        try:
+            # delete_many only returns a count. Find matching IDs first so an
+            # event is emitted only for items that are actually deleted.
+            existing_ids = {
+                db_item["_id"]
+                for db_item in collection.find({"_id": {"$in": object_ids}}, {"_id": 1})
+            }
+            result = collection.delete_many({"_id": {"$in": object_ids}})
+            are_items_deleted = result.deleted_count > 0
+
+            if are_items_deleted:
+                # An item passed more than once is deleted once, so it also gets
+                # only one event.
+                emitted_ids: set[ObjectId] = set()
+                for item, object_id in zip(items, object_ids, strict=True):
+                    if object_id in existing_ids and object_id not in emitted_ids:
+                        emitted_ids.add(object_id)
+                        item.emit_events_deletion()
+
+            return are_items_deleted
+        except ConnectionFailure as exception:  # pragma: no cover
+            production_logger.critical(
+                "PERSEUS lost the connection to the database while trying to delete objects from type %s. "
+                + "It will try to reconnect on the next query.",
+                cls.__name__,
+            )
+            development_logger.critical(exception, exc_info=True)
+        except ExecutionTimeout as exception:  # pragma: no cover
+            production_logger.error(
+                "PERSEUS could not finish to delete items because of a database timeout."
+            )
+            development_logger.error(exception, exc_info=True)
+        except PyMongoError as exception:  # pragma: no cover
+            production_logger.critical(
+                "PERSEUS faced an unknown database error while trying to delete items. "
+                + "Please check the development logs for more detail."
+            )
+            development_logger.critical(exception, exc_info=True)
+
+        return None  # pragma: no cover
+
     def get_distinct_values(
         self, cls: type[S], attribute: str, attribute_type: type[U], allow_none=True
     ) -> list[U]:
@@ -585,16 +844,128 @@ class DatabaseManager:
             self._files.delete(item.files[identifier])
         file_oid = self.__add_file(file)
         item.files[identifier] = file_oid
-        if tags is None:
-            item.file_tags[identifier] = []
-        elif isinstance(tags, str):
-            item.file_tags[identifier] = [tags]
-        elif isinstance(tags, list):
-            item.file_tags[identifier] = tags
+        item.file_tags[identifier] = self.__normalize_tags(tags)
         self.add_item(item)
         if file_oid is None:  # pragma: no cover
             return None
         return file_oid
+
+    @dataclass
+    class FileAssociation:
+        """Describes one file and the database item it should be associated with."""
+
+        item: DatabaseItem
+        file: IO
+        identifier: str | None = None
+        tags: str | list[str] | None = None
+
+    def add_associated_files(
+        self,
+        cls: type[DatabaseItem],
+        file_associations: list["DatabaseManager.FileAssociation"],
+    ) -> list[ObjectId] | None:
+        """
+        Add files to the database and associate each one with its matching item.
+
+        The changed items are persisted in a single bulk update.
+
+        :param cls: The class type of every associated item.
+        :param file_associations: Per-file item, file, identifier, and tag data.
+        :return: Uploaded file IDs in association order, an empty list for no
+            associations, or ``None`` if an upload fails.
+        :raises TypeError: If items do not all have the same concrete type.
+        :raises ValueError: If an item is not persisted or an item/identifier
+            pair is duplicated.
+        """
+        if not file_associations:
+            return []
+
+        # Validate the complete request before writing to GridFS.  This avoids
+        # leaving uploaded files behind for an invalid association later on.
+        items = [file_association.item for file_association in file_associations]
+        object_ids = self.__validated_object_ids(cls, items)
+
+        resolved_identifiers: list[str] = []
+        associations: set[tuple[ObjectId, str]] = set()
+        for file_association, object_id in zip(
+            file_associations, object_ids, strict=True
+        ):
+            resolved_identifier = (
+                os.path.basename(file_association.file.name)
+                if file_association.identifier is None
+                else file_association.identifier
+            )
+            association = (object_id, resolved_identifier)
+            if association in associations:
+                raise ValueError(
+                    "Each item can only have one file per identifier in a bulk upload"
+                )
+            associations.add(association)
+            resolved_identifiers.append(resolved_identifier)
+
+        # Upload first and retain the IDs in input order, which is also the
+        # order promised by this method's return value.  If an upload fails,
+        # remove every file uploaded by this call before returning.
+        file_ids: list[ObjectId] = []
+        for file_association in file_associations:
+            file_id = self.__add_file(file_association.file)
+            if file_id is None:  # pragma: no cover
+                for uploaded_file_id in file_ids:
+                    self._files.delete(uploaded_file_id)
+                return None
+            file_ids.append(file_id)
+
+        # Update the in-memory items only after all uploads succeeded.  The
+        # subsequent bulk update persists every association in one operation.
+        old_file_ids: list[ObjectId | None] = []
+        old_file_tags: list[list[str]] = []
+        for item, identifier, file_association, file_id in zip(
+            items, resolved_identifiers, file_associations, file_ids, strict=True
+        ):
+            old_file_ids.append(item.files.get(identifier))
+            old_file_tags.append(list(item.file_tags.get(identifier, [])))
+            item.files[identifier] = file_id
+            item.file_tags[identifier] = self.__normalize_tags(file_association.tags)
+
+        def roll_back() -> None:
+            # Restore the in-memory items, drop the new uploads and keep the old
+            # files, which are still referenced.
+            for item, identifier, old_file_id, old_tags in zip(
+                items, resolved_identifiers, old_file_ids, old_file_tags, strict=True
+            ):
+                if old_file_id is None:
+                    item.files.pop(identifier, None)
+                    item.file_tags.pop(identifier, None)
+                else:
+                    item.files[identifier] = old_file_id
+                    item.file_tags[identifier] = old_tags
+            for uploaded_file_id in file_ids:
+                self._files.delete(uploaded_file_id)
+
+        # An item with several new files is persisted, and announced, only once.
+        unique_items = list(
+            {
+                object_id: item
+                for item, object_id in zip(items, object_ids, strict=True)
+            }.values()
+        )
+
+        try:
+            is_updated = bool(self.update_items(cls, unique_items))
+        except Exception:
+            roll_back()
+            raise
+
+        if not is_updated:  # pragma: no cover
+            roll_back()
+            return None
+
+        # Delete superseded files only after their replacements are persisted.
+        for old_file_id in old_file_ids:
+            if old_file_id is not None and self._files.exists(old_file_id):
+                self._files.delete(old_file_id)
+
+        return file_ids
 
     def get_file(self, file_id: ObjectId) -> gridfs.GridOut:
         """
@@ -661,8 +1032,6 @@ class DatabaseManager:
                     f"Failed to create text index on {cls.__name__}: {e}"
                 )
                 raise
-
-        self._indexes_ensured.add(cls)
 
         self._indexes_ensured.add(cls)
 

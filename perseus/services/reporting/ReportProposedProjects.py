@@ -93,6 +93,6 @@ class ReportProposedProjects(ReportingService):
                 labels=[day["date"] for day in data["days"]],
                 values=[day["data"] for day in data["days"]],
                 labels_axis_name="Date",
-                values_axis_name=f"Running projects",
+                values_axis_name="Running projects",
             )
         ]

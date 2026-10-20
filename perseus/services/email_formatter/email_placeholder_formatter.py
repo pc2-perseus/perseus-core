@@ -162,7 +162,7 @@ class EmailPlaceholderFormatter(EmailFormatter):
             raise AttributeError(
                 f'Cannot format email template! {e} does not exists. "project", "pi" and "pc" are available.'
             )
-        except TypeError as e:
-            raise AttributeError(f"Cannot format email template! Wrong format")
+        except TypeError:
+            raise AttributeError("Cannot format email template! Wrong format")
 
         return formatted

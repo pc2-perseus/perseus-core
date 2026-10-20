@@ -38,6 +38,7 @@ def check_authentication(
                 ("POST", "/logout"),
                 ("GET", "/country"),
                 ("GET", "/country/*"),
+                ("GET", "/tasks/assigned"),
             ]
         )
         all_possible_endpoints = [endpoint]

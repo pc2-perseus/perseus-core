@@ -8,7 +8,7 @@ from .Task import Task
 
 class PushState(BaseState, ABC):
     @classmethod
-    def get_tasks(cls) -> list[Task]:
+    def get_tasks(cls, **kwargs) -> list[Task]:
         return []
 
     @classmethod

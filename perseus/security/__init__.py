@@ -9,4 +9,5 @@ from .get_token_username import get_token_username
 from .get_user_permissions import get_user_permissions
 from .get_user_from_headers import get_user_from_headers
 from .get_user_from_session import get_user_from_session
+from .get_user_roles import get_user_roles
 from .ldap import *

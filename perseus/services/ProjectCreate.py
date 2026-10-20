@@ -1,12 +1,12 @@
 from typing import Any
 from datetime import datetime, timezone
-from itertools import groupby
+
+from fastapi import HTTPException, status
 
 from perseus.security import CoreRoleName
-from perseus.datamanager import DatabaseManager, Project, Source
+from perseus.datamanager import DatabaseManager, Project, Source, StoredStateMachine
 from perseus.logger import production_logger
 from perseus.state_machine import Path, StateMachine
-from perseus.states.default_state_machine import default_state_machine
 
 from perseus.documentation import (
     EndpointDocumentation,
@@ -23,7 +23,9 @@ class ProjectCreate(BaseService):
         ProjectCreate.add_permission(CoreRoleName.OWNER)
         ProjectCreate.add_frontend_menu_item("Create Project", "NoteAdd")
 
-        get_doc = EndpointDocumentation("options", "Get types and calls options")
+        get_doc = EndpointDocumentation(
+            "options", "Get project types, calls, and state machine options"
+        )
         get_doc.add_response(
             200,
             "Project type and call options were retrieved successfully",
@@ -38,6 +40,14 @@ class ProjectCreate(BaseService):
                 ),
                 EndpointDocumentationProperty(
                     "calls",
+                    EndpointDocumentationPropertyType.ARRAY,
+                    items=EndpointDocumentationProperty(
+                        "items",
+                        EndpointDocumentationPropertyType.STRING,
+                    ),
+                ),
+                EndpointDocumentationProperty(
+                    "state_machines",
                     EndpointDocumentationPropertyType.ARRAY,
                     items=EndpointDocumentationProperty(
                         "items",
@@ -69,6 +79,7 @@ class ProjectCreate(BaseService):
                     "2024-04",
                     "2025-01",
                 ],
+                "state_machines": ["default"],
             },
         )
 
@@ -112,6 +123,11 @@ class ProjectCreate(BaseService):
                     EndpointDocumentationPropertyType.STRING,
                     EndpointDocumentationPropertyType.NULL,
                 ),
+                EndpointDocumentationProperty(
+                    "state_machine_id",
+                    EndpointDocumentationPropertyType.STRING,
+                    EndpointDocumentationPropertyType.NULL,
+                ),
             ],
         )
         post_doc.add_response(
@@ -126,10 +142,11 @@ class ProjectCreate(BaseService):
             ],
             {"oid": "6727c30638a62c9a1db7e40c"},
         )
+        post_doc.add_response(404, "State machine not found")
 
         ProjectCreate.add_get_documentation(
             get_doc,
-            "Fetch possible values for fields 'project_type' and 'call'.",
+            "Fetch possible values for fields 'project_type', 'call', and 'state_machine_id'.",
         )
         ProjectCreate.add_post_documentation(
             post_doc,
@@ -147,7 +164,14 @@ class ProjectCreate(BaseService):
             all_types = db_manager.get_distinct_values(
                 Project, "project_type", str, allow_none=False
             )
-            return {"types": all_types, "calls": all_calls}
+            state_machines = db_manager.get_distinct_values(
+                StoredStateMachine, "state_machine_id", str, allow_none=False
+            )
+            return {
+                "types": all_types,
+                "calls": all_calls,
+                "state_machines": state_machines,
+            }
         return {"types": [], "calls": []}
 
     @classmethod
@@ -161,11 +185,25 @@ class ProjectCreate(BaseService):
         start: str | None = None,
         end: str | None = None,
         source: str = "PERSEUS",
+        state_machine_id: str | None = None,
         **kwargs,
     ) -> dict[str, Any]:
         # pylint: disable=R0913,R0917
         if path == "create":
             db_manager = DatabaseManager()
+            selected_state_machine_id = (
+                "default" if state_machine_id is None else state_machine_id
+            )
+            stored_state_machine = db_manager.get_item(
+                StoredStateMachine,
+                search_filter={"state_machine_id": selected_state_machine_id},
+            )
+            if stored_state_machine is None:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail=f"State machine '{selected_state_machine_id}' not found",
+                )
+
             source_projects = db_manager.get_items(
                 Project, search_filter={"source.name": source}
             )
@@ -189,18 +227,20 @@ class ProjectCreate(BaseService):
                 predecessor_id=None,
             )
 
-            # if project comes from Andromeda, append the Andromeda state machine to default state machine
+            # Prefix the selected state machine with Andromeda's submission state.
             if source == "Andromeda":
-                dsm = default_state_machine()
                 project_state_machine = StateMachine(
                     Path(
                         ("Andromeda", None),
-                        (dsm.path._items[0][0], ["SUBMITTED"]),
-                        *dsm.path._items[1:],
+                        (
+                            stored_state_machine.state_machine.path._items[0][0],
+                            ["SUBMITTED"],
+                        ),
+                        *stored_state_machine.state_machine.path._items[1:],
                     )
                 )
             else:
-                project_state_machine = default_state_machine()
+                project_state_machine = stored_state_machine.state_machine
 
             new_project = Project(
                 abbreviation=abbreviation,

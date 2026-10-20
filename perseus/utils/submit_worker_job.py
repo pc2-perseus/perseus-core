@@ -72,7 +72,7 @@ def submit_worker_job(
             },
             timeout=request_timeout,
         )
-    except requests.exceptions.Timeout as e:
+    except requests.exceptions.Timeout:
         production_logger.error(
             "Failed to submit worker job due to a timeout error. Worker job %s cannot access %s",
             job_id,
@@ -85,7 +85,7 @@ def submit_worker_job(
             exc_info=True,
         )
         return None
-    except requests.exceptions.RequestException as e:
+    except requests.exceptions.RequestException:
         production_logger.error(
             "Failed to submit worker job %s to %s", job_id, worker_url
         )

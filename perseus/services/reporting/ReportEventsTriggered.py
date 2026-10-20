@@ -165,6 +165,6 @@ class ReportEventsTriggered(ReportingService):
                 labels=[day["date"] for day in days],
                 values=[day["data"] for day in days],
                 labels_axis_name="Date",
-                values_axis_name=f"Events",
+                values_axis_name="Events",
             ),
         ]
