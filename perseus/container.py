@@ -2,9 +2,21 @@ from dependency_injector.containers import DeclarativeContainer, WiringConfigura
 from dependency_injector.providers import Factory, Configuration, Provider, Singleton
 
 from perseus.datamanager import DatabaseManager
+from perseus.services.account_requests import (
+    AccountRequestManager,
+    DatabaseAccountRequestManager,
+)
+from perseus.services.Andromeda.account_requests import (
+    AccountRequestSubmissionManager,
+    DatabaseAccountRequestSubmissionManager,
+)
 from perseus.datamanager.ProjectWorkflow import ConditionContext
 from perseus.services.email_formatter import EmailFormatter, EmailPlaceholderFormatter
 from perseus.services.TicketManager import DatabaseTicketManager, TicketManager
+from perseus.services.project_search import (
+    DatabaseProjectSearchManager,
+    ProjectSearchManager,
+)
 from perseus.services.security import AccessControl, DatabaseAccessControl
 from perseus.services.service_catalog import (
     ServiceCatalogItemManager,
@@ -39,8 +51,17 @@ class Container(DeclarativeContainer):
 
     # ------------------ SERVICES ------------------ #
     db_manager = Factory(DatabaseManager)
+    account_request_manager: Provider[AccountRequestManager] = Factory(
+        DatabaseAccountRequestManager, db_manager=db_manager
+    )
+    account_request_submission_manager: Provider[AccountRequestSubmissionManager] = (
+        Factory(DatabaseAccountRequestSubmissionManager, db_manager=db_manager)
+    )
     access_control: Provider[AccessControl] = Factory(DatabaseAccessControl)
 
+    project_search_manager: Provider[ProjectSearchManager] = Factory(
+        DatabaseProjectSearchManager, db_manager=db_manager
+    )
     ticket_manager: Provider[TicketManager] = Factory(
         DatabaseTicketManager, db_manager=db_manager
     )

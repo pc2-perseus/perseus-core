@@ -378,6 +378,32 @@ class DatabaseManager:
             development_logger.critical(exception, exc_info=True)
         return None  # pragma: no cover
 
+    def update_item_if(self, item: DatabaseItem, search_filter: dict) -> bool | None:
+        """Replace an existing item only if its stored fields still match.
+
+        The match and replacement are a single MongoDB operation, without an
+        upsert. Return False for a stale/missing item, or None on database error.
+        """
+        if item.db_id is None:
+            raise ValueError("The item has no database ID")
+        self.ensure_indexes(type(item))
+        query = {**search_filter, "_id": ObjectId(str(item.db_id))}
+        try:
+            old_document = self._db[type(item).__name__].find_one_and_replace(
+                query, self.__document_without_id(item)
+            )
+            if old_document is None:
+                return False
+            old_item = type(item).load(
+                **kwargs_by_dataclass(type(item), **old_document)
+            )
+            item.emit_events_update(old_item)
+            return True
+        except PyMongoError as exception:
+            production_logger.error("Could not conditionally update database item")
+            development_logger.error(exception, exc_info=True)
+            return None
+
     def add_items(
         self, cls: type[DatabaseItem], items: list[DatabaseItem], ordered: bool = False
     ) -> list[ObjectId]:
@@ -616,6 +642,37 @@ class DatabaseManager:
                 except InvalidId:
                     return None
         return self.__get_item(cls.__name__, search_filter, module_name=cls.__module__)
+
+    def update_fields(
+        self, cls: type[DatabaseItem], search_filter: dict, values: dict
+    ) -> int | None:
+        """
+        Sets fields of all documents of a class that match the search filter, without
+        replacing the documents. Concurrent changes of other fields are kept. No update
+        events are emitted, so it is meant for technical fields only.
+
+        :param cls: The class whose collection is updated
+        :type cls: type[DatabaseItem]
+        :param search_filter: A mongodb search filter
+        :type search_filter: dict
+        :param values: The fields to set and their values
+        :type values: dict
+        :return: The number of modified documents or None if an error occurred
+        :rtype: int | None
+        """
+        self.ensure_indexes(cls)
+        try:
+            return (
+                self._db[cls.__name__]
+                .update_many(search_filter, {"$set": values})
+                .modified_count
+            )
+        except PyMongoError as exception:
+            production_logger.error(
+                "PERSEUS could not update fields of items of type %s.", cls.__name__
+            )
+            development_logger.error(exception, exc_info=True)
+            return None
 
     def count_items(
         self, cls: type[T], search_filter: dict | None = None
@@ -998,6 +1055,8 @@ class DatabaseManager:
                     )
                 except pymongo.errors.OperationFailure as e:
                     # Handle index already exists with different options
+                    if index.unique:
+                        raise  # A missing uniqueness guarantee must never be ignored.
                     if "already exists with different options" in str(e):
                         production_logger.warning(
                             f"Index on {cls.__name__}.{index.field} exists with different options: {e}"
@@ -1030,6 +1089,32 @@ class DatabaseManager:
             except pymongo.errors.PyMongoError as e:
                 production_logger.error(
                     f"Failed to create text index on {cls.__name__}: {e}"
+                )
+                raise
+
+        # compound indexes, defined by a class as COMPOUND_INDEXES: a list of dicts
+        # with "keys" (list of (field, direction)) and further create_index options
+        for compound_index in getattr(cls, "COMPOUND_INDEXES", ()):
+            options = {
+                key: value for key, value in compound_index.items() if key != "keys"
+            }
+            try:
+                collection.create_index(
+                    compound_index["keys"], background=True, **options
+                )
+            except pymongo.errors.OperationFailure as e:
+                if options.get("unique"):
+                    raise  # A missing uniqueness guarantee must never be ignored.
+                # 85/86: an index with the same keys exists with another name or options
+                if e.code in (85, 86):
+                    production_logger.warning(
+                        f"Compound index on {cls.__name__} exists with different options: {e}"
+                    )
+                else:
+                    raise
+            except pymongo.errors.PyMongoError as e:
+                production_logger.error(
+                    f"Failed to create compound index on {cls.__name__}: {e}"
                 )
                 raise
 

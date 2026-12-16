@@ -10,11 +10,13 @@ from fastapi import FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.utils import get_openapi
+from fastapi.responses import HTMLResponse, RedirectResponse
 from logger import development_logger, production_logger
 from mockdata import start_demo
 from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 
 from perseus.api import (
+    account_requests_router,
     andromeda_router,
     authentication_router,
     country_router,
@@ -22,6 +24,7 @@ from perseus.api import (
     frontend_router,
     initialize_permissions,
     menu_router,
+    project_search_router,
     service_catalog_router,
     services_router,
     states_router,
@@ -40,7 +43,12 @@ from perseus.config import (
 from perseus.container import Container
 from perseus.datamanager import DatabaseManager
 from perseus.documentation import openapi
-from perseus.security import check_authentication, delete_worker_token
+from perseus.security import (
+    check_authentication,
+    check_browser_file_request,
+    delete_worker_token,
+    get_file_login_redirect_url,
+)
 from perseus.services.project_workflow.engine.initialize_workflow_engine import (
     initialize_workflow_engine,
     initialize_workflow_event_listener,
@@ -52,6 +60,7 @@ from perseus.utils import (
     initialize_keys,
     initialize_roles,
     startup_cleanup,
+    validate_configuration,
 )
 from perseus.utils.initialize_services import initialize_services
 from perseus.utils.initialize_states import initialize_states
@@ -63,6 +72,18 @@ PERSEUS_TOKEN_SECURITY_SCHEME_NAME = "PerseusToken"
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     # pylint: disable=C0116,W0718
+
+    try:
+        validate_configuration()
+    except ValueError as exc:
+        production_logger.critical("Invalid EMAIL_REPLY_TO configuration: %s", exc)
+        development_logger.critical(
+            "Invalid EMAIL_REPLY_TO configuration", exc_info=True
+        )
+        raise RuntimeError(
+            "PERSEUS startup failed: invalid EMAIL_REPLY_TO configuration"
+        ) from exc
+
     workflow_event_listener = None
     primary = True
     if Path("startup-lock").is_file():
@@ -170,12 +191,25 @@ async def preprocessing_request(request: Request, call_next):
         production_logger.warning(
             f"{client_ip} requested {request.method} {request.url.path}, missing valid authentication"
         )
+        if check_browser_file_request(request):
+            return RedirectResponse(
+                url=get_file_login_redirect_url(request),
+                status_code=302,
+            )
         return Response(content="{}", status_code=401)
     if not check:
         production_logger.warning(
             f"{client_ip} requested {request.method} {request.url.path}, "
             + "this user is not allowed to access this endpoint"
         )
+        if check_browser_file_request(request):
+            return HTMLResponse(
+                content=(
+                    "<h1>Access denied</h1>"
+                    "<p>You do not have permission to access this file.</p>"
+                ),
+                status_code=403,
+            )
         return Response(content="{}", status_code=403)
     response = await call_next(request)
     if token is not None:
@@ -228,6 +262,7 @@ def manipulate_openapi() -> dict[str, Any]:
 
 app.openapi = manipulate_openapi
 
+app.include_router(account_requests_router)
 app.include_router(andromeda_router)
 app.include_router(version_router)
 app.include_router(menu_router)
@@ -235,6 +270,7 @@ app.include_router(authentication_router)
 app.include_router(states_router)
 app.include_router(tickets_router)
 app.include_router(system_status_router)
+app.include_router(project_search_router)
 app.include_router(workflow_manager_router)
 app.include_router(service_catalog_router)
 app.include_router(frontend_router)

@@ -12,6 +12,9 @@
     "support-tickets"
   ],
   "module_configurations": {
+    "my-projects": {
+      "user_management_project_types": []
+    },
     "compute-proposal": {
       "project_types": [
         "test",

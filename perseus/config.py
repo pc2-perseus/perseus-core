@@ -66,6 +66,8 @@ ACCESS_WITHOUT_AUTHORIZATION: list[str] = [
     "/service/AffiliationManager/affiliations",
     "/service/FrontendConfigurationManager/config",
     "/frontend-configuration/allowed-icons",
+    "/service/Andromeda/project-overview",
+    "/service/Andromeda/project-overview/*",
 ]  # access to requests at these paths will be granted without authorization
 # Note that requests to /login are added automatically
 
@@ -132,6 +134,8 @@ SMTP_USER: str | None = getenv("SMTP_USER", None)
 SMTP_PASSWORD: str | None = getenv("SMTP_PASSWORD", None)
 
 EMAIL_ADDRESS: str | None = getenv("EMAIL_ADDRESS", None)
+
+EMAIL_REPLY_TO: str | None = getenv("EMAIL_REPLY_TO", "").strip() or None
 
 CENTER_NAME: str = getenv("CENTER_NAME", "")
 

@@ -4,6 +4,7 @@ from fastapi import HTTPException
 
 from perseus.datamanager import AndromedaConfiguration, DatabaseManager
 from perseus.datamanager.AndromedaConfiguration import DEFAULT_PRIMARY_COLOR
+from perseus.model.andromeda.configuration import ProfileConfiguration
 from perseus.security import CoreRoleName
 
 from ..BaseService import BaseService
@@ -53,6 +54,9 @@ class Andromeda(BaseService):
     @staticmethod
     def _default_module_configurations() -> dict[str, dict[str, Any]]:
         module_configurations = {module: {} for module in ANDROMEDA_MODULES}
+
+        module_configurations["my-projects"] = {"user_management_project_types": []}
+        module_configurations["profile"] = ProfileConfiguration().model_dump()
 
         module_configurations["compute-proposal"] = {
             "project_types": [],

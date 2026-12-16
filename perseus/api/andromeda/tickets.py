@@ -1,8 +1,10 @@
 from datetime import datetime, timezone
 from typing import Annotated
 
+from dependency_injector.wiring import inject, Provide
 from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile
 
+from perseus.container import Container
 from perseus.datamanager import (
     DatabaseManager,
     SupportTicket,
@@ -16,13 +18,9 @@ from perseus.model.tickets import (
     Response,
 )
 from perseus.security import get_user_from_headers
-from perseus.services.TicketManager import DatabaseTicketManager, TicketManager
+from perseus.services.TicketManager import TicketManager
 
 router: APIRouter = APIRouter(tags=["Andromeda"], prefix="/tickets")
-
-
-def get_ticket_manager() -> TicketManager:
-    return DatabaseTicketManager()
 
 
 @router.post(
@@ -30,9 +28,12 @@ def get_ticket_manager() -> TicketManager:
     response_model=AndromedaTicketCreateResponse,
     summary="Create a new Andromeda support ticket with an initial message",
 )
+@inject
 def create(
     request: Request,
-    ticket_manager: Annotated[TicketManager, Depends(get_ticket_manager)],
+    ticket_manager: Annotated[
+        TicketManager, Depends(Provide[Container.ticket_manager])
+    ],
     payload: AndromedaTicketPayload,
 ) -> AndromedaTicketCreateResponse:
     user = get_user_from_headers(request.headers, throw=True)
@@ -72,10 +73,13 @@ def create(
     response_model=Response,
     summary="Upload or replace an attachment for an Andromeda support ticket message",
 )
+@inject
 def create_message_attachment(
     request: Request,
     message_oid: str,
-    ticket_manager: Annotated[TicketManager, Depends(get_ticket_manager)],
+    ticket_manager: Annotated[
+        TicketManager, Depends(Provide[Container.ticket_manager])
+    ],
     file: Annotated[
         UploadFile,
         File(description="Attachment file. Maximum size is 25 MB."),

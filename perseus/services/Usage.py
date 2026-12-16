@@ -241,19 +241,44 @@ class Usage(BaseService):
             if project is None:
                 return {"used": None}
 
-            all_resources = db_manager.get_items(
-                Resource,
-                search_filter={
-                    "id": {"$in": [rv.resource_id for rv in project.granted_resources]}
-                },
-            )
+            all_resources = db_manager.get_items(Resource)
 
             if all_resources is None:
                 return {"used": None}
 
-            all_resources_dict = {}
+            resources_by_id = {}
+            resources_by_db_id = {}
             for resource in all_resources:
-                all_resources_dict[resource.id] = resource
+                resources_by_id[resource.id] = resource
+                resources_by_db_id[str(resource.db_id)] = resource
+
+            granted_resource_ids = {
+                resource_value.resource_id
+                for resource_value in project.granted_resources
+            }
+
+            def phase_resource_id(resource_id: str) -> str | None:
+                if resource_id in granted_resource_ids:
+                    return resource_id
+
+                resource = resources_by_id.get(resource_id)
+                visited_db_ids = set()
+                while resource is not None:
+                    resource_db_id = str(resource.db_id)
+                    if resource_db_id in visited_db_ids:
+                        return None
+                    visited_db_ids.add(resource_db_id)
+
+                    if resource.parent_oid is None:
+                        return None
+                    parent = resources_by_db_id.get(str(resource.parent_oid))
+                    if parent is None:
+                        return None
+                    if parent.id in granted_resource_ids:
+                        return parent.id
+                    resource = parent
+
+                return None
 
             all_usage = db_manager.get_items(
                 ResourceUsage,
@@ -271,10 +296,11 @@ class Usage(BaseService):
             for usage in all_usage:
                 if usage.resource_id not in used:
                     used[usage.resource_id] = []
+                    phase_owner_id = phase_resource_id(usage.resource_id)
                     for resource_value in [
                         rv
                         for rv in project.granted_resources
-                        if rv.resource_id == usage.resource_id
+                        if rv.resource_id == phase_owner_id
                     ]:
                         used[usage.resource_id].append(
                             {
@@ -289,11 +315,7 @@ class Usage(BaseService):
                         used[usage.resource_id][i]["start"] <= usage.start
                         and used[usage.resource_id][i]["end"] >= usage.end
                     ):
-                        resource = (
-                            all_resources_dict[usage.resource_id]
-                            if usage.resource_id in all_resources_dict
-                            else None
-                        )
+                        resource = resources_by_id.get(usage.resource_id)
                         if resource is None:
                             continue
                         if resource.resource_type == "cumulative":

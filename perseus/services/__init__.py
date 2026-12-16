@@ -7,7 +7,6 @@ from .ProjectCreate import ProjectCreate
 from .DataDeletionManager import DataDeletionManager
 from .NotificationManager import NotificationManager
 from .ProjectEdit import ProjectEdit
-from .ProjectSearch import ProjectSearch
 from .Publications import Publications
 from .PersonCreate import PersonCreate
 from .PersonEdit import PersonEdit

@@ -22,6 +22,7 @@ def check_authentication(
     :return: If the endpoint can be entered
     :rtype: bool
     """
+
     if (endpoint in config.ACCESS_WITHOUT_AUTHORIZATION) or (
         endpoint in ["/login", "/validate", "/version"]
     ):

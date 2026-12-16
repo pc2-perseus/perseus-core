@@ -45,6 +45,8 @@ class Person(DatabaseItem):
     :type orcid: str | None
     :param identities: The external identities of the person
     :type identities: list[Identity]
+    :param custom_fields: The custom fields of the person
+    :type custom_fields: dict[str, Any]
     """
 
     # pylint: disable=too-many-instance-attributes
@@ -62,6 +64,7 @@ class Person(DatabaseItem):
     orcid: str | None = None
     identities: list[Identity] = field(default_factory=list)
     created_at: datetime = field(default_factory=lambda: datetime.now(tz=timezone.utc))
+    custom_fields: dict[str, Any] = field(default_factory=dict)
 
     def full_name(self) -> str:
         """

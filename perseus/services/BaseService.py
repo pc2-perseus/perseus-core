@@ -15,6 +15,11 @@ from perseus.datamanager import (
     Role,
     PersistentServiceStorage,
 )
+
+from perseus.documentation.EndpointDeprecationRegistry import (
+    EndpointDeprecation,
+    EndpointDeprecationRegistry,
+)
 from perseus.security import CoreRoleName
 from perseus.documentation import EndpointDocumentation
 
@@ -165,6 +170,15 @@ class BaseService(ABC):
         specification["tags"] = [f"Services - {tag_name}"]
         if description is not None:
             specification["description"] = description
+
+        deprecation_description = documentation.get_deprecation_description()
+
+        if deprecation_description is not None:
+            if "description" in specification:
+                specification["description"] += f"\n\n{deprecation_description}"
+            else:
+                specification["description"] = deprecation_description
+
         operation_service = service_path.replace("/", "_")
         specification["operationId"] = (
             f"service_{operation_service}_{http_method}_{documentation.endpoint}"
@@ -177,6 +191,20 @@ class BaseService(ABC):
                 openapi_specification=json.loads(json.dumps(specification)),
             )
         )
+
+        if oid is not None and documentation.deprecated:
+            EndpointDeprecationRegistry.register(
+                EndpointDeprecation(
+                    endpoint=cls._openapi_endpoint_path(documentation),
+                    http_method=http_method,
+                    deprecation_date=documentation.deprecated_date,
+                    replacement=documentation.deprecated_replacement,
+                    removal_version=documentation.deprecated_removal_version,
+                    removal_date=documentation.deprecated_removal_date,
+                    note=documentation.deprecated_note,
+                )
+            )
+
         return oid is not None
 
     @classmethod

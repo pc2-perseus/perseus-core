@@ -2,7 +2,9 @@ from typing import Any
 
 from perseus.datamanager import (
     DatabaseManager,
+    FrontendMenuItem,
     Person,
+    Role,
 )
 from perseus.security import CoreRoleName
 
@@ -12,6 +14,11 @@ from ..documentation import (
     EndpointDocumentationProperty,
     EndpointDocumentationParameter,
     EndpointDocumentationPropertyType,
+)
+
+PERSON_SEARCH_READ_ROLES = (
+    CoreRoleName.EXPORT_CONTROL_MANAGER,
+    CoreRoleName.ALLOCATION_BOARD_DELEGATE,
 )
 
 
@@ -27,7 +34,38 @@ class PersonSearch(BaseService):
         PersonSearch.add_permission(CoreRoleName.SUPPORT_L3)
         PersonSearch.add_permission(CoreRoleName.SCIENTIFIC_SUPPORT)
         PersonSearch.add_permission(CoreRoleName.PRIVACY_MANAGER)
-        PersonSearch.add_frontend_menu_item("Person Search", "PersonSearch")
+        db_manager = DatabaseManager()
+        roles = db_manager.get_items(
+            Role,
+            search_filter={
+                "name": {
+                    "$in": [role_name.value for role_name in PERSON_SEARCH_READ_ROLES]
+                }
+            },
+        )
+        if roles is None:
+            raise RuntimeError("Could not fetch Person Search read roles")
+
+        for role in roles:
+            role.add_permission("GET", "/service/PersonSearch/*")
+
+        if roles and len(db_manager.update_items(Role, roles)) != len(roles):
+            raise RuntimeError("Could not save Person Search read permissions")
+
+        # Person Details routes are generated from this menu item. Reading a
+        # person requires GET access, without granting modification permissions.
+        menu_item = db_manager.get_item(
+            FrontendMenuItem, search_filter={"id": "PersonSearch"}
+        )
+        if menu_item is None:
+            menu_item = FrontendMenuItem(id="PersonSearch", name="Person Search")
+        menu_item.name = "Person Search"
+        menu_item.icon = "PersonSearch"
+        menu_item.keyword = "service"
+        menu_item.required_permissions.clear()
+        menu_item.add_required_permission("GET", "/service/PersonSearch/*")
+        if db_manager.add_item(menu_item) is None:
+            raise RuntimeError("Could not save Person Search menu item")
 
         get_check_doc = EndpointDocumentation(
             "check", "Check person search service availability"
@@ -54,11 +92,9 @@ class PersonSearch(BaseService):
             200,
             "Person was retrieved successfully",
             [
-                EndpointDocumentationProperty(
-                    "person",
-                    EndpointDocumentationPropertyType.OBJECT,
-                    EndpointDocumentationPropertyType.NULL,
-                    properties=[Person.openapi_documentation_property()],
+                Person.openapi_documentation_property(
+                    accept_null=True,
+                    property_name="person",
                 )
             ],
             {

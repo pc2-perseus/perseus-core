@@ -343,6 +343,8 @@ def send_html_template_mail(
     cta_button_text: str | None = None,
     cta_button_url: str | None = None,
     raise_on_error: bool = False,
+    *,
+    reply_to: str | None = None,
 ) -> None:
     """
     Sends an HTML email using one of the pre-built PERSEUS templates.
@@ -365,6 +367,10 @@ def send_html_template_mail(
     :param raise_on_error: Passed through to `send_simple_email` - if True,
         a failure to send raises instead of being logged and swallowed
     :type raise_on_error: bool
+    :param reply_to: Optional Reply-To address or comma-separated addresses.
+        Overrides EMAIL_REPLY_TO when provided and not empty.
+        Falls back to EMAIL_REPLY_TO when None or empty.
+    :type reply_to: str | None
     """
     _validate_parameter_pair(
         "alert_header",
@@ -452,4 +458,5 @@ def send_html_template_mail(
         content=html_content,
         plain_text=plain_text,
         raise_on_error=raise_on_error,
+        reply_to=reply_to,
     )

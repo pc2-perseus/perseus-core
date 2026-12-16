@@ -31,6 +31,7 @@ from perseus.services.Andromeda.users.database import (
 )
 
 from . import router
+from .permissions import require_user_management
 
 
 def get_manager() -> InvitationManager:
@@ -124,6 +125,8 @@ def invite(
     if not is_pi_or_pc(project, current_user):
         raise HTTPException(status_code=403, detail="Forbidden")
 
+    require_user_management(project)
+
     email = payload.email.strip().lower()
     known_emails = [
         person.email.strip().lower() for person in user_manager.find_by(project)
@@ -177,6 +180,8 @@ def accept(
 
     if current_user.email.lower() != invitation.email.lower():
         raise HTTPException(status_code=403, detail="Forbidden")
+
+    require_user_management(project)
 
     if str(current_user.db_id) in compute_project.member_ids:
         raise HTTPException(

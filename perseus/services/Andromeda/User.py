@@ -10,7 +10,6 @@ from perseus.state_machine import StateMachine, StateMachineJSONEncoder, Path
 
 from perseus.documentation import (
     EndpointDocumentation,
-    EndpointDocumentationParameter,
     EndpointDocumentationProperty,
     EndpointDocumentationPropertyType,
 )
@@ -76,41 +75,6 @@ class User(BaseService):
         get_current_doc.add_response(
             404,
             "No user was defined in the header or user not found",
-            error_response,
-            {"detail": "User not found"},
-        )
-
-        get_search_doc = EndpointDocumentation("search", "Search user by username")
-        get_search_doc.add_parameter(
-            EndpointDocumentationParameter(
-                "username",
-                description="The username to search for",
-                parameter_type="query",
-                property_type=EndpointDocumentationPropertyType.STRING,
-                required=True,
-            )
-        )
-        get_search_doc.add_response(
-            200,
-            "User was retrieved successfully",
-            [Person.openapi_documentation_property()],
-            {
-                "_id": "6735c0d3594ba1e5b022def0",
-                "username": "mamu",
-                "firstname": "Max",
-                "lastname": "Mustermann",
-                "email": "max.mustermann@example.com",
-            },
-        )
-        get_search_doc.add_response(
-            400,
-            "Missing query parameter",
-            error_response,
-            {"detail": "Missing query parameter 'username'"},
-        )
-        get_search_doc.add_response(
-            404,
-            "User not found",
             error_response,
             {"detail": "User not found"},
         )
@@ -272,7 +236,6 @@ class User(BaseService):
         )
 
         User.add_get_documentation(get_current_doc)
-        User.add_get_documentation(get_search_doc)
         User.add_post_documentation(post_affiliation_doc)
         User.add_post_documentation(post_nationalities_doc)
         User.add_post_documentation(post_email_doc)
@@ -282,24 +245,9 @@ class User(BaseService):
     def handle_get(
         cls,
         path: str,
-        username: str | None = None,
         headers: dict[str, str] | None = None,
         **kwargs,
     ) -> dict[str, Any]:
-        if path == "search":
-            if username is None:
-                raise HTTPException(
-                    status_code=400, detail="Missing query parameter 'username'"
-                )
-
-            db_manager = DatabaseManager()
-            user = db_manager.get_item(Person, search_filter={"username": username})
-
-            if user is None:
-                raise HTTPException(status_code=404, detail="User not found")
-
-            return user.json_repr()
-
         if path == "":
             user = get_user_from_headers(headers)
             if user is None:

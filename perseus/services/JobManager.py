@@ -1,6 +1,7 @@
 from typing import Any
 
 from fastapi import HTTPException
+from pymongo.errors import DuplicateKeyError
 
 from perseus.datamanager import Cluster, DatabaseManager, Job, Person, Project
 from perseus.datamanager.kwargs_by_dataclass import kwargs_by_dataclass
@@ -352,9 +353,10 @@ class JobManager(BaseService):
         """
         Builds the job search filter and sort order for a jobs query.
 
-        Jobs that are not part of a group (or are the first job of a group)
-        are matched when group_id is None; otherwise all jobs of the given
-        group are matched, sorted by ascending group index.
+        Jobs that are listed (jobs without a group and the task with the lowest
+        index of each group, see Job.list_entry) are matched when group_id is
+        None; otherwise all jobs of the given group are matched, sorted by
+        ascending group index.
 
         :param project_oid: The project oid
         :type project_oid: str
@@ -369,11 +371,7 @@ class JobManager(BaseService):
             search_filter = {
                 "project_oid": project_oid,
                 "compute_project_id": compute_project_id,
-                "$or": [
-                    {"group_id": {"$exists": False}},
-                    {"group_id": None},
-                    {"group_index": 0},
-                ],
+                "list_entry": True,
             }
             sort_by = {"submitted": -1, "job_id": 1}
         else:
@@ -384,6 +382,80 @@ class JobManager(BaseService):
             }
             sort_by = {"group_index": 1}
         return search_filter, sort_by
+
+    @classmethod
+    def _unique_job_filter(cls, job: Job) -> dict[str, Any]:
+        """
+        Returns the filter of the unique key of a job (see Job.COMPOUND_INDEXES):
+        cluster and job id for a job without a group, cluster, group and index for a
+        task of a group.
+        """
+        if job.group_id is None:
+            return {
+                "cluster_id": job.cluster_id,
+                "job_id": job.job_id,
+                "group_id": None,
+            }
+        return {
+            "cluster_id": job.cluster_id,
+            "group_id": cls._group_id_condition(job.group_id),
+            "group_index": job.group_index,
+        }
+
+    @classmethod
+    def _group_id_condition(cls, group_id: int) -> dict[str, Any]:
+        """
+        Condition on a group id that lets MongoDB use the partial unique index of
+        the group tasks (its filter is {"group_id": {"$type": "number"}}).
+        """
+        return {"$eq": group_id, "$type": "number"}
+
+    @classmethod
+    def _prepare_job_update(cls, job: Job, existing_job: Job | None):
+        """
+        Lets a job replace the stored job with the same unique key and sets its
+        list_entry. A task of a group keeps the stored value; the head of the group
+        is determined afterwards by _update_group_list_entries.
+        """
+        job._id = existing_job.db_id if existing_job is not None else None
+        if job.group_id is None:
+            job.list_entry = True
+        else:
+            job.list_entry = bool(existing_job is not None and existing_job.list_entry)
+
+    @classmethod
+    def _update_group_list_entries(
+        cls, db_manager: DatabaseManager, cluster_id: str, group_id: int
+    ) -> bool:
+        """
+        Marks the task with the lowest index of a group as list entry and all other
+        tasks of the group as not listed. Only list_entry is written, so concurrent
+        updates of other fields are kept.
+
+        :return: False if a database error occurred
+        """
+        group_filter = {
+            "cluster_id": cluster_id,
+            "group_id": cls._group_id_condition(group_id),
+        }
+        heads = db_manager.get_items(
+            Job, search_filter=group_filter, sort_by={"group_index": 1}, page=1, size=1
+        )
+        if heads is None:
+            return False
+        if not heads:
+            return True
+
+        head_id = heads[0].db_id
+        demoted = db_manager.update_fields(
+            Job,
+            {**group_filter, "_id": {"$ne": head_id}, "list_entry": {"$ne": False}},
+            {"list_entry": False},
+        )
+        promoted = db_manager.update_fields(
+            Job, {"_id": head_id, "list_entry": {"$ne": True}}, {"list_entry": True}
+        )
+        return demoted is not None and promoted is not None
 
     @classmethod
     def handle_get(
@@ -485,29 +557,29 @@ class JobManager(BaseService):
                 cls._validate_compute_project(project, job.compute_project_id)
                 cls._validate_cluster(db_manager, job.cluster_id)
 
+            groups: set[tuple[str, int]] = set()
             for job in parsed_jobs:
-                existing_job = db_manager.get_item(
-                    Job,
-                    search_filter={"job_id": job.job_id, "cluster_id": job.cluster_id},
-                )
+                unique_filter = cls._unique_job_filter(job)
+                existing_job = db_manager.get_item(Job, search_filter=unique_filter)
+                cls._prepare_job_update(job, existing_job)
 
-                if job.group_id is not None and job.group_index is not None:
-                    existing_group_job = db_manager.get_item(
-                        Job,
-                        search_filter={
-                            "group_id": job.group_id,
-                            "group_index": job.group_index,
-                            "cluster_id": job.cluster_id,
-                        },
-                    )
-
-                    if existing_group_job is not None:
-                        job._id = existing_group_job._id
-                elif existing_job is not None:
-                    job._id = existing_job.db_id
-
-                oid = db_manager.add_item(job)
+                try:
+                    oid = db_manager.add_item(job)
+                except DuplicateKeyError:
+                    # added by a concurrent request after the lookup: update it
+                    existing_job = db_manager.get_item(Job, search_filter=unique_filter)
+                    if existing_job is None:
+                        return {"success": False}
+                    cls._prepare_job_update(job, existing_job)
+                    oid = db_manager.add_item(job)
                 if oid is None:
+                    return {"success": False}
+
+                if job.group_id is not None:
+                    groups.add((job.cluster_id, job.group_id))
+
+            for cluster_id, group_id in groups:
+                if not cls._update_group_list_entries(db_manager, cluster_id, group_id):
                     return {"success": False}
 
             return {"success": True}

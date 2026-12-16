@@ -1,8 +1,10 @@
 from typing import Any
 
 from fastapi import HTTPException
+from pydantic import ValidationError
 
 from perseus.datamanager import AndromedaConfiguration, DatabaseManager
+from perseus.model.andromeda.configuration import ProfileConfiguration
 
 from ..BaseService import BaseService
 
@@ -46,6 +48,9 @@ class Module(BaseService):
     def handle_post(
         cls, path: str, headers: dict[str, str] | None = None, **kwargs
     ) -> dict[str, Any]:
+        if headers is not None and "perseus-person-oid" in headers:
+            raise HTTPException(status_code=403, detail="Forbidden")
+
         db_manager = DatabaseManager()
         path_parts = cls._split_path(path)
 
@@ -56,16 +61,28 @@ class Module(BaseService):
             if module_name not in config.enabled_modules:
                 config.enabled_modules.append(module_name)
             if module_name not in config.module_configurations:
-                config.module_configurations[module_name] = {}
+                config.module_configurations[module_name] = (
+                    ProfileConfiguration().model_dump()
+                    if module_name == "profile"
+                    else {}
+                )
 
             return {"result": db_manager.add_item(config) is not None}
 
         if len(path_parts) == 2 and path_parts[1] == "config":
             module_name = path_parts[0]
             config = cls._get_config(db_manager=db_manager)
-            config.module_configurations[module_name] = cls._extract_request_body(
-                **kwargs
-            )
+            module_configuration = cls._extract_request_body(**kwargs)
+            if module_name == "profile":
+                try:
+                    module_configuration = ProfileConfiguration.model_validate(
+                        module_configuration
+                    ).model_dump()
+                except ValidationError as error:
+                    raise HTTPException(
+                        status_code=400, detail="Invalid profile configuration"
+                    ) from error
+            config.module_configurations[module_name] = module_configuration
             return {"result": db_manager.add_item(config) is not None}
 
         raise HTTPException(status_code=404, detail="Not found")
@@ -74,6 +91,9 @@ class Module(BaseService):
     def handle_delete(
         cls, path: str, headers: dict[str, str] | None = None, **kwargs
     ) -> dict[str, Any]:
+        if headers is not None and "perseus-person-oid" in headers:
+            raise HTTPException(status_code=403, detail="Forbidden")
+
         path_parts = cls._split_path(path)
 
         if len(path_parts) == 1:

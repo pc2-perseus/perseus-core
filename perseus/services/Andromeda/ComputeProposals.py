@@ -1,16 +1,15 @@
-import json
+from copy import deepcopy
 from typing import Any
 
 from fastapi import HTTPException
 
-from perseus.datamanager import DatabaseManager, Project
+from perseus.datamanager import DatabaseManager, Person, Project
 from perseus.documentation import (
     EndpointDocumentation,
     EndpointDocumentationParameter,
     EndpointDocumentationProperty,
     EndpointDocumentationPropertyType,
 )
-from perseus.state_machine import Path, StateMachine, StateMachineJSONEncoder
 from perseus.states.Andromeda import Andromeda
 
 from ...logger import development_logger
@@ -19,8 +18,129 @@ from ..BaseService import BaseService
 from ..ProjectCreate import ProjectCreate
 
 
+PROPOSAL_TEXT_LIMITS = {
+    "title": 200,
+    "description": 2000,
+    "custom_fields.software": 500,
+    "public_information.title": 150,
+    "public_information.description": 600,
+}
+
+
 class ComputeProposals(BaseService):
     OPENAPI_SERVICE_PATH = "Andromeda/compute-proposal"
+    EDITABLE_FIELDS = (
+        "abbreviation",
+        "title",
+        "description",
+        "project_type",
+        "start",
+        "end",
+        "scientific_fields",
+        "requested_resources",
+        "requested_limits",
+        "funding",
+        "public_information",
+    )
+    SERVER_CUSTOM_FIELDS = (
+        "pi_claim_token",
+        "pc_claim_token",
+        "andromeda_last_update_by",
+    )
+
+    @staticmethod
+    def _is_owner(project: Project, user: Person) -> bool:
+        return str(user.db_id) in (
+            project.principal_investigator_id,
+            project.person_of_contact_id,
+            (project.custom_fields or {}).get("andromeda_last_update_by"),
+        )
+
+    @classmethod
+    def _require_editable(cls, project: Project, user: Person) -> None:
+        if not cls._is_owner(project, user):
+            raise HTTPException(status_code=403, detail="Forbidden")
+        internal_states = Andromeda.get_current_internal_states(project)
+        if "Andromeda" not in project.state_machine.current_states() or not (
+            internal_states == ["CREATED"]
+            or (
+                internal_states == ["PC_SUBMITTED"]
+                and project.principal_investigator_id == str(user.db_id)
+            )
+        ):
+            raise HTTPException(status_code=400, detail="Proposal cannot be edited")
+
+    @staticmethod
+    def _proposal_response(project: Project) -> dict[str, Any]:
+        result = project.json_repr()
+        if result.get("custom_fields") is not None:
+            result["custom_fields"] = {
+                key: value
+                for key, value in result["custom_fields"].items()
+                if key not in ("pi_claim_token", "pc_claim_token")
+            }
+        return result
+
+    @classmethod
+    def _updated_proposal(
+        cls, stored: Project, payload: dict[str, Any], user: Person
+    ) -> Project:
+        values = deepcopy(stored.db_repr())
+        for field in cls.EDITABLE_FIELDS:
+            if field in payload:
+                values[field] = deepcopy(payload[field])
+        if values.get("source") is not None and payload.get("source") is not None:
+            for field in ("is_followup", "predecessor_id"):
+                if field in payload["source"]:
+                    values["source"][field] = payload["source"][field]
+        if "custom_fields" in payload:
+            values["custom_fields"] = {
+                key: value
+                for key, value in (payload["custom_fields"] or {}).items()
+                if key not in cls.SERVER_CUSTOM_FIELDS
+            }
+            values["custom_fields"].update(
+                {
+                    key: value
+                    for key, value in (stored.custom_fields or {}).items()
+                    if key in cls.SERVER_CUSTOM_FIELDS
+                }
+            )
+        for field in ("principal_investigator_id", "person_of_contact_id"):
+            if (
+                field in payload
+                and values.get(field) in (None, str(user.db_id))
+                and payload[field] in (None, str(user.db_id))
+            ):
+                values[field] = payload[field]
+        updated = Project.load(**values)
+        updated.state_machine = stored.state_machine
+        return updated
+
+    @staticmethod
+    def _validate_submission_text_lengths(project: Project) -> None:
+        values = {
+            "title": project.title,
+            "description": project.description,
+            "custom_fields.software": (project.custom_fields or {}).get("software"),
+            "public_information.title": project.public_information.title,
+            "public_information.description": project.public_information.description,
+        }
+        for field, limit in PROPOSAL_TEXT_LIMITS.items():
+            value = values[field]
+            if isinstance(value, str) and len(value) > limit:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"Field '{field}' exceeds maximum length of {limit} characters",
+                )
+
+    @staticmethod
+    def _require_proposal(project: Project) -> None:
+        # Claims only apply while the project is an Andromeda proposal.
+        if "Andromeda" not in project.state_machine.current_states():
+            raise HTTPException(
+                status_code=403, detail="Project is not an Andromeda proposal"
+            )
 
     @classmethod
     def initialize(cls):
@@ -124,50 +244,6 @@ class ComputeProposals(BaseService):
             "User or proposal not found",
             error_response,
             {"detail": "Proposal not found"},
-        )
-
-        # GET /{proposal_oid}
-        get_proposal_doc = EndpointDocumentation(
-            "{proposal_oid}",
-            "Get Andromeda compute proposal lists filtered by proposal id",
-        )
-        get_proposal_doc.add_parameter(
-            EndpointDocumentationParameter(
-                "proposal_oid",
-                description="The object id of the proposal",
-                parameter_type="path",
-                property_type=EndpointDocumentationPropertyType.STRING,
-                required=True,
-            )
-        )
-        get_proposal_doc.add_response(
-            200,
-            "Compute proposals were retrieved successfully",
-            [
-                EndpointDocumentationProperty(
-                    "created",
-                    EndpointDocumentationPropertyType.ARRAY,
-                    items=project_response,
-                ),
-                EndpointDocumentationProperty(
-                    "submitted",
-                    EndpointDocumentationPropertyType.ARRAY,
-                    items=project_response,
-                ),
-            ],
-            {"created": [], "submitted": []},
-        )
-        get_proposal_doc.add_response(
-            403,
-            "Forbidden",
-            error_response,
-            {"detail": "Forbidden"},
-        )
-        get_proposal_doc.add_response(
-            404,
-            "User not found",
-            error_response,
-            {"detail": "User not found"},
         )
 
         # POST /save
@@ -405,7 +481,7 @@ class ComputeProposals(BaseService):
             400,
             "Bad request or proposal cannot be deleted",
             error_response,
-            {"detail": "Cannot delete submitted proposal"},
+            {"detail": "Only Andromeda drafts can be deleted"},
         )
         delete_doc.add_response(
             403,
@@ -428,7 +504,6 @@ class ComputeProposals(BaseService):
 
         ComputeProposals.add_get_documentation(get_all_doc)
         ComputeProposals.add_get_documentation(get_single_doc)
-        ComputeProposals.add_get_documentation(get_proposal_doc)
         ComputeProposals.add_post_documentation(post_save_doc)
         ComputeProposals.add_post_documentation(post_submit_doc)
         ComputeProposals.add_post_documentation(post_claim_pi_doc)
@@ -456,21 +531,10 @@ class ComputeProposals(BaseService):
                 oid=oid,
             )
 
-            if project is None:
+            if project is None or not cls._is_owner(project, user):
                 raise HTTPException(status_code=404, detail="Proposal not found")
 
-            if str(user.db_id) not in [
-                project.principal_investigator_id,
-                project.person_of_contact_id,
-                (
-                    project.custom_fields["andromeda_last_update_by"]
-                    if "andromeda_last_update_by" in project.custom_fields
-                    else ""
-                ),
-            ]:
-                raise HTTPException(status_code=404, detail="Proposal not found")
-
-            return project.json_repr()
+            return cls._proposal_response(project)
 
         if path == "all":
             projects = db_manager.get_items(
@@ -487,11 +551,7 @@ class ComputeProposals(BaseService):
             if projects is None:
                 projects = []
         else:
-            project = db_manager.get_item(Project, oid=path)
-            if project is None:
-                projects = []
-            else:
-                projects = [project]
+            raise HTTPException(status_code=404, detail="Proposal not found")
 
         created = []
         submitted = []
@@ -502,14 +562,18 @@ class ComputeProposals(BaseService):
                 and project.source.name == "Andromeda"
                 and "Andromeda" in project.state_machine.current_states()
             ):
-                if "CREATED" in Andromeda.get_current_internal_states(project):
+                internal_states = Andromeda.get_current_internal_states(project)
+                waiting_for_caller = project.principal_investigator_id == str(
+                    user.db_id
+                ) and internal_states == ["PC_SUBMITTED"]
+                if "CREATED" in internal_states or waiting_for_caller:
                     created.append(project)
                 else:
                     submitted.append(project)
 
         return {
-            "created": [p.json_repr() for p in created],
-            "submitted": [p.json_repr() for p in submitted],
+            "created": [cls._proposal_response(p) for p in created],
+            "submitted": [cls._proposal_response(p) for p in submitted],
         }
 
     @classmethod
@@ -517,7 +581,7 @@ class ComputeProposals(BaseService):
         cls,
         path: str,
         headers: dict[str, str] | None = None,
-        project: dict[str, str] | None = None,
+        project: dict[str, Any] | None = None,
         project_oid: str | None = None,
         token: str | None = None,
         **kwargs,
@@ -533,46 +597,11 @@ class ComputeProposals(BaseService):
             if project is None:
                 raise HTTPException(status_code=400, detail="Bad request")
 
-            if "custom_fields" not in project:
-                project["custom_fields"] = {}
-            project["custom_fields"]["andromeda_last_update_by"] = str(user.db_id)
-
-            # if _id is set, we are editing an existing project
-            if "_id" in project and project["_id"] is not None:
-                try:
-                    old_version = db_manager.get_item(Project, oid=project["_id"])
-
-                    if "state_machine" in project:
-                        del project["state_machine"]
-                    if "source" in project and old_version.source is not None:
-                        project["source"]["foreign_id"] = old_version.source.foreign_id
-
-                    new_version = Project.load(
-                        **project,
-                        state_machine=json.dumps(
-                            StateMachine(Path(("Andromeda", None))),
-                            cls=StateMachineJSONEncoder,
-                        ),
-                    )
-                    new_version.state_machine = old_version.state_machine
-
-                    if new_version.principal_investigator_id == str(user.db_id):
-                        new_version.affiliation_id = user.affiliation_oid
-
-                    oid = db_manager.add_item(new_version)
-
-                    if oid is None:
-                        raise HTTPException(
-                            status_code=500, detail="Unknown server error"
-                        )
-
-                    return {
-                        "oid": str(oid),
-                        "success": True,
-                    }
-                except Exception:
-                    raise HTTPException(status_code=400, detail="Bad request")
-            # _id is not set, we are creating a new project
+            if project.get("_id") is not None:
+                stored = db_manager.get_item(Project, oid=project["_id"])
+                if stored is None:
+                    raise HTTPException(status_code=404, detail="Project not found")
+                cls._require_editable(stored, user)
             else:
                 try:
                     oid = ProjectCreate.handle_post(
@@ -584,26 +613,23 @@ class ComputeProposals(BaseService):
                         end=project["end"],
                         source="Andromeda",
                     )["oid"]
+                except (KeyError, TypeError, ValueError) as exc:
+                    raise HTTPException(status_code=400, detail="Bad request") from exc
+                if oid is None:
+                    raise HTTPException(status_code=500, detail="Unknown server error")
+                stored = db_manager.get_item(Project, oid=oid)
+                if stored is None:
+                    raise HTTPException(status_code=500, detail="Unknown server error")
+                stored.custom_fields["andromeda_last_update_by"] = str(user.db_id)
 
-                    if oid is None:
-                        raise HTTPException(
-                            status_code=500, detail="Unknown server error"
-                        )
-
-                    db_project = db_manager.get_item(Project, oid=oid)
-
-                    if db_project is None:
-                        raise HTTPException(
-                            status_code=500, detail="Unknown server error"
-                        )
-
-                    return ComputeProposals.handle_post(
-                        path="save",
-                        headers=headers,
-                        project={**db_project.db_repr(), "_id": oid},
-                    )
-                except Exception:
-                    raise HTTPException(status_code=400, detail="Bad request")
+            try:
+                updated = cls._updated_proposal(stored, project, user)
+            except (KeyError, TypeError, ValueError, AttributeError) as exc:
+                raise HTTPException(status_code=400, detail="Bad request") from exc
+            oid = db_manager.add_item(updated)
+            if oid is None:
+                raise HTTPException(status_code=500, detail="Unknown server error")
+            return {"oid": str(oid), "success": True}
         # endregion
 
         # region submit
@@ -626,6 +652,8 @@ class ComputeProposals(BaseService):
                 raise HTTPException(
                     status_code=400, detail="Proposal was already submitted"
                 )
+
+            cls._validate_submission_text_lengths(db_project)
 
             if db_project.principal_investigator_id == str(user.db_id):
                 success = Andromeda.submit_as_principal_investigator(db_project)
@@ -653,6 +681,7 @@ class ComputeProposals(BaseService):
             if db_project is None:
                 raise HTTPException(status_code=500, detail="Unknown server error")
 
+            cls._require_proposal(db_project)
             success = Andromeda.claim_principal_investigator(db_project, user, token)
             db_project = db_manager.get_item(Project, oid=project_oid)
 
@@ -673,6 +702,7 @@ class ComputeProposals(BaseService):
             if db_project is None:
                 raise HTTPException(status_code=500, detail="Unknown server error")
 
+            cls._require_proposal(db_project)
             success = Andromeda.claim_person_of_contact(db_project, user, token)
             db_project = db_manager.get_item(Project, oid=project_oid)
 
@@ -702,35 +732,18 @@ class ComputeProposals(BaseService):
         if project_obj is None:
             raise HTTPException(status_code=404, detail="Project not found")
 
-        custom_fields = project_obj.custom_fields or {}
-
-        allowed_user_ids = {
-            str(value)
-            for value in (
-                project_obj.principal_investigator_id,
-                project_obj.person_of_contact_id,
-                custom_fields.get("andromeda_last_update_by"),
-            )
-            if value is not None
-        }
-
-        if str(user.db_id) not in allowed_user_ids:
-            raise HTTPException(status_code=404, detail="Proposal not found")
-
-        current_states = project_obj.state_machine.current_states()
-        internal_states = Andromeda.get_current_internal_states(project_obj)
+        if not cls._is_owner(project_obj, user):
+            raise HTTPException(status_code=403, detail="Forbidden")
 
         if (
-            project_obj.source is not None
-            and "Andromeda" in current_states
-            and "SUBMITTED" in internal_states
+            project_obj.source is None
+            or project_obj.source.name != "Andromeda"
+            or "Andromeda" not in project_obj.state_machine.current_states()
+            or Andromeda.get_current_internal_states(project_obj) != ["CREATED"]
         ):
-            development_logger.error(
-                f"Attempt to delete submitted proposal with ID: {project_obj._id}"
-            )
             raise HTTPException(
                 status_code=400,
-                detail="Cannot delete submitted proposal",
+                detail="Only Andromeda drafts can be deleted",
             )
 
         deleted = db_manager.delete_item(project_obj)

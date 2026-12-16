@@ -90,7 +90,11 @@ def _project_response(
         principal_investigator=principal_investigator_name_provider.get_name(project),
         affiliation=organization_name_provider.get_name(project),
         public_image_url=(
-            str(request.url_for("get_public_image", project_oid=str(project.db_id)))
+            str(
+                request.app.url_path_for(
+                    "get_public_image", project_oid=str(project.db_id)
+                )
+            ).removeprefix("/")
             if image_provider.get_main_file_id(project) is not None
             else None
         ),

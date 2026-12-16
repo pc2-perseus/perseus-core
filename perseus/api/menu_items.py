@@ -1,7 +1,13 @@
 from typing import Annotated
 from fastapi import APIRouter, Cookie, status
 
-from perseus.datamanager import DatabaseManager, FrontendMenuItem, ServiceCatalogRequest
+from perseus.datamanager import (
+    AccountRequest,
+    AccountRequestStatus,
+    DatabaseManager,
+    FrontendMenuItem,
+    ServiceCatalogRequest,
+)
 from perseus.security import get_token_username, get_user_permissions
 from perseus.services.service_catalog.requests import ServiceCatalogRequestState
 from perseus.documentation import (
@@ -74,6 +80,22 @@ def _service_catalog_notification_count(db_manager: DatabaseManager) -> int:
     )
 
 
+def _account_requests_notification_count(db_manager: DatabaseManager) -> int:
+    requests = (
+        db_manager.get_items(
+            AccountRequest,
+            search_filter={
+                "$or": [
+                    {"status": AccountRequestStatus.OPEN.value},
+                    {"status": {"$exists": False}},
+                ]
+            },
+        )
+        or []
+    )
+    return len(requests)
+
+
 @menu_router.get(
     "/menu-items",
     openapi_extra=documentation.to_openapi(),
@@ -98,17 +120,18 @@ async def get_menu_items(
                     required_permission in permissions
                     for required_permission in item.required_permissions
                 ):
+                    notifications = item.notifications
+                    if item.id == "ServiceCatalog":
+                        notifications = _service_catalog_notification_count(db_manager)
+                    elif item.id == "AccountRequests":
+                        notifications = _account_requests_notification_count(db_manager)
                     returning_items.append(
                         {
                             "id": item.id,
                             "name": item.name,
                             "icon": item.icon,
                             "keyword": item.keyword,
-                            "notifications": (
-                                _service_catalog_notification_count(db_manager)
-                                if item.id == "ServiceCatalog"
-                                else item.notifications
-                            ),
+                            "notifications": notifications,
                         }
                     )
     return {"items": returning_items}

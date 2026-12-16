@@ -18,6 +18,7 @@ from perseus.services.Andromeda.users.database import (
 )
 
 from . import router
+from .permissions import require_user_management
 
 
 def get_manager() -> UserManager:
@@ -128,6 +129,8 @@ def add(
     if not is_pi_or_pc(project, current_user):
         raise HTTPException(status_code=403, detail="Forbidden")
 
+    require_user_management(project)
+
     # directly adding to the compute project requires the person to be part of the project already in some way
     if not is_part_of_project(project, person, manager):
         raise HTTPException(status_code=400, detail="Person is not known to project")
@@ -173,6 +176,8 @@ def remove(
     if not is_pi_or_pc(project, current_user):
         raise HTTPException(status_code=403, detail="Forbidden")
 
+    require_user_management(project)
+
     if str(person.db_id) not in compute_project.member_ids:
         raise HTTPException(
             status_code=400,
@@ -212,6 +217,8 @@ def make_pc(
 
     if str(current_user.db_id) != project.principal_investigator_id:
         raise HTTPException(status_code=403, detail="Forbidden")
+
+    require_user_management(project)
 
     if not is_part_of_project(project, person, manager):
         raise HTTPException(status_code=400, detail="Person is not known to project")
